@@ -1,5 +1,5 @@
 // 高報酬戰將威力加強版 — 離線快取
-const CACHE_NAME = 'high-reward-plus-v3';
+const CACHE_NAME = 'high-reward-plus-v4';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 // Progressive loading: portraits/audio live in assets.js, precached best-effort in the
 // background so install/activation never wait on the multi-MB download. The page also
