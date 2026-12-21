@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#101623">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="高報酬戰將威力加強版">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>高報酬戰將威力加強版</title>
+<script async src="https://cdn.tailwindcss.com"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b101d;color:#dfe8ff;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+button{font-family:inherit;cursor:pointer}
+.win{background:linear-gradient(180deg,#1c2947,#141e35);border:3px double #5a76a8;border-radius:6px;padding:12px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.win2{background:#131c30;border:2px solid #3c517a;border-radius:6px;padding:10px}
+.btn{background:linear-gradient(180deg,#2c4470,#1e3055);color:#eaf1ff;border:2px outset #6d8fc4;border-radius:4px;padding:9px 12px;font-weight:700;min-height:44px;font-size:.95rem}
+.btn:active{border-style:inset}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn-gold{background:linear-gradient(180deg,#8a6a1f,#6d5316);color:#ffeeb0;border-color:#d9b64f}
+.btn-red{background:linear-gradient(180deg,#7c2d24,#5c1f18);color:#ffd9d2;border-color:#c46a5a}
+.btn-sm{min-height:36px;padding:5px 9px;font-size:.85rem}
+.gold{color:#f2c94c}.red{color:#ff8a75}.grn{color:#7ed957}.blu{color:#7cc4ff}
+.muted{color:#9db1d6;font-size:.85rem}.small{font-size:.8rem}
+.bar{height:9px;background:#0a0f1c;border:1px solid #3c517a;border-radius:2px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#b7791f,#f2c94c)}
+.hpbar{height:10px;background:#0a0f1c;border:1px solid #3c517a;border-radius:2px;overflow:hidden}.hpbar>i{display:block;height:100%;background:linear-gradient(90deg,#2e9e5b,#7ed957)}
+.hpbar.low>i{background:linear-gradient(90deg,#c0392b,#e67e22)}
+.chip{display:inline-block;border:1px solid #5a76a8;background:#22335a;border-radius:3px;padding:1px 7px;font-size:.78rem;margin:1px 2px;color:#cfe0ff}
+.tag{background:#3d2f10;border-color:#a8823a;color:#ffd977}
+.stickyTop{position:sticky;top:0;z-index:40;background:#0b101d;padding:6px 0 4px}
+.cmdbar{position:sticky;bottom:0;z-index:40;background:#0d1424;border-top:3px double #5a76a8;padding:8px;display:flex;gap:8px;flex-wrap:wrap}
+select,input[type=number]{background:#0d1526;color:#eaf1ff;border:2px inset #3c517a;border-radius:4px;padding:7px;min-height:40px;font-size:.95rem}
+.mapwrap{position:relative;width:100%;aspect-ratio:10/7;background:radial-gradient(ellipse at 30% 20%,#e9dcb2,#d9c48d 75%);border:3px double #8a6d3b;border-radius:6px;overflow:hidden}
+.citynode{position:absolute;transform:translate(-50%,-50%);width:86px;text-align:center;background:none;border:0;color:#fff;z-index:3;padding:0;cursor:pointer;pointer-events:none}
+.citynode .nm{pointer-events:auto}
+.citynode .townsvg{pointer-events:none}
+.citynode .townsvg *{pointer-events:auto}
+.citynode .townsvg{width:52px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.citynode .nm{font-size:.78rem;font-weight:700;text-shadow:0 1px 3px #000;margin-top:0;background:rgba(15,20,34,.75);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:0 7px;display:inline-block;line-height:1.45;white-space:nowrap}
+.citynode .teamline{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:#a8d8ff;text-shadow:0 1px 2px #000;font-size:.68rem;font-weight:700;line-height:1.35;background:rgba(10,18,34,.55);border-radius:6px;padding:0 5px;margin-top:1px}
+.citynode.tl-up .teamline{top:auto;bottom:100%;margin:0 0 1px}
+.citynode.edge-l .nm{transform:translateX(6px)}
+.citynode.edge-l .teamline{transform:translateX(-34%)}
+.citynode.edge-l.tl-multi .teamline{transform:translateX(-62%)}
+.citynode.tl-mv-l .teamline{transform:translateX(calc(-50% - 12px))}
+.citynode.tl-mv-r .teamline{transform:translateX(calc(-50% + 32px))}
+.citynode.edge-r .teamline{transform:translateX(-66%)}
+.citynode.sel .townsvg{filter:drop-shadow(0 0 7px #ffd94d) drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.citynode.occ{z-index:5}
+.citynode.occ .townsvg{width:58px;filter:drop-shadow(0 0 5px rgba(77,163,255,.95)) drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.citynode.sel.occ .townsvg{filter:drop-shadow(0 0 7px #ffd94d) drop-shadow(0 0 4px rgba(77,163,255,.9)) drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.citynode.sel .nm{background:rgba(96,74,8,.88);border-color:#ffd94d}
+.mapmini{position:absolute;top:6px;left:6px;width:88px;background:rgba(236,223,182,.95);border:2px solid #8a6d3b;border-radius:4px;padding:3px;z-index:2;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.mapmini-lb{font-size:.55rem;letter-spacing:.13em;text-align:center;color:#6d5626;font-weight:900;line-height:1.25}
+.mapicons{position:absolute;top:6px;right:6px;display:flex;gap:4px;z-index:2;pointer-events:none}
+.mapicon{width:26px;height:26px;background:rgba(236,223,182,.93);border:2px solid #8a6d3b;border-radius:4px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.mapcompass{position:absolute;left:5px;bottom:5px;width:52px;height:52px;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.mapinfo{position:absolute;right:6px;bottom:6px;z-index:2;pointer-events:none;background:rgba(15,21,17,.85);border:2px solid #5d6b52;border-radius:4px;padding:5px 7px;color:#f2ead0;font-size:.72rem;line-height:1.55;min-width:140px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.mi-row{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.mi-lb{display:inline-block;min-width:52px;text-align:center;color:#fff;font-weight:700;border-radius:2px;padding:0 4px;font-size:.68rem}
+.mapinfo b{font-variant-numeric:tabular-nums}
+.mapinfo-bar{display:none}
+@media (max-width:480px){.mapwrap{aspect-ratio:10/7.4}.mapmini{width:58px}.mapcompass{width:40px;height:40px;left:auto;right:6px}.mapinfo{display:none}.mapinfo-bar{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;background:rgba(15,21,17,.9);border:2px solid #5d6b52;border-radius:4px;padding:4px 8px;color:#f2ead0;font-size:.7rem;margin-top:4px}.mapinfo-bar .mi-lb{min-width:46px;font-size:.62rem}.citynode{width:78px}.citynode .townsvg{width:34px}.citynode.occ .townsvg{width:40px}.citynode .nm{font-size:.72rem}.citynode .teamline{font-size:.64rem}}
+.unit{position:absolute;width:104px;margin-left:-52px;text-align:center;transition:none;z-index:4}
+.unit .face{width:46px;height:46px;border-radius:6px;border:2px solid #7cc4ff;object-fit:cover;background:#22335a}
+.unit.enemy .face{border-color:#ff8a75}
+.unit .uhead{position:relative;z-index:7}.unit .uhead.crowded .uhp{width:40px}
+.unit .unm{display:block;width:fit-content;max-width:118px;margin:0 auto;padding:0 7px;border-radius:999px;background:rgba(8,12,24,.78);border:1px solid rgba(124,196,255,.55);font-size:.6rem;line-height:1.3;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit.enemy .unm{border-color:rgba(255,138,117,.6);color:#ffe3de}
+.unit .uhp{width:62px;height:6px;background:#000a;border:1px solid #fff5;border-radius:3px;overflow:hidden;margin:2px auto 0}.unit .uhp>i{display:block;height:100%;background:#7ed957}
+.unit.enemy .uhp>i{background:#ff8a75}
+.unit.down{opacity:.35;filter:grayscale(1)}
+.unit.focused .face{box-shadow:0 0 0 3px #f2c94c}
+.troops{position:relative;height:80px;margin-top:26px}
+.figs{position:absolute;left:0;right:0;top:0;bottom:0}
+.unit.enemy .figs{transform:scaleX(-1)}
+.figs .fig{position:absolute;display:block}
+.figs .fig svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.figs .lead{width:50px;left:46%;margin-left:-25px;bottom:10px;z-index:3}
+.figs .bust{display:block;position:relative;width:50px;margin:0 auto}
+.figs .bustimg{display:block;width:50px;height:54px;overflow:hidden;border-radius:25px 25px 8px 8px;border:2.5px solid #f2c94c;background:#22335a;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 1.5px rgba(0,0,0,.35);position:relative;z-index:2}
+.figs .bustimg img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block}
+.unit.enemy .figs .bustimg{border-color:#ff6b81}
+.unit.enemy .figs .bustimg img{transform:scaleX(-1)}
+.figs .bustbase{display:block;width:46px;height:9px;margin:-1px auto 0;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#e8c96a 0 26%,#8a6a1f 52%,rgba(20,14,2,.55) 76%,rgba(0,0,0,0) 100%);position:relative;z-index:1}
+.figs .bstar{position:absolute;top:-5px;left:-5px;z-index:3;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe98a,#d4a017);color:#5a4300;font-size:10px;line-height:16px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.figs .figspr{display:block;position:relative;width:50px;margin:0 auto}
+.figs .figspr img.sprite{display:block;width:50px;height:60px;object-fit:contain;position:relative;z-index:2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.figs .figbase{display:block;width:42px;height:8px;margin:-5px auto 0;border-radius:50%;background:radial-gradient(ellipse at center,rgba(59,110,246,.85) 0%,rgba(59,110,246,.35) 55%,rgba(59,110,246,0) 78%);position:relative;z-index:1}
+.unit.enemy .figs .figbase{background:radial-gradient(ellipse at center,rgba(229,72,77,.85) 0%,rgba(229,72,77,.35) 55%,rgba(229,72,77,0) 78%)}
+.figs .mini{width:34px;bottom:0;z-index:2}
+.figs .m0{left:-3px;bottom:13px}.figs .m1{left:50%;margin-left:-17px;bottom:0}.figs .m2{right:-3px;bottom:18px}
+.figs .minifig{display:block;transition:transform .3s ease-out}
+.figs .mini.mdown{opacity:.3;filter:grayscale(1)}
+.figs .mini.mdown .minifig{transform:rotate(-72deg) translateY(3px);transform-origin:50% 88%}
+.flash{position:absolute;width:19px;height:19px;margin:-9px 0 0 -9px;border-radius:50%;background:radial-gradient(circle,#fff8d0 0 22%,#ffd94d 48%,rgba(255,150,40,0) 72%);opacity:0;pointer-events:none;z-index:5}
+.unit.firing .flash{animation:flashpop .16s ease-out}
+@keyframes flashpop{0%{opacity:1;transform:scale(.45)}100%{opacity:0;transform:scale(1.6)}}
+.unit.firing .troops{animation:recoilA .18s ease-out}
+.unit.enemy.firing .troops{animation:recoilE .18s ease-out}
+@keyframes recoilA{30%{transform:translateX(-3px)}}
+@keyframes recoilE{30%{transform:translateX(3px)}}
+.unit.hit .troops{animation:hitshake .25s}
+@keyframes hitshake{20%{transform:translateX(-2px)}45%{transform:translateX(2px)}70%{transform:translateX(-1px)}}
+.unit.focused .troops{outline:2px solid #f2c94c;outline-offset:1px;border-radius:6px}
+.tracer{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#ffe066;box-shadow:0 0 6px 2px rgba(255,200,60,.7);pointer-events:none;z-index:8}
+.dmgnum{position:absolute;font-weight:900;font-size:.85rem;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:9;white-space:nowrap}
+.dmgnum.crit{color:#ffd94d;font-size:1.12rem}
+.dmgnum.miss{color:#aebdd6;font-size:.68rem;font-weight:700}
+#bfield{background:radial-gradient(ellipse 130% 95% at 50% -10%,rgba(255,246,190,.12),rgba(255,246,190,0) 55%),repeating-linear-gradient(93deg,rgba(0,0,0,.055) 0 3px,rgba(255,255,255,.03) 3px 6px,transparent 6px 11px),repeating-linear-gradient(4deg,rgba(0,0,0,.045) 0 2px,transparent 2px 9px),linear-gradient(180deg,#688a40,#527636 58%,#42602a);box-shadow:inset 0 0 42px rgba(10,26,6,.5)}
+.bterrain{position:absolute;left:5%;right:5%;top:15%;bottom:7%;border-radius:50%;z-index:1;background:radial-gradient(ellipse at 42% 36%,rgba(198,160,98,.9),rgba(160,120,64,0) 56%),radial-gradient(ellipse at 67% 70%,rgba(110,82,40,.5),rgba(110,82,40,0) 62%),repeating-linear-gradient(88deg,rgba(70,50,22,.10) 0 3px,rgba(255,235,190,.05) 3px 7px,transparent 7px 13px),radial-gradient(ellipse at 50% 50%,#a37f47 0%,#93703c 62%,#7d5c30 100%);box-shadow:inset 0 0 34px rgba(66,46,16,.5),0 0 16px rgba(60,42,14,.35)}
+.hppanel{position:absolute;top:5px;z-index:6;max-width:48%;background:rgba(8,12,24,.74);border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:2px 5px 3px;pointer-events:none;color:#e6efff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.hppanel.ally{left:5px}.hppanel.enemy{right:5px}
+.hppanel .hptitle{font-size:.54rem;font-weight:900;letter-spacing:.06em;opacity:.9}
+.hppanel.enemy .hptitle{text-align:right}
+.hpgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:7px}
+.hprow{display:flex;align-items:baseline;gap:4px;font-size:.56rem;line-height:1.38;white-space:nowrap;min-width:0}
+.hprow .hpn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hprow .hpv{flex:none;font-weight:800;font-variant-numeric:tabular-nums;color:#bfe3a8}
+.hppanel.enemy .hpv{color:#ffc4b8}
+.hprow.low .hpv{color:#ff5147}
+@media (max-width:480px){.hprow{font-size:.52rem}.hpgrid{column-gap:5px}}
+.hprow.dead{opacity:.45}.hprow.dead .hpn{text-decoration:line-through}
+.binfo{display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap;font-size:.72rem;margin-top:5px;color:#d7e4ff}
+.binfo b{font-variant-numeric:tabular-nums}
+.hitstar{position:absolute;font-size:1.3rem;font-weight:900;color:#fff;text-shadow:0 0 7px #fff,0 0 4px #ffe9a8;pointer-events:none;z-index:9;line-height:1}
+.modal-bg{position:fixed;inset:0;background:rgba(2,6,16,.78);z-index:90;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:14px 8px}
+.modal-card{width:100%;max-width:560px;margin:auto}
+.logbox{background:#0a0f1c;border:2px inset #3c517a;border-radius:4px;padding:8px;height:110px;overflow-y:auto;font-size:.8rem;line-height:1.5}
+table.tb{width:100%;border-collapse:collapse;font-size:.88rem}table.tb td,table.tb th{border:1px solid #33507e;padding:5px 6px}
+.pixel{font-family:"Courier New",monospace;letter-spacing:.5px}
+</style>
+
+<style>
+#bootSplash{position:fixed;inset:0;z-index:300;background:#0b101d;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+#bootSplash .bs-card{max-width:420px}
+#bootSplash .bs-coin{font-size:64px;line-height:1}
+#bootSplash .bs-title{color:#f2c94c;font-size:34px;font-weight:900;letter-spacing:.12em;margin:14px 0 4px}
+#bootSplash .bs-sub{color:#9db4dd;font-size:16px;letter-spacing:.5em;margin:0 0 22px}
+#bootSplash .bs-load{color:#dfe8ff;font-size:16px;margin:0}
+#bootSplash .bs-dots span{animation:bsBlink 1.2s infinite}
+#bootSplash .bs-dots span:nth-child(2){animation-delay:.2s}
+#bootSplash .bs-dots span:nth-child(3){animation-delay:.4s}
+@keyframes bsBlink{0%,80%,100%{opacity:.15}40%{opacity:1}}
+#bootSplash .bs-note{color:#7d90b5;font-size:12.5px;line-height:1.7;margin-top:14px}
+</style>
+<style>
+#ach-toasts{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:max-content;max-width:92vw}
+.ach-toast{background:#1d2a4a;border:1px solid #f2c94c;color:#ffe9a8;border-radius:10px;padding:8px 14px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.5);animation:achIn .25s ease-out}
+.ach-toast-out{opacity:0;transition:opacity .4s}
+@keyframes achIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="bootSplash"><div class="bs-card">
+<div class="bs-coin">💰</div>
+<h1 class="bs-title">高報酬戰將</h1>
+<p class="bs-sub">威力加強版</p>
+<p class="bs-load">遊戲載入中<span class="bs-dots"><span>.</span><span>.</span><span>.</span></span></p>
+<p class="bs-note">首次開啟需下載完整遊戲資料，網路較慢時請稍候，<br>下載完成後遊戲畫面會自動出現。</p>
+</div></div>
+
+<div id="app" class="max-w-6xl mx-auto px-2 pb-2"></div>
+<div id="modal-root"></div>
+<div id="ach-toasts" aria-live="polite"></div>
+<script>
+'use strict';
+/* ================= 工具 ================= */
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const irnd=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function mulberry(seed){let t=seed>>>0;return function(){t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const PORTRAITS = {};/* 頭像改由 assets.js 背景載入，先以姓名首字佔位 */
+const SPRITES = {};/* 全身圖改由 assets.js 背景載入，先以通用公仔佔位 */
+;
+/* ================= 資料 ================= */
+const FACTIONS={
+ kingdom:{name:'王國聯合',color:'#3f6fb5'},desert:{name:'沙漠商盟',color:'#b58a3f'},
+ north:{name:'北境公國',color:'#5f7f9e'},forest:{name:'森之民邦',color:'#4d8a58'},
+ pirate:{name:'海盜群島',color:'#8a4d6e'},empire:{name:'帝國殘部',color:'#7a4d8a'}};
+const CITIES={
+ aerdin:{name:'王都奧爾汀',fac:'kingdom',x:36,y:30,spec:{parts:1.25,antique:1.3,grain:0.9}},
+ mare:{name:'港都瑪雷',fac:'kingdom',x:18,y:54,spec:{spice:0.8,cloth:1.2,antique:1.15}},
+ kazi:{name:'沙都卡茲',fac:'desert',x:55,y:64,spec:{spice:1.35,cloth:0.85,antique:1.4}},
+ himu:{name:'綠洲鎮希姆',fac:'desert',x:71,y:76,spec:{grain:0.8,spice:1.2,herb:1.1}},
+ nord:{name:'鐵山市諾德',fac:'north',x:28,y:11,spec:{ore:0.65,parts:0.85,wood:1.1}},
+ vick:{name:'邊堡維克',fac:'north',x:47,y:15,spec:{ore:0.8,grain:1.25,parts:1.1}},
+ aelf:{name:'林都艾爾芙',fac:'forest',x:67,y:33,spec:{herb:0.65,wood:0.7,antique:1.1}},
+ ruen:{name:'河港魯恩',fac:'forest',x:52,y:45,spec:{wood:0.8,grain:1.15,herb:0.9}},
+ balka:{name:'自由港巴爾卡',fac:'pirate',x:11,y:79,spec:{spice:0.75,antique:1.45,parts:1.2}},
+ shenwan:{name:'沈船灣',fac:'pirate',x:25,y:89,spec:{antique:0.8,spice:1.1,cloth:1.15}},
+ kaisa:{name:'舊都凱薩',fac:'empire',x:83,y:53,spec:{antique:0.85,parts:1.3,ore:1.1}},
+ qianshao:{name:'遺跡前哨',fac:'empire',x:89,y:25,spec:{antique:0.7,herb:1.2,ore:1.15}}};
+const ROADS=[['nord','vick',1],['nord','aerdin',2],['vick','aerdin',1],['vick','qianshao',2],
+ ['aerdin','aelf',2],['aerdin','ruen',1],['aelf','qianshao',1],['aelf','kaisa',2],['ruen','kazi',1],
+ ['mare','ruen',2],['mare','balka',2],['balka','shenwan',1],['shenwan','kazi',2],['kazi','himu',1],
+ ['kazi','kaisa',2],['himu','kaisa',1],['mare','aerdin',2],['ruen','aelf',2]];
+const ROADMAP={};ROADS.forEach(([a,b,w])=>{(ROADMAP[a]=ROADMAP[a]||[]).push([b,w]);(ROADMAP[b]=ROADMAP[b]||[]).push([a,w]);});
+function travelWeeks(a,b){if(a===b)return 0;const d={[a]:0},q=[a];while(q.length){const c=q.shift();for(const[n,w]of(ROADMAP[c]||[])){if(d[n]==null||d[c]+w<d[n]){d[n]=d[c]+w;q.push(n)}}}return d[b]==null?3:d[b]}
+const GOODS={grain:{name:'穀物',base:100},ore:{name:'礦石',base:260},wood:{name:'木材',base:160},
+ herb:{name:'藥草',base:220},spice:{name:'香料',base:480},cloth:{name:'布匹',base:300},
+ parts:{name:'武器零件',base:620},antique:{name:'古董',base:900}};
+const WCLS={pistol:'手槍',rifle:'步槍',sniper:'狙擊槍',mg:'機槍',blast:'散彈／爆破',melee:'近戰'};
+const WEAPONS={
+ fist:{name:'鐵拳套',cls:'melee',price:9000,dmg:20,range:7,cd:0.8,acc:86,crit:12},
+ katana:{name:'武士刀',cls:'melee',price:30000,dmg:34,range:8,cd:0.9,acc:88,crit:20},
+ p1:{name:'制式手槍',cls:'pistol',price:6000,dmg:12,range:34,cd:0.9,acc:78,crit:5},
+ p2:{name:'左輪手槍',cls:'pistol',price:11000,dmg:18,range:30,cd:1.3,acc:74,crit:12},
+ p3:{name:'自動手槍',cls:'pistol',price:16000,dmg:10,range:36,cd:0.55,acc:72,crit:5},
+ r1:{name:'栓動步槍',cls:'rifle',price:14000,dmg:22,range:55,cd:1.8,acc:82,crit:10},
+ r2:{name:'半自動步槍',cls:'rifle',price:24000,dmg:17,range:52,cd:1.0,acc:80,crit:8},
+ s1:{name:'長程狙擊槍',cls:'sniper',price:38000,dmg:42,range:85,cd:3.0,acc:90,crit:30},
+ m1:{name:'輕機槍',cls:'mg',price:26000,dmg:9,range:48,cd:0.32,acc:62,crit:4},
+ m2:{name:'重機槍',cls:'mg',price:45000,dmg:13,range:55,cd:0.28,acc:58,crit:4},
+ b1:{name:'散彈槍',cls:'blast',price:18000,dmg:26,range:24,cd:1.4,acc:84,crit:10,splash:4},
+ b2:{name:'火箭筒',cls:'blast',price:52000,dmg:55,range:60,cd:3.4,acc:70,crit:15,splash:9}};
+const ARMORS={a0:{name:'布衣',price:0,def:0,agi:0},a1:{name:'皮甲',price:5000,def:3,agi:0},
+ a2:{name:'防彈背心',price:15000,def:6,agi:-1},a3:{name:'重裝甲',price:34000,def:11,agi:-3}};
+const PASSIVES={scope:{name:'望遠鏡',price:8000,desc:'命中 +8'},nv:{name:'夜視鏡',price:12000,desc:'暴擊 +10'}};
+const CHARS={
+ kain:{name:'凱恩・羅斯',title:'前帝國士兵',tags:['突擊手'],hp:120,shoot:78,melee:55,def:60,agi:55,cha:50,luk:45,sign:60000,salary:32000,prof:{rifle:30,pistol:18},bio:'帝國禁衛軍退役，沉穩可靠的老兵。'},
+ vera:{name:'薇拉・霜瞳',title:'退役狙擊手',tags:['狙擊手'],hp:88,shoot:95,melee:30,def:42,agi:62,cha:48,luk:55,sign:90000,salary:46000,prof:{sniper:42,rifle:20},bio:'千碼之外取人性命，退役後只為錢扣扳機。'},
+ hasan:{name:'哈桑・沙行者',title:'沙漠嚮導',tags:['斥候'],hp:100,shoot:66,melee:48,def:50,agi:85,cha:58,luk:66,sign:38000,salary:21000,prof:{rifle:16,pistol:14},bio:'閉著眼也能走出死亡沙海的嚮導。'},
+ lia:{name:'莉亞・溫德',title:'女醫護兵',tags:['醫護兵'],hp:92,shoot:58,melee:35,def:48,agi:60,cha:72,luk:60,sign:42000,salary:23000,prof:{pistol:16},bio:'戰場天使，同隊傷員復原更快。'},
+ cecilia:{name:'塞西莉亞・馮・羅蘭',title:'逃亡貴族',tags:['商人'],hp:80,shoot:40,melee:28,def:38,agi:52,cha:95,luk:70,sign:55000,salary:26000,prof:{pistol:10},bio:'落難貴族千金，議價與貿易無人能出其右。'},
+ toby:{name:'托比・齒輪',title:'機械工兵',tags:['爆破手','駕駛員'],hp:102,shoot:64,melee:52,def:55,agi:58,cha:45,luk:58,sign:36000,salary:20000,prof:{blast:26,pistol:12},bio:'什麼都能修，什麼都能炸。'},
+ jack:{name:'傑克・雙星',title:'雙槍遊俠',tags:['突擊手'],hp:105,shoot:84,melee:45,def:50,agi:78,cha:62,luk:64,sign:68000,salary:35000,prof:{pistol:40},bio:'雙槍如星，拔槍比眨眼還快。'},
+ ulf:{name:'烏爾夫・林語',title:'北境獵人',tags:['斥候','狙擊手'],hp:110,shoot:82,melee:58,def:58,agi:66,cha:40,luk:52,sign:52000,salary:27000,prof:{sniper:24,rifle:24},bio:'與狼群一起長大的獵人，雪原無所遁形。'},
+ marco:{name:'馬可・鐵壁',title:'商隊護衛長',tags:['突擊手'],hp:145,shoot:62,melee:60,def:82,agi:42,cha:55,luk:48,sign:58000,salary:30000,prof:{mg:20,rifle:16},bio:'一堵會走路的牆，商隊的定心丸。'},
+ aquan:{name:'阿拳',title:'格鬥家',tags:['突擊手'],hp:128,shoot:35,melee:95,def:64,agi:80,cha:50,luk:55,sign:40000,salary:22000,prof:{melee:38},bio:'一雙鐵拳打遍地下拳場無敵手。'},
+ baro:{name:'獨眼巴羅',title:'前海盜',tags:['機槍手'],hp:118,shoot:76,melee:52,def:56,agi:50,cha:58,luk:72,sign:50000,salary:26000,prof:{mg:32},bio:'前海盜船長，機槍掃射如暴雨。'},
+ ailin:{name:'艾琳・古卷',title:'遺跡學者',tags:['商人'],hp:78,shoot:45,melee:25,def:40,agi:55,cha:68,luk:88,sign:34000,salary:18000,prof:{pistol:10},bio:'通曉古文字，調查任務報酬有加成。'},
+ mila:{name:'蜜拉',title:'舞者',tags:['舞者'],hp:85,shoot:42,melee:38,def:44,agi:82,cha:85,luk:68,sign:45000,salary:24000,prof:{pistol:12},bio:'她的舞步能鼓舞全隊士氣與命中。'},
+ luna:{name:'露娜＆露比',title:'狙擊姊妹',tags:['狙擊手'],hp:96,shoot:88,melee:32,def:45,agi:70,cha:66,luk:60,sign:80000,salary:42000,prof:{sniper:34},bio:'雙胞胎姊妹同持一槍，出手如兩人齊射。'},
+ blake:{name:'布雷克',title:'沉默的爆破手',tags:['爆破手'],hp:108,shoot:72,melee:50,def:58,agi:54,cha:35,luk:50,sign:56000,salary:29000,prof:{blast:36},bio:'話不多，但爆炸聲替他說話。'},
+ gray:{name:'葛雷・哈特',title:'老兵團長',tags:['突擊手'],hp:125,shoot:80,melee:62,def:68,agi:50,cha:78,luk:55,sign:85000,salary:48000,prof:{rifle:30,mg:16},bio:'帶兵三十年的老團長，任隊長時全隊火力提升。'},
+ xiaokai:{name:'小凱',title:'見習傭兵',tags:[],hp:90,shoot:50,melee:42,def:45,agi:58,cha:52,luk:62,sign:6000,salary:8000,prof:{pistol:12,rifle:8},bio:'剛入行的菜鳥，便宜又好學。'},
+ hayate:{name:'隼',title:'流浪劍士',tags:['突擊手'],hp:112,shoot:55,melee:90,def:60,agi:84,cha:48,luk:58,sign:62000,salary:33000,prof:{melee:36},bio:'一把武士刀走天涯的浪人。'},
+ nora:{name:'諾拉・維斯',title:'鐵玫瑰',tags:['機槍手'],hp:118,shoot:84,melee:48,def:58,agi:55,cha:60,luk:58,sign:72000,salary:38000,prof:{mg:38},bio:'她的機槍一開火，玫瑰與彈殼齊飛。'},
+ dario:{name:'達里歐・豐特',title:'外籍兵團老兵',tags:['機槍手','突擊手'],hp:132,shoot:76,melee:62,def:66,agi:50,cha:52,luk:50,sign:64000,salary:34000,prof:{mg:26,rifle:18},bio:'在三個大陸打過仗，只想找個地方把剩下的子彈打完。'},
+ sana:{name:'莎娜・白芷',title:'軍醫',tags:['醫護兵'],hp:86,shoot:52,melee:30,def:44,agi:58,cha:76,luk:64,sign:48000,salary:25000,prof:{pistol:14},bio:'正規軍醫學院出身，縫合傷口像縫禮服一樣細。'},
+ pavel:{name:'帕維爾・克羅',title:'擔架王',tags:['醫護兵','突擊手'],hp:138,shoot:55,melee:72,def:70,agi:48,cha:55,luk:52,sign:52000,salary:28000,prof:{melee:20,pistol:10},bio:'能背著兩名傷員跑完三公里，人稱移動堡壘。'},
+ zeke:{name:'齊克・藍天',title:'飛艇駕駛',tags:['駕駛員'],hp:94,shoot:60,melee:40,def:46,agi:74,cha:66,luk:70,sign:44000,salary:24000,prof:{pistol:16,rifle:10},bio:'開過郵務飛艇與走私快艇，天空就是他的公路。'},
+ rosa:{name:'羅莎・風帆',title:'走私船長',tags:['駕駛員','商人'],hp:96,shoot:68,melee:44,def:50,agi:68,cha:84,luk:72,sign:66000,salary:33000,prof:{pistol:22},bio:'海關黑名單榜首，如今把本事用在空中航線。'},
+ emeka:{name:'艾梅卡・歐科耶',title:'天行者',tags:['駕駛員'],hp:104,shoot:66,melee:50,def:54,agi:72,cha:58,luk:60,sign:50000,salary:27000,prof:{rifle:18},bio:'在沙暴裡降落過一百次，一次都沒遲到。'},
+ yusuf:{name:'尤素夫・金秤',title:'駱駝商隊主',tags:['商人'],hp:90,shoot:44,melee:34,def:46,agi:50,cha:92,luk:74,sign:58000,salary:29000,prof:{pistol:10},bio:'他的秤從不缺斤少兩，他的帳從不吃虧。'},
+ greta:{name:'葛蕾塔・霜幣',title:'北境貿易商',tags:['商人','斥候'],hp:92,shoot:62,melee:40,def:48,agi:64,cha:80,luk:66,sign:54000,salary:28000,prof:{rifle:14,pistol:12},bio:'雪原上把狼皮賣出貂皮價的女人。'},
+ ivan:{name:'伊凡・靜默',title:'雪原獵手',tags:['狙擊手'],hp:100,shoot:92,melee:44,def:52,agi:58,cha:38,luk:56,sign:82000,salary:43000,prof:{sniper:40},bio:'他開槍前從不說話，開槍後也不需要說。'},
+ chiyo:{name:'千夜',title:'夜櫻',tags:['狙擊手','斥候'],hp:84,shoot:86,melee:52,def:42,agi:88,cha:56,luk:62,sign:70000,salary:36000,prof:{sniper:30,melee:12},bio:'來無影去無蹤，只在目標倒下時留下櫻花瓣。'},
+ omar:{name:'奧馬爾・雷管',title:'礦山爆破工',tags:['爆破手'],hp:116,shoot:70,melee:56,def:60,agi:52,cha:48,luk:54,sign:48000,salary:26000,prof:{blast:34},bio:'礦坑裡練出的爆破手感，誤差不超過一根火柴。'},
+ petra:{name:'佩特拉・熔芯',title:'工兵隊長',tags:['爆破手','駕駛員'],hp:108,shoot:68,melee:54,def:62,agi:56,cha:52,luk:58,sign:56000,salary:30000,prof:{blast:28,rifle:12},bio:'橋是她炸的，路也是她修的。'},
+ bran:{name:'布蘭・石拳',title:'重裝突擊手',tags:['突擊手'],hp:152,shoot:58,melee:78,def:84,agi:40,cha:46,luk:48,sign:60000,salary:32000,prof:{melee:24,blast:10},bio:'穿上重裝甲的他，就是一面會衝鋒的牆。'},
+ sven:{name:'斯文・裂斧',title:'北境狂戰士',tags:['突擊手'],hp:140,shoot:42,melee:92,def:62,agi:62,cha:44,luk:60,sign:58000,salary:30000,prof:{melee:36},bio:'戰斧所指，北境的冬天都要讓路。'},
+ lena:{name:'蕾娜・夜梟',title:'夜間偵察員',tags:['斥候'],hp:88,shoot:64,melee:46,def:44,agi:90,cha:60,luk:68,sign:46000,salary:24000,prof:{pistol:18,sniper:10},bio:'黑夜是她的制服，情報是她的武器。'},
+ theo:{name:'提歐・快信',title:'信使騎手',tags:['斥候','駕駛員'],hp:92,shoot:56,melee:42,def:46,agi:86,cha:64,luk:66,sign:30000,salary:17000,prof:{pistol:16},bio:'再急的信件，他都能比期限早一天送到。'},
+ amara:{name:'阿瑪拉・星塵',title:'流浪舞者',tags:['舞者'],hp:82,shoot:46,melee:40,def:42,agi:84,cha:88,luk:72,sign:47000,salary:25000,prof:{pistol:12},bio:'她的舞能讓疲憊的傭兵重新握緊槍。'},
+ hugo:{name:'雨果・朗',title:'前憲兵隊長',tags:['突擊手'],hp:122,shoot:82,melee:58,def:64,agi:54,cha:70,luk:50,sign:74000,salary:39000,prof:{rifle:32,mg:12},bio:'紀律就是他的信仰，槍法就是他的禱詞。'},
+ sylvia:{name:'希爾維亞・霧林',title:'草藥醫師',tags:['醫護兵','斥候'],hp:84,shoot:50,melee:34,def:44,agi:66,cha:74,luk:70,sign:40000,salary:22000,prof:{pistol:12},bio:'森林裡沒有她治不好的傷，只有她找不到的藥。'},
+ kenji:{name:'健二・嵐',title:'雙刀浪人',tags:['突擊手'],hp:114,shoot:48,melee:94,def:58,agi:86,cha:46,luk:56,sign:64000,salary:34000,prof:{melee:38},bio:'雙刀出鞘如嵐至，收刀時戰鬥已經結束。'},
+ valen:{name:'瓦倫蒂娜・紅桃',title:'賭場女王',tags:['商人','突擊手'],hp:98,shoot:74,melee:46,def:50,agi:64,cha:96,luk:80,sign:88000,salary:44000,prof:{pistol:26},bio:'牌桌上贏下三間賭場，談判桌上從沒輸過。'},
+ princess:{name:'莉莉安・奧爾汀',title:'鄰國公主',tags:['商人'],special:true,hp:84,shoot:55,melee:30,def:44,agi:64,cha:98,luk:80,sign:0,salary:20000,prof:{pistol:14},bio:'遭叛軍俘虜的鄰國公主，獲救後以王室顧問身分加入傭兵團（事件限定招募）。'},
+ dancia:{name:'蒂安娜・MK-II',title:'全自動舞孃機器人',tags:['舞者'],special:true,hp:110,shoot:48,melee:44,def:66,agi:78,cha:90,luk:60,sign:0,salary:12000,prof:{pistol:10},bio:'遺跡出土的全自動舞孃機器人，舞步能鼓舞全隊士氣（事件限定招募）。'}};
+const SIG_WEAPON={aquan:'fist',hayate:'katana'};
+const ROSTER_CAP=48;
+const AIRSHIP_PRICE=1200000;
+const TIERS=[{name:'銅',min:0,bonus:0},{name:'銀',min:100,bonus:0.05},{name:'金',min:250,bonus:0.10},{name:'白金',min:450,bonus:0.20}];
+const MTYPES={
+ letter:{name:'送信／調查',icon:'✉️'},escort:{name:'護送',icon:'🛡️'},hunt:{name:'討伐',icon:'⚔️'},
+ defense:{name:'防禦',icon:'🏰'},assault:{name:'鎮壓',icon:'💥'},siege:{name:'攻城',icon:'🏯'},retake:{name:'奪回城市',icon:'🚩'}};
+const ENEMY_KINDS={
+ bandit:{name:'盜匪',names:['盜匪嘍囉','山賊槍手','劫匪頭目'],hp:62,shoot:52,def:34,agi:48,weapons:['p1','p2','r1']},
+ rebel:{name:'叛軍',names:['叛軍士兵','革命軍槍手','叛軍隊長'],hp:78,shoot:60,def:44,agi:50,weapons:['r1','p2','m1']},
+ regular:{name:'正規軍',names:['王國步兵','帝國殘兵','軍團射手'],hp:88,shoot:66,def:52,agi:52,weapons:['r1','r2','m1']},
+ guardian:{name:'遺跡守衛',names:['石像守衛','古代兵俑','遺跡守護者'],hp:105,shoot:58,def:66,agi:40,weapons:['r1','b1']},
+ beast:{name:'荒原魔物',names:['荒原魔狼','毒刺蠍','裂嘴獸'],hp:84,shoot:0,def:40,agi:66,weapons:['fang']},
+ collector:{name:'討債隊',names:['討債打手','討債槍手','討債隊副手'],hp:80,shoot:62,def:48,agi:54,weapons:['p2','r1','m1']}};
+WEAPONS.fang={name:'利爪',cls:'melee',price:0,dmg:17,range:7,cd:1.0,acc:82,crit:8};
+/* 第三期：黑市限定裝備（一般商店不販售） */
+Object.assign(WEAPONS,{
+ bw1:{name:'雷霆重狙「天罰」',cls:'sniper',price:88000,dmg:58,range:90,cd:3.2,acc:92,crit:35,black:true},
+ bw2:{name:'龍紋太刀',cls:'melee',price:64000,dmg:42,range:8,cd:0.85,acc:90,crit:25,black:true},
+ bw3:{name:'影襲衝鋒槍',cls:'mg',price:58000,dmg:11,range:44,cd:0.24,acc:66,crit:8,black:true}});
+PASSIVES.comp={name:'戰術電腦',price:30000,desc:'命中 +6・暴擊 +6',black:true};
+const BLACK_TOP=['s1','m2','b2','a3','scope','nv'];
+/* 第三期：小隊重兵器相剋（大砲✂️→轟炸機🧻→戰車🪨→大砲✂️） */
+const HEAVY={cannon:{name:'重砲連',icon:'✂️',price:180000,beats:'bomber'},
+ tank:{name:'戰車中隊',icon:'🪨',price:260000,beats:'cannon'},
+ bomber:{name:'轟炸機編隊',icon:'🧻',price:320000,beats:'tank'}};
+function heavyBeats(a,b){return !!(a&&b&&HEAVY[a]&&HEAVY[a].beats===b)}
+function itemName(id){return (WEAPONS[id]||ARMORS[id]||PASSIVES[id]||{}).name||id}
+
+/* ================= 狀態 ================= */
+const DIFFS={easy:{name:'輕鬆',rate:0.01,rewardMul:1,deadline:0},
+normal:{name:'普通',rate:0.015,rewardMul:1,deadline:36},
+hard:{name:'困難',rate:0.025,rewardMul:0.9,deadline:36}};
+let S=null, VIEW='title', SEL={city:null,team:0,fac:null,facCity:null,tradeTeam:0,shopTab:'shop'};
+let WEEKQ=[], B=null, BTimer=null, saveSlotSel=0;
+const W=()=>S?(S.month-1)*4+(S.week-1):0;
+const monthIdx=()=>S.month;
+function repTier(){let t=TIERS[0];for(const x of TIERS)if(S.rep>=x.min)t=x;return t}
+function facAtWar(f){return !!S&&(S.wars||[]).some(w=>w.a===f||w.b===f)}
+function warEnemy(f){const w=(S.wars||[]).find(w=>w.a===f||w.b===f);return w?(w.a===f?w.b:w.a):null}
+function relOf(f){return S&&S.rel?S.rel[f]:50}
+function addRel(f,d){if(!S||!S.rel)return;S.rel[f]=clamp(Math.round(S.rel[f]+d),0,100)}
+function facChip(cid){const c=CITIES[cid];const rel=Math.round(relOf(c.fac));const we=warEnemy(c.fac);
+ return `<span class="chip">🤝 關係 ${rel}</span>${we?`<span class="chip" style="border-color:#c46a5a;color:#ffab9e">⚔️ 與${FACTIONS[we].name}交戰中</span>`:''}${S.occ[cid]?'<span class="chip" style="border-color:#c46a5a;color:#ffab9e">☠️ 叛軍佔領</span>':''}${(S.plague&&S.plague.city===cid)?'<span class="chip">🦠 瘟疫封城</span>':''}`}
+function maxTeams(){return 3+(S.rep>=250?1:0)+(S.rep>=450?1:0)+(S.rep>=700?1:0)}
+function ensureTeams(){if(!S||!Array.isArray(S.teams))return;const names=['第四小隊','第五小隊','第六小隊'];
+ while(S.teams.length<maxTeams()){const nm=names[S.teams.length-3]||`第${S.teams.length+1}小隊`;
+  S.teams.push({name:nm,members:[],leader:null,city:'kazi',stance:'normal',travel:null,missionId:null,cargo:{},rows:{}});
+  log(`🎉 聲望提升，${nm}成立！（目前共 ${S.teams.length} 支小隊）`)}}
+function diff(){return DIFFS[S.diff]}
+function newGame(diffKey,ngpOpt){if(BTimer)clearInterval(BTimer);BTimer=null;B=null;
+S={ver:1,diff:diffKey,month:1,week:1,cash:300000,debt:10000000,rep:0,
+roster:{},teams:[],inv:{},supplies:{med:2,smoke:1},prices:{},boards:{},missions:{},midSeq:1,
+reliefMonth:0,collectorMonth:0,prepaidMonth:0,prepaidAmt:0,over:false,ending:null,
+stats:{earned:0,spent:0,battles:0,wins:0,missionsDone:0,missionsFailed:0,missionsTaken:0,trades:0,tradeProfit:0,recruits:0,sieges:0,tourneyWins:0,repaid:0,collectorWins:0},
+gear:{},ngp:false,clearRecorded:false,
+airship:false,tourney:{open:false,doneMonth:0,bracket:null},priceHist:{},
+ rel:{kingdom:50,desert:50,north:50,forest:50,pirate:50,empire:50},wars:[],occ:{},cityDef:{},plague:null,shockW:-9,
+ ev:{mapStage:0,digCity:null,tankStage:0,tank:false,princessStage:0,escorts:0,robotDone:false},
+ heavyInv:{cannon:0,tank:0,bomber:0},
+log:['傭兵團「自由之翼」成立。團長背負 1,000 萬債務，還清之日即重獲自由。']};
+for(let i=0;i<3;i++)S.teams.push({name:['第一小隊','第二小隊','第三小隊'][i],members:[],leader:null,city:'kazi',stance:'normal',travel:null,missionId:null,cargo:{},rows:{}});
+ for(const cid in CITIES)S.cityDef[cid]=irnd(45,75);
+recruitChar('xiaokai',true);
+S.teams[0].members.push('xiaokai');S.teams[0].leader='xiaokai';S.teams[0].rows.xiaokai='front';
+initPrices();refreshAllBoards();
+VIEW='map';SEL.city='kazi';SEL.team=0;
+log('據點設於沙都卡茲。先去酒館招募人手，再到公會接任務吧。');
+if(ngpOpt){S.ngp=true;META=loadMeta();
+ if(ngpOpt.type==='cash'){S.cash+=1000000;log('🔄 繼承開局：帶入上一局資金 1,000,000。')}
+ else if(ngpOpt.type==='rep'){S.rep+=100;log('🔄 繼承開局：以聲望 100（銀級）起跳。')}
+ else if(ngpOpt.type==='gear'){(ngpOpt.gearIds||[]).forEach(gid=>{const src=(META.lastGear||[]).find(x=>x.id===gid);if(!src)return;S.inv[gid]=(S.inv[gid]||0)+1;S.gear[gid]={plus:src.plus||0,mod:src.mod||null,spent:src.spent||0}});log('🔄 繼承開局：帶入上一局的裝備（含強化／改造狀態）。')}
+ log('🔄 繼承局難度提升：月息 +0.5 個百分點、敵方強度 ×1.15。');
+ unlockAch('ngp_start');if(ngpOpt.type==='gear')unlockAch('ngp_gear_start')}
+normalizeState();
+autosave();render();
+}
+function recruitChar(cid,free){
+const c=CHARS[cid];if(S.roster[cid])return false;
+if(Object.keys(S.roster).length>=ROSTER_CAP)return false;
+if(!free){if(S.cash<c.sign)return false;S.cash-=c.sign;S.stats.spent=(S.stats.spent||0)+c.sign}
+const prof={pistol:8,rifle:8,sniper:5,mg:5,blast:5,melee:5};
+for(const k in (c.prof||{}))prof[k]=(prof[k]||0)+c.prof[k];
+S.roster[cid]={cid,lv:1,exp:0,hp:c.hp,inj:0,morale:80,weapon:SIG_WEAPON[cid]||'p1',armor:'a0',item:null,prof,kills:0};ensureSoldiers(S.roster[cid]);S.stats.recruits=(S.stats.recruits||0)+1;checkAch();
+return true;
+}
+function log(msg){if(!S)return;S.log.unshift(`${msg}`);S.log=S.log.slice(0,60)}
+function teamOf(cid){return S.teams.findIndex(t=>t.members.includes(cid))}
+function leaderOf(t){return t.leader&&t.members.includes(t.leader)?t.leader:(t.members[0]||null)}
+function leaderCha(t){const l=leaderOf(t);return l?CHARS[l].cha:30}
+function cargoCap(t){return 30+t.members.length*10+((S.ev&&S.ev.tank)?20:0)}
+function cargoUsed(t){return Object.values(t.cargo).reduce((a,b)=>a+b,0)}
+function cargoValue(t,city){let v=0;for(const g in t.cargo)v+=t.cargo[g]*(S.prices[city||t.city][g]||GOODS[g].base);return v}
+function activeMembers(t){return t.members.filter(cid=>{const m=S.roster[cid];return m&&m.inj<=0})}
+function teamPower(t){return activeMembers(t).reduce((a,cid)=>{const c=CHARS[cid],m=S.roster[cid];return a+c.shoot+c.melee*0.5+c.def+m.lv*6},0)}
+/* ================= 士兵管理（配屬在每位角色底下，上限 3 名） ================= */
+const SOLDIER_BASE={pistol:{name:'手槍兵',fee:4000,sal:1200},rifle:{name:'步槍兵',fee:6000,sal:1800},sniper:{name:'狙擊兵',fee:12000,sal:3600},mg:{name:'機槍兵',fee:9000,sal:2800},blast:{name:'散彈兵',fee:8000,sal:2400},melee:{name:'格鬥兵',fee:5000,sal:1500}};
+function soldierKind(wid){if(wid==='b2')return{cls:'blast',name:'爆破兵'};if(wid==='katana')return{cls:'melee',name:'劍士'};const w=WEAPONS[wid]||WEAPONS.p1;const b=SOLDIER_BASE[w.cls]||SOLDIER_BASE.rifle;return{cls:w.cls,name:b.name}}
+function mkSoldier(wid,lv){const k=soldierKind(wid);return{wid,cls:k.cls,name:k.name,lv:lv||1,exp:0}}
+function soldierFee(s){if(s.wid==='b2')return 12000;const b=SOLDIER_BASE[s.cls]||SOLDIER_BASE.rifle;return b.fee}
+function soldierSalary(s){const base=s.wid==='b2'?3600:(SOLDIER_BASE[s.cls]||SOLDIER_BASE.rifle).sal;return Math.round(base*(1+(s.lv-1)*0.35))}
+function soldierSell(s){const fee=soldierFee(s);return Math.round(fee*(0.35+s.lv*0.5))}
+function ensureSoldiers(m){if(!m)return;if(!Array.isArray(m.soldiers))m.soldiers=[mkSoldier(m.weapon),mkSoldier(m.weapon),mkSoldier(m.weapon)];
+ m.soldiers=m.soldiers.slice(0,3);m.soldiers.forEach(s=>{if(!s.wid)s.wid='p1';if(!s.cls)s.cls=(WEAPONS[s.wid]||WEAPONS.p1).cls;if(!s.name)s.name=soldierKind(s.wid).name;if(!s.lv||s.lv<1)s.lv=1;if(s.exp==null)s.exp=0})}
+function normalizeRoster(){if(S&&S.roster)Object.keys(S.roster).forEach(cid=>{const m=S.roster[cid];ensureSoldiers(m);if(m.ikki==null)m.ikki=false})}
+function normalizeState(){if(!S)return;
+ if(!S.stats||typeof S.stats!=='object')S.stats={earned:0,spent:0,battles:0,wins:0,missionsDone:0,missionsFailed:0,missionsTaken:0,trades:0,tradeProfit:0,recruits:0,sieges:0,tourneyWins:0,repaid:0,collectorWins:0};
+['earned','spent','battles','wins','missionsDone','missionsFailed','missionsTaken','trades','tradeProfit','recruits','sieges','tourneyWins','repaid','collectorWins'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0});
+if(!S.gear||typeof S.gear!=='object')S.gear={};
+Object.keys(S.gear).forEach(id=>{const g=S.gear[id];if(!g||typeof g!=='object'){delete S.gear[id];return}if(g.plus==null)g.plus=0;g.plus=clamp(Math.floor(g.plus),0,5);if(g.mod===undefined)g.mod=null;if(g.mod&&!MODS[g.mod])g.mod=null;if(g.spent==null)g.spent=0});
+if(S.ngp==null)S.ngp=false;if(S.clearRecorded==null)S.clearRecorded=false;
+ if(S.airship==null)S.airship=false;
+ if(!S.tourney||typeof S.tourney!=='object')S.tourney={open:false,doneMonth:0,bracket:null};
+ if(S.tourney.open==null)S.tourney.open=false;if(S.tourney.doneMonth==null)S.tourney.doneMonth=0;if(!('bracket' in S.tourney))S.tourney.bracket=null;
+ if(!S.priceHist||typeof S.priceHist!=='object')S.priceHist={};
+ for(const cid in CITIES){if(!S.priceHist[cid]||typeof S.priceHist[cid]!=='object')S.priceHist[cid]={};
+  for(const g in GOODS){const p=(S.prices&&S.prices[cid]&&S.prices[cid][g])||GOODS[g].base;
+   if(!Array.isArray(S.priceHist[cid][g])||!S.priceHist[cid][g].length)S.priceHist[cid][g]=[p,p,p,p]}}
+ if(Array.isArray(S.teams))S.teams.forEach(t=>{if(!Array.isArray(t.members))t.members=[];if(t.leader===undefined)t.leader=null;
+  if(!t.city)t.city='kazi';if(!t.stance)t.stance='normal';if(t.travel===undefined)t.travel=null;if(t.missionId===undefined)t.missionId=null;
+  if(!t.cargo||typeof t.cargo!=='object')t.cargo={};if(!t.rows||typeof t.rows!=='object')t.rows={};if(t.heavy===undefined)t.heavy=null;if(t.workW==null)t.workW=-1});
+ if(!S.rel||typeof S.rel!=='object')S.rel={};['kingdom','desert','north','forest','pirate','empire'].forEach(f=>{if(S.rel[f]==null)S.rel[f]=50});
+ if(!Array.isArray(S.wars))S.wars=[];
+ if(!S.occ||typeof S.occ!=='object')S.occ={};
+ if(!S.cityDef||typeof S.cityDef!=='object')S.cityDef={};for(const cid in CITIES)if(S.cityDef[cid]==null)S.cityDef[cid]=irnd(45,75);
+ if(!('plague' in S))S.plague=null;if(S.shockW==null)S.shockW=-9;
+ if(!S.ev||typeof S.ev!=='object')S.ev={};const evd={mapStage:0,digCity:null,tankStage:0,tank:false,princessStage:0,escorts:0,robotDone:false};for(const k in evd)if(S.ev[k]==null)S.ev[k]=evd[k];
+ if(!S.heavyInv||typeof S.heavyInv!=='object')S.heavyInv={cannon:0,tank:0,bomber:0};['cannon','tank','bomber'].forEach(k=>{if(S.heavyInv[k]==null)S.heavyInv[k]=0});
+if(Array.isArray(S.teams))S.teams.forEach(t=>{if(!t.cargoCost||typeof t.cargoCost!=='object')t.cargoCost={}});
+normalizeRoster()}
+/* ================= 威力加強版：成就／跨局紀錄／戰績／繼承 ================= */
+const META_KEY='hrplus_meta';
+function loadMeta(){try{const d=localStorage.getItem(META_KEY);if(d){const m=JSON.parse(d);if(m&&typeof m==='object'){if(!m.ach||typeof m.ach!=='object')m.ach={};if(m.clears==null)m.clears=0;if(!('bestRank' in m))m.bestRank=null;if(!Array.isArray(m.lastGear))m.lastGear=[];if(!m.lastDiff)m.lastDiff='normal';return m}}}catch(e){}return{ach:{},clears:0,bestRank:null,lastGear:[],lastDiff:'normal'}}
+function saveMeta(m){try{localStorage.setItem(META_KEY,JSON.stringify(m))}catch(e){}}
+let META=loadMeta();
+const ACH=[
+ {id:'first_battle',name:'初試身手',desc:'進行第一場戰鬥'},
+ {id:'first_mission',name:'初露鋒芒',desc:'完成第 1 件任務'},
+ {id:'missions10',name:'老練傭兵',desc:'完成 10 件任務'},
+ {id:'missions25',name:'任務達人',desc:'完成 25 件任務'},
+ {id:'missions50',name:'傳奇團長',desc:'完成 50 件任務'},
+ {id:'trade100k',name:'貿易新手',desc:'貿易淨利累計 100,000'},
+ {id:'trade1m',name:'富商巨賈',desc:'貿易淨利累計 1,000,000'},
+ {id:'siege1',name:'攻城掠地',desc:'完成 1 次攻城任務'},
+ {id:'siege3',name:'攻城名將',desc:'完成 3 次攻城任務'},
+ {id:'tourney1',name:'武林盟主',desc:'贏得武術大會冠軍'},
+ {id:'roster10',name:'兵多將廣',desc:'名冊達到 10 人'},
+ {id:'roster25',name:'人才濟濟',desc:'名冊達到 25 人'},
+ {id:'roster42',name:'全員到齊',desc:'招募全 42 位傭兵（含特殊招募）'},
+ {id:'tank',name:'傳說戰車',desc:'入手傳說戰車「荒原之王」'},
+ {id:'princess',name:'公主的盟友',desc:'莉莉安・奧爾汀加入傭兵團'},
+ {id:'robot',name:'機械舞孃',desc:'蒂安娜・MK-II 加入傭兵團'},
+ {id:'airship',name:'翱翔天際',desc:'購入飛艇'},
+ {id:'treasure',name:'尋寶者',desc:'挖出藏寶圖的寶藏'},
+ {id:'collector3',name:'討債剋星',desc:'擊退討債隊 3 次'},
+ {id:'wins30',name:'身經百戰',desc:'戰鬥勝場達到 30 場'},
+ {id:'rich',name:'腰纏萬貫',desc:'現金達到 2,000,000'},
+ {id:'rep700',name:'聲名遠播',desc:'聲望達到 700'},
+ {id:'teams6',name:'六隊全開',desc:'解鎖全部 6 支小隊'},
+ {id:'enhance1',name:'工房初體驗',desc:'完成第一次裝備強化'},
+ {id:'enhance5',name:'神兵利器',desc:'把任一裝備強化到 +5'},
+ {id:'mod1',name:'改造專家',desc:'完成第一次裝備改造'},
+ {id:'win1',name:'重獲自由',desc:'還清 1,000 萬債務'},
+ {id:'win12',name:'神速清償',desc:'在 12 個月內還清債務'},
+ {id:'winS',name:'完美結局',desc:'以 S 級評價還清債務'},
+ {id:'bankrupt',name:'東山再起',desc:'經歷一次傭兵團解散結局'},
+ {id:'finalbattle',name:'債主的終局',desc:'擊破債主勢力（第三期開放）'},
+ {id:'ngp_start',name:'嶄新輪迴',desc:'以繼承開局開始新的一局',ngp:true},
+ {id:'ngp_gear_start',name:'傳家寶',desc:'以裝備繼承開始繼承局',ngp:true},
+ {id:'ngp_win',name:'二度自由',desc:'在繼承局中還清債務',ngp:true},
+ {id:'ngp_S',name:'輪迴之巔',desc:'在繼承局中以 S 級評價還清債務',ngp:true},
+ {id:'ngp_clears3',name:'三度春秋',desc:'累計通關 3 次',ngp:true}];
+function unlockAch(id){if(!ACH.some(a=>a.id===id))return;META=loadMeta();if(META.ach[id])return;META.ach[id]=Date.now();saveMeta(META);achToast(id)}
+function achToast(id){const a=ACH.find(x=>x.id===id);if(!a)return;try{const box=document.getElementById('ach-toasts');if(!box)return;const el=document.createElement('div');el.className='ach-toast';el.innerHTML=`🏆 成就達成：<b>${a.name}</b>`;box.appendChild(el);setTimeout(()=>{el.classList.add('ach-toast-out');setTimeout(()=>{try{el.remove()}catch(e){}},450)},3000)}catch(e){}}
+function checkAch(){if(!S)return;const st=S.stats;if(!st)return;
+ if(st.battles>=1)unlockAch('first_battle');
+ if(st.missionsDone>=1)unlockAch('first_mission');
+ if(st.missionsDone>=10)unlockAch('missions10');
+ if(st.missionsDone>=25)unlockAch('missions25');
+ if(st.missionsDone>=50)unlockAch('missions50');
+ if((st.tradeProfit||0)>=100000)unlockAch('trade100k');
+ if((st.tradeProfit||0)>=1000000)unlockAch('trade1m');
+ if((st.sieges||0)>=1)unlockAch('siege1');
+ if((st.sieges||0)>=3)unlockAch('siege3');
+ if((st.tourneyWins||0)>=1)unlockAch('tourney1');
+ const rn=Object.keys(S.roster).length;
+ if(rn>=10)unlockAch('roster10');if(rn>=25)unlockAch('roster25');if(rn>=42)unlockAch('roster42');
+ if(S.ev&&S.ev.tank)unlockAch('tank');
+ if(S.roster.princess)unlockAch('princess');
+ if(S.roster.dancia)unlockAch('robot');
+ if(S.airship)unlockAch('airship');
+ if(S.ev&&S.ev.mapStage===2)unlockAch('treasure');
+ if((st.collectorWins||0)>=3)unlockAch('collector3');
+ if(st.wins>=30)unlockAch('wins30');
+ if(S.cash>=2000000)unlockAch('rich');
+ if(S.rep>=700)unlockAch('rep700');
+ if(S.teams&&S.teams.length>=6)unlockAch('teams6')}
+function rankOf(){if(!S||S.ending!=='win')return null;let g=S.month<=12?0:S.month<=20?1:S.month<=28?2:3;if(S.cash>=2000000&&g>0)g--;return['S','A','B','C'][g]}
+function collectGearList(){const ids=new Set();for(const id in S.inv)if(S.inv[id]>0)ids.add(id);Object.values(S.roster).forEach(m=>{if(m.weapon)ids.add(m.weapon);if(m.armor&&m.armor!=='a0')ids.add(m.armor)});
+ return[...ids].filter(id=>WEAPONS[id]||ARMORS[id]).map(id=>{const g=(S.gear&&S.gear[id])||{};return{id,plus:g.plus||0,mod:g.mod||null,spent:g.spent||0}})}
+function recordClear(){if(!S||S.clearRecorded)return;S.clearRecorded=true;const rank=rankOf();META=loadMeta();
+ META.clears=(META.clears||0)+1;META.lastDiff=S.diff;META.lastGear=collectGearList();
+ if(rank){const order={S:0,A:1,B:2,C:3};if(META.bestRank==null||order[rank]<order[META.bestRank])META.bestRank=rank}
+ saveMeta(META);
+ if(S.ending==='win'){unlockAch('win1');if(S.month<=12)unlockAch('win12');if(rank==='S')unlockAch('winS');
+  if(S.ngp){unlockAch('ngp_win');if(rank==='S')unlockAch('ngp_S')}}
+ if(S.ending==='bankrupt')unlockAch('bankrupt');
+ if(META.clears>=3)unlockAch('ngp_clears3')}
+function achModal(){META=loadMeta();const got=Object.keys(META.ach).length;
+ showModal(`<h3 class="gold" style="font-weight:900">🏆 成就牆（${got}／${ACH.length}）</h3>
+ ${META.clears?`<p class="small muted">累計通關 ${META.clears} 次${META.bestRank?`・最佳評價 <b class="gold">${META.bestRank}</b>`:''}</p>`:''}
+ <div style="max-height:55vh;overflow:auto">${ACH.map(a=>{const un=!!META.ach[a.id];return `<div class="win2 my-1" style="${un?'':'opacity:.55'}"><b>${un?'🏆':'🔒'} ${a.name}</b>${a.ngp?' <span class="chip">二周目</span>':''}<br><span class="small muted">${a.desc}</span></div>`}).join('')}</div>
+ <button class="btn btn-gold w-full mt-2" onclick="closeModal()">關閉</button>`)}
+function statsHTML(){const st=S.stats;const tot=(st.missionsDone||0)+(st.missionsFailed||0);const rate=tot?Math.round(st.missionsDone/tot*100):100;
+ return `<table class="tb my-2">
+ <tr><td>經過時間</td><td>第 ${S.month} 個月 第 ${S.week} 週（共 ${W()+1} 週）</td></tr>
+ <tr><td>總收入</td><td>${fmt(st.earned||0)}</td></tr>
+ <tr><td>總支出</td><td>${fmt(st.spent||0)}</td></tr>
+ <tr><td>完成任務</td><td>${st.missionsDone||0} 件（成功率 ${rate}%）</td></tr>
+ <tr><td>戰鬥勝場</td><td>${st.wins||0} / ${st.battles||0}</td></tr>
+ <tr><td>貿易淨利</td><td>${fmt(st.tradeProfit||0)}</td></tr>
+ <tr><td>招募人數</td><td>${st.recruits||0} 人</td></tr>
+ <tr><td>攻城完成</td><td>${st.sieges||0} 次</td></tr>
+ <tr><td>累計償還</td><td>${fmt(st.repaid||0)}</td></tr>
+ <tr><td>剩餘現金</td><td>${fmt(S.cash)}</td></tr></table>`}
+function effRate(){return diff().rate+(S&&S.ngp?0.005:0)}
+/* ================= 繼承開局（二周目） ================= */
+let NGPSEL={diff:'normal',type:'cash'};
+function inheritModal(){META=loadMeta();if(!NGPSEL.diff)NGPSEL.diff=META.lastDiff||'normal';const gear=META.lastGear||[];
+ showModal(`<h3 class="gold" style="font-weight:900">🔄 繼承開局（二周目）</h3>
+ <p class="small muted" style="line-height:1.7">已通關 ${META.clears} 次${META.bestRank?`，最佳評價 <b class="gold">${META.bestRank}</b>`:''}。繼承局難度提升：月息 +0.5 個百分點、敵方強度 ×1.15。</p>
+ <h4 class="gold mt-2" style="font-weight:900">難度</h4>
+ ${Object.keys(DIFFS).map(k=>{const d=DIFFS[k];return `<button class="btn w-full my-1 text-left ${NGPSEL.diff===k?'btn-gold':''}" onclick="NGPSEL.diff='${k}';inheritModal()"><b>${d.name}</b> <span class="muted">月息 ${((d.rate+0.005)*100).toFixed(1)}%・報酬 ×${d.rewardMul}${d.deadline?`・期限 ${d.deadline} 個月`:'・無期限壓力'}</span></button>`}).join('')}
+ <h4 class="gold mt-2" style="font-weight:900">繼承資產（三選一）</h4>
+ <button class="btn w-full my-1 text-left ${NGPSEL.type==='cash'?'btn-gold':''}" onclick="NGPSEL.type='cash';inheritModal()"><b>💰 資金</b> <span class="muted">開局資金 +1,000,000</span></button>
+ <button class="btn w-full my-1 text-left ${NGPSEL.type==='rep'?'btn-gold':''}" onclick="NGPSEL.type='rep';inheritModal()"><b>⭐ 聲望</b> <span class="muted">聲望 100（銀級）起跳</span></button>
+ <button class="btn w-full my-1 text-left ${NGPSEL.type==='gear'?'btn-gold':''}" onclick="NGPSEL.type='gear';inheritModal()"><b>⚔️ 裝備</b> <span class="muted">從上一局裝備中任選 3 件（含強化／改造）</span></button>
+ ${NGPSEL.type==='gear'?`<div class="my-2">${gear.length?gear.map(g=>`<label class="win2 my-1 flex items-center gap-2" style="cursor:pointer"><input type="checkbox" class="ngp-gear" value="${g.id}"><span class="flex-1">${itemName(g.id)}${g.plus?` +${g.plus}`:''}${g.mod&&MODS[g.mod]?`【${MODS[g.mod].name}】`:''}</span></label>`).join(''):'<p class="small muted">上一局沒有可繼承的裝備。</p>'}</div>`:''}
+ <button class="btn btn-gold w-full mt-2" onclick="inheritStart()">開始繼承局</button>
+ <button class="btn w-full mt-1" onclick="closeModal()">取消</button>`)}
+function inheritStart(){let gearIds=[];
+ if(NGPSEL.type==='gear'){gearIds=[...document.querySelectorAll('.ngp-gear:checked')].map(el=>el.value);
+  if(!gearIds.length){alertModal('請至少勾選 1 件要繼承的裝備。');return}
+  if(gearIds.length>3){alertModal('最多只能繼承 3 件裝備。');return}}
+ closeModal();newGame(NGPSEL.diff,{type:NGPSEL.type,gearIds})}
+function hireSoldier(cid){const m=S.roster[cid];if(!m)return;ensureSoldiers(m);if(m.soldiers.length>=3)return;const s=mkSoldier(m.weapon);const fee=soldierFee(s);
+ if(S.cash<fee){alertModal('現金不足，無法雇用士兵。');return}
+ S.cash-=fee;S.stats.spent=(S.stats.spent||0)+fee;m.soldiers.push(s);log(`🪖 ${CHARS[cid].name} 雇用了一名${s.name}（雇用費 ${fmt(fee)}）。`);sfx('coin');autosave();render()}
+function sellSoldier(cid,idx){const m=S.roster[cid];if(!m||!Array.isArray(m.soldiers)||!m.soldiers[idx])return;const s=m.soldiers[idx];
+ confirmModal(`賣掉 ${CHARS[cid].name} 麾下的${s.name}（Lv.${s.lv}）？可得 ${fmt(soldierSell(s))}。`,'賣出',()=>{const price=soldierSell(s);m.soldiers.splice(idx,1);S.cash+=price;S.stats.earned=(S.stats.earned||0)+price;log(`💰 賣出${s.name}（Lv.${s.lv}），獲得 ${fmt(price)}。`);sfx('coin');autosave();render()})}
+function dismissSoldier(cid,idx){const m=S.roster[cid];if(!m||!Array.isArray(m.soldiers)||!m.soldiers[idx])return;const s=m.soldiers[idx];
+ confirmModal(`解雇 ${CHARS[cid].name} 麾下的${s.name}（Lv.${s.lv}）？（不付遣散費）`,'解雇',()=>{m.soldiers.splice(idx,1);log(`已解雇 ${CHARS[cid].name} 麾下的${s.name}。`);autosave();render()})}
+function soldierHTML(cid){const m=S.roster[cid];if(!m)return'';ensureSoldiers(m);
+ const rows=m.soldiers.map((s,i)=>`<span class="chip" style="margin:2px 2px 2px 0">${s.name} Lv.${s.lv}・月薪 ${fmt(soldierSalary(s))} <button class="btn btn-sm" onclick="sellSoldier('${cid}',${i})">賣 ${fmt(soldierSell(s))}</button> <button class="btn btn-sm btn-red" onclick="dismissSoldier('${cid}',${i})">解雇</button></span>`).join('');
+ let hire='';if(m.soldiers.length<3){const ns=mkSoldier(m.weapon);const fee=soldierFee(ns);
+  hire=`<button class="btn btn-sm btn-gold" ${S.cash>=fee?'':'disabled'} onclick="hireSoldier('${cid}')">＋雇用${ns.name}（${fmt(fee)}）</button>`}
+ return `<div class="mt-1"><span class="small muted">🪖 配屬士兵 ${m.soldiers.length}/3（存活士兵提升火力，戰鬥中可能陣亡；練高 Lv 可賣出賺錢）</span><div class="flex flex-wrap items-center">${rows}${hire}</div></div>`}
+/* ================= 存檔 ================= */
+const SAVE_PREFIX='hrplus_';
+function saveGame(key){try{localStorage.setItem(SAVE_PREFIX+key,JSON.stringify(S));return true}catch(e){return false}}
+function loadData(key){try{const d=localStorage.getItem(SAVE_PREFIX+key);return d?JSON.parse(d):null}catch(e){return null}}
+function autosave(){if(S&&!S.over)saveGame('auto')}
+function hasSave(key){try{return!!localStorage.getItem(SAVE_PREFIX+key)}catch(e){return false}}
+function loadGame(key){const d=loadData(key);if(!d)return false;if(BTimer)clearInterval(BTimer);BTimer=null;B=null;S=d;normalizeState();ensureTeams();VIEW='map';SEL.city=S.teams[0]?S.teams[0].city:'kazi';SEL.team=0;render();return true}
+function wipeSaves(){['auto','slot1','slot2','slot3'].forEach(k=>{try{localStorage.removeItem(SAVE_PREFIX+k)}catch(e){}})}
+/* ================= 物價 ================= */
+function initPrices(){S.prices={};S.priceHist={};for(const cid in CITIES){S.prices[cid]={};S.priceHist[cid]={};for(const g in GOODS){const f=(CITIES[cid].spec[g]||1)*rnd(0.92,1.08);S.prices[cid][g]=Math.max(10,Math.round(GOODS[g].base*f/5)*5);S.priceHist[cid][g]=[S.prices[cid][g],S.prices[cid][g],S.prices[cid][g],S.prices[cid][g]]}}}
+function driftPrices(){for(const cid in CITIES)for(const g in GOODS){const target=GOODS[g].base*(CITIES[cid].spec[g]||1)*((g==='parts'&&facAtWar(CITIES[cid].fac))?1.25:1);let p=S.prices[cid][g]*(1+rnd(-0.07,0.07));p=p+(target-p)*0.08;S.prices[cid][g]=Math.max(10,Math.round(p/5)*5);
+ if(S.priceHist&&S.priceHist[cid]&&Array.isArray(S.priceHist[cid][g])){S.priceHist[cid][g].push(S.prices[cid][g]);S.priceHist[cid][g]=S.priceHist[cid][g].slice(-4)}}}
+function trendHTML(city,g){const h=(S.priceHist&&S.priceHist[city]&&S.priceHist[city][g])||[];if(h.length<2)return '<span class="muted">—</span>';
+ const blocks='▁▂▃▄▅▆▇';const mn=Math.min(...h),mx=Math.max(...h);
+ const spark=h.map(p=>blocks[mx===mn?3:Math.round((p-mn)/(mx-mn)*6)]).join('');
+ const old=h[0],nw=h[h.length-1];const pct=old?((nw-old)/old*100):0;
+ const cls=pct>0?'red':pct<0?'grn':'muted';const arrow=pct>0?'▲':pct<0?'▼':'→';
+ return `<span class="blu">${spark}</span> <span class="${cls}">${arrow} ${pct>=0?'+':''}${pct.toFixed(1)}%</span>`}
+/* ================= 酒館 ================= */
+function tavernCandidates(city){
+const pool=Object.keys(CHARS).filter(cid=>!S.roster[cid]&&!CHARS[cid].special);
+const rng=mulberry(city.length*7919+W()*131+city.charCodeAt(0)*17);
+const arr=pool.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+return arr.slice(0,4);
+}
+/* ================= 任務 ================= */
+let MIDSEQ=1;
+function genMission(city){
+const c=CITIES[city];const tierPick=Math.random();
+const tier=tierPick<0.45?0:tierPick<0.75?1:tierPick<0.93?2:3;
+const typesByFac={kingdom:['letter','escort','defense','assault','hunt'],desert:['letter','escort','hunt','assault'],
+north:['hunt','hunt','defense','letter','assault'],forest:['letter','hunt','escort','defense'],
+pirate:['escort','letter','hunt','assault'],empire:['letter','letter','hunt','defense','assault']};
+let type=pick(typesByFac[c.fac]);
+const others=Object.keys(CITIES).filter(x=>x!==city);
+const to=pick(others);const dist=travelWeeks(city,to);
+const dMul=diff().rewardMul*(1+repTier().bonus);
+let base=0,power=40+tier*45+irnd(0,25);
+if(type==='letter')base=irnd(20000,80000)*(1+tier*0.55)+dist*6000;
+if(type==='escort')base=irnd(60000,150000)*(1+tier*0.5)+dist*9000;
+if(type==='hunt'){base=irnd(50000,120000)*(1+tier*0.6);power+=15}
+if(type==='defense'){base=irnd(120000,260000)*(1+tier*0.55);power+=35}
+if(type==='assault'){base=irnd(150000,450000)*(1+tier*0.5);power+=55}
+const kindMap={hunt:pick(['bandit','beast','rebel']),defense:pick(['bandit','rebel','regular']),assault:pick(['rebel','regular','guardian']),escort:'bandit',letter:'bandit'};
+let kind=kindMap[type];let reward=Math.round(base*dMul/100)*100;let deadlineW=W()+irnd(3,6);let waves=type==='defense'?irnd(2,3):1;
+if(S.rep>=250&&(type==='defense'||type==='assault')&&Math.random()<0.22){type='siege';
+ reward=Math.round(irnd(500000,900000)*(1+tier*0.35)*dMul/100)*100;power+=120+irnd(0,40);waves=3;
+ kind=pick(['regular','guardian','rebel']);deadlineW=W()+irnd(4,7)}
+const warM=['defense','assault','siege'].includes(type)&&facAtWar(c.fac);
+ if(warM)reward=Math.round(reward*1.3/100)*100;
+ const enemyHeavy=(tier>=3&&['defense','assault','siege'].includes(type)&&Math.random()<0.5)?pick(['cannon','tank','bomber']):null;
+ return {id:'m'+(S.midSeq++),type,tier,from:city,to:(type==='letter'||type==='escort')?to:city,
+ reward,deadlineW,power,kind,waves,teamIdx:-1,state:'open',negotiated:false,war:warM,enemyHeavy};
+}
+function refreshAllBoards(){S.boards={};for(const cid in CITIES){S.boards[cid]=[];const n=irnd(3,5);for(let i=0;i<n;i++){const m=genMission(cid);S.missions[m.id]=m;S.boards[cid].push(m.id)}}}
+function refreshBoard(city){S.boards[city]=(S.boards[city]||[]).filter(id=>S.missions[id]&&S.missions[id].state==='open');while(S.boards[city].length<3){const m=genMission(city);S.missions[m.id]=m;S.boards[city].push(m.id)}}
+/* ================= 音樂／音效 ================= */
+const MUS={ctx:null,on:localStorage.getItem('hrplus_music')!=='0',sfx:localStorage.getItem('hrplus_sfx')!=='0',zone:'title',timer:null,step:0};
+const TRACKS={title:{tempo:340,mel:[262,330,392,330,294,262,294,330],bass:[131,98,110,131]},
+ map:{tempo:300,mel:[294,330,392,440,392,330,294,262],bass:[147,110,131,147]},
+ battle:{tempo:170,mel:[220,220,262,220,196,220,247,262],bass:[110,110,98,98]}};
+function musInit(){if(MUS.ctx||typeof AudioContext==='undefined')return;try{MUS.ctx=new(window.AudioContext||window.webkitAudioContext)();MUS.master=MUS.ctx.createGain();MUS.master.gain.value=0.13;MUS.master.connect(MUS.ctx.destination);musLoop()}catch(e){}}
+function musLoop(){if(MUS.timer)clearInterval(MUS.timer);MUS.timer=setInterval(()=>{if(!MUS.on||!MUS.ctx)return;const tr=TRACKS[MUS.zone]||TRACKS.title;const i=MUS.step++;const f=tr.mel[i%tr.mel.length];note(f,tr.tempo/1000*0.9,'triangle',0.5);if(i%2===0)note(tr.bass[(i/2)%tr.bass.length],tr.tempo/1000*1.6,'sine',0.7)},TRACKS[MUS.zone]?TRACKS[MUS.zone].tempo:300)}
+function setZone(z){if(MUS.zone!==z){MUS.zone=z;MUS.step=0;if(MUS.ctx)musLoop()}}
+function note(f,d,type,g){if(!MUS.ctx)return;try{const o=MUS.ctx.createOscillator(),gn=MUS.ctx.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(g,MUS.ctx.currentTime);gn.gain.exponentialRampToValueAtTime(0.001,MUS.ctx.currentTime+d);o.connect(gn);gn.connect(MUS.master);o.start();o.stop(MUS.ctx.currentTime+d)}catch(e){}}
+function sfx(kind){if(!MUS.sfx||!MUS.ctx)return;try{if(kind==='shot')note(rnd(700,900),0.06,'square',0.25);else if(kind==='hit')note(160,0.09,'sawtooth',0.3);else if(kind==='coin'){note(880,0.08,'square',0.2);setTimeout(()=>note(1320,0.12,'square',0.2),70)}else if(kind==='click')note(520,0.05,'square',0.15);else if(kind==='win'){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>note(f,0.22,'triangle',0.4),i*110))}else if(kind==='lose'){[392,330,262,196].forEach((f,i)=>setTimeout(()=>note(f,0.25,'triangle',0.4),i*130))}}catch(e){}}
+/* ================= Modal ================= */
+let MODCB=null;
+function showModal(html){$('#modal-root').innerHTML=`<div class="modal-bg"><div class="modal-card win">${html}</div></div>`}
+function closeModal(){$('#modal-root').innerHTML='';MODCB=null}
+function confirmModal(msg,okLabel,cb){MODCB=cb;showModal(`<p class="my-2" style="line-height:1.7">${msg}</p><div class="flex gap-2 mt-3"><button class="btn btn-gold flex-1" onclick="const f=MODCB;closeModal();f&&f()"> ${esc(okLabel||'確定')}</button><button class="btn flex-1" onclick="closeModal()">取消</button></div>`)}
+function alertModal(msg,cb){MODCB=cb||null;showModal(`<p class="my-2" style="line-height:1.7">${msg}</p><button class="btn btn-gold w-full mt-2" onclick="const f=MODCB;closeModal();f&&f()">知道了</button>`)}
+/* ================= 共用渲染 ================= */
+function face(cid,sz){sz=sz||54;const src=PORTRAITS[cid];if(src)return `<img src="${src}" style="width:${sz}px;height:${sz}px;object-fit:cover;border-radius:6px;border:2px solid #5a76a8" alt="">`;return `<span style="display:inline-flex;width:${sz}px;height:${sz}px;align-items:center;justify-content:center;background:#22335a;border:2px solid #5a76a8;border-radius:6px;font-weight:900">${esc((CHARS[cid]?CHARS[cid].name:'?')[0])}</span>`}
+function hpbar(m,c){const mx=CHARS[m.cid].hp+(m.lv-1)*6;const p=clamp(m.hp/mx*100,0,100);return `<div class="hpbar ${p<35?'low':''}"><i style="width:${p}%"></i></div>`}
+function memberLine(cid,opts){opts=opts||{};const m=S.roster[cid],c=CHARS[cid];if(!m)return'';
+ return `<div class="flex gap-2 items-center py-1">${face(cid,44)}<div class="flex-1 min-w-0"><div><b>${esc(c.name)}</b> <span class="muted">${esc(c.title)} Lv.${m.lv}</span>${m.inj>0?` <span class="chip" style="border-color:#c46a5a;color:#ffab9e">負傷 ${m.inj} 週</span>`:''}</div>
+ <div class="small muted">HP ${Math.ceil(m.hp)}/${c.hp+(m.lv-1)*6}・射${c.shoot} 格${c.melee} 防${c.def} 敏${c.agi} 魅${c.cha} 運${c.luk}・士氣 ${m.morale}</div>${hpbar(m,c)}</div></div>`}
+function headerHTML(){const t=repTier();return `<div class="stickyTop"><div class="win" style="padding:8px 10px"><div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+ <b class="gold" style="font-size:1.05rem">💰 高報酬戰將・加強版</b>
+ <span class="pixel">📅 第 ${S.month} 月 第 ${S.week} 週</span>
+ <span>現金 <b class="gold">${fmt(S.cash)}</b></span>
+ <span>債務 <b class="red">${fmt(S.debt)}</b></span>
+ <span>聲望 <b class="blu">${S.rep}</b>（${t.name}級）</span>
+ <span class="muted">${diff().name}・月息 ${(effRate()*100).toFixed(1)}%${S.ngp?'（繼承局）':''}</span>
+ <span class="flex-1"></span>
+ <button class="btn btn-sm" onclick="toggleMusic()">${MUS.on?'🎵 音樂開':'🔇 音樂關'}</button>
+ <button class="btn btn-sm" onclick="toggleSfx()">${MUS.sfx?'🔊 音效開':'🔈 音效關'}</button>
+ <button class="btn btn-sm" onclick="openSaveModal()">💾 存檔</button>
+ <button class="btn btn-sm" onclick="backTitle()">🏠 標題</button></div></div></div>`}
+function toggleMusic(){MUS.on=!MUS.on;localStorage.setItem('hrplus_music',MUS.on?'1':'0');musInit();render()}
+function toggleSfx(){MUS.sfx=!MUS.sfx;localStorage.setItem('hrplus_sfx',MUS.sfx?'1':'0');render()}
+function backTitle(){if(B){alertModal('戰鬥進行中（或尚未結算），請先完成戰鬥或撤退後再回標題。');return}confirmModal('回到標題畫面？未存檔的進度會保留在自動存檔。','回標題',()=>{autosave();VIEW='title';render()})}
+function cmdbarHTML(){return `<div class="cmdbar">
+ <button class="btn flex-1" onclick="go('map')">🗺️ 地圖</button>
+ <button class="btn flex-1" onclick="goCity()">🏙️ 城市</button>
+ <button class="btn flex-1" onclick="go('teams')">👥 隊伍編成</button>
+ <button class="btn flex-1" onclick="openMissionsModal()">📜 任務／紀錄</button>
+ <button class="btn btn-gold flex-1" onclick="advanceWeek()">⏭️ 結束本週</button></div>`}
+function go(v){VIEW=v;render()}
+function goCity(){const c=SEL.city;if(!c){VIEW='map';render();return}SEL.facCity=c;VIEW='city';render()}
+function render(){
+ const app=$('#app');
+ if(VIEW==='title'){setZone('title');app.innerHTML=titleHTML();return}
+ if(!S){VIEW='title';app.innerHTML=titleHTML();return}
+ if(VIEW==='battle'){app.innerHTML=battleHTML();return}
+ setZone(VIEW==='battle'?'battle':'map');
+ let body='';
+ if(VIEW==='map')body=mapHTML();
+ else if(VIEW==='city')body=cityHTML();
+ else if(VIEW==='tavern')body=tavernHTML();
+ else if(VIEW==='guild')body=guildHTML();
+ else if(VIEW==='shop')body=shopHTML();
+ else if(VIEW==='trade')body=tradeHTML();
+ else if(VIEW==='tourney')body=tourneyHTML();
+ else if(VIEW==='black')body=blackHTML();
+ else if(VIEW==='work')body=workHTML();
+ else if(VIEW==='bank')body=bankHTML();
+ else if(VIEW==='inn')body=innHTML();
+ else if(VIEW==='teams')body=teamsHTML();
+ else if(VIEW==='ending')body=endingHTML();
+ app.innerHTML=headerHTML()+body+(VIEW==='ending'?'':cmdbarHTML());
+}
+/* ================= 標題 ================= */
+function titleHTML(){const hasAuto=hasSave('auto');
+ const strip=['kain','vera','jack','mila','ulf','gray'].map(cid=>face(cid,58)).join(' ');
+ return `<div class="win mt-4 text-center" style="padding:26px 14px">
+ <div class="pixel muted">PC98 STYLE SLG ・ 威力加強版</div>
+ <h1 class="gold" style="font-size:2rem;font-weight:900;margin:8px 0">高報酬戰將</h1>
+ <div style="font-size:1.05rem;letter-spacing:4px">威 力 加 強 版</div>
+ <p class="muted my-3" style="line-height:1.8">你是一支傭兵團的團長，開局就背負 <b class="red">10,000,000</b> 巨額債務。<br>接任務、打仗、跑商——在期限內還清債務，重獲自由之身。</p>
+ <div class="flex justify-center gap-2 my-2 flex-wrap">${strip}</div>
+ <div class="flex justify-center gap-2 items-start my-3"><img src="${PORTRAITS.collector||''}" onerror="this.style.visibility='hidden'" style="width:74px;height:74px;object-fit:cover;border-radius:8px;border:2px solid #c46a5a" alt=""><p class="small text-left" style="max-width:300px;line-height:1.7">討債隊長・蕾貝卡：「欠債還錢，天經地義。每個月，我都會親自來向你討喔 ♪」</p></div>
+ <div class="grid gap-2 max-w-xs mx-auto mt-4">
+  <button class="btn btn-gold" onclick="diffModal()">▶ 新遊戲</button>
+  ${hasAuto?`<button class="btn" onclick="loadGame('auto')">⏩ 繼續遊戲（自動存檔）</button>`:''}
+  <button class="btn" onclick="openLoadModal()">📂 讀取存檔</button>
+  <button class="btn" onclick="helpModal()">❓ 玩法說明</button>
+  <button class="btn" onclick="achModal()">🏆 成就牆</button>
+  <button class="btn btn-red" onclick="confirmModal('確定要清除所有存檔嗎？此動作無法復原。','清除全部',()=>{wipeSaves();render()})">🗑️ 清除所有存檔</button>
+ </div>
+ ${META.clears?`<p class="small mt-2" style="color:#f2c94c">🏆 已通關 ${META.clears} 次${META.bestRank?`・最佳評價 ${META.bestRank}`:''}——開始新遊戲時可選「🔄 繼承開局」。</p>`:''}
+ <p class="muted small mt-4">開局一律先顯示此畫面，不會自動載入進度；接續遊戲請按「繼續」或「讀取」。</p></div>`;
+}
+function diffModal(){showModal(`<h3 class="gold" style="font-weight:900;font-size:1.15rem">選擇難度</h3>
+ ${Object.keys(DIFFS).map(k=>{const d=DIFFS[k];return `<button class="btn w-full my-1 text-left" onclick="closeModal();newGame('${k}')"><b>${d.name}</b> <span class="muted">月息 ${(d.rate*100).toFixed(1)}%・報酬 ×${d.rewardMul}${d.deadline?`・期限 ${d.deadline} 個月`:'・無期限壓力'}</span></button>`}).join('')}
+${META.clears>0?`<button class="btn btn-gold w-full my-1 text-left" onclick="NGPSEL={diff:META.lastDiff||'normal',type:'cash'};inheritModal()"><b>🔄 繼承開局（二周目）</b> <span class="muted">已通關 ${META.clears} 次・帶入部分資產，難度提升（月息 +0.5%・敵方 ×1.15）</span></button>`:''}
+ <button class="btn w-full mt-2" onclick="closeModal()">取消</button>`)}
+function helpModal(){showModal(`<h3 class="gold" style="font-weight:900">玩法說明</h3><div class="small" style="line-height:1.9">
+ <p>🎯 <b>目標</b>：在期限內把 1,000 萬債務還清。每月結算利息與薪資，現金不足付息時利息會併入本金。</p>
+ <p>🗺️ <b>進行方式</b>：在城市裡招募傭兵、編隊、接任務、買賣裝備與貨物；安排好後按「結束本週」推進時間。移動、護送、送信都需要週數。</p>
+ <p>📜 <b>執行任務</b>：討伐／防禦／鎮壓接案後，在公會最上方「⚔️ 待出擊任務」點紅色「出擊」開打；送信／護送接案後小隊自動出發，按「結束本週」推進，抵達自動完成。</p>
+ <p>⚔️ <b>戰鬥</b>：半即時自動射擊，你可以暫停下令：點敵人集火、前進／後退、用醫療包與煙霧彈、或撤退。</p>
+ <p>💹 <b>貿易</b>：各城物價不同，低買高賣用小隊押運賺差價，小心土匪打劫。</p>
+ <p>🧾 <b>討債隊</b>：每月最後一週，債主派討債隊上門。打贏可減免本月利息；繳款可平安過關；避戰或敗北會被強制扣款。</p>
+ <p>🚶 <b>隊伍狀態</b>：通常／警戒（遇敵率低、行軍較慢）／索敵（遇敵率高、戰利品較多）。</p>
+ <p>🏆 <b>第二期新系統</b>：① <b>小隊擴編</b>——聲望金級（250）解鎖第 4 隊、白金（450）第 5 隊、聲望 700 第 6 隊，名冊上限 48 人。② <b>飛艇與空運</b>——金級起可在貿易所花 1,200,000 購買飛艇（名冊需有駕駛員）；含駕駛員的小隊移動可選空運，運費 6,000×陸路週數、行軍週數縮短為三分之一且免遇襲。③ <b>攻城任務</b>——金級以上公會有機會出現三階段攻城戰（野戰→城門→本陣），報酬豐厚。④ <b>武術大會</b>——每 3 個月舉辦，城市設施報名單挑淘汰賽，冠軍獎金 150,000＋聲望 25。⑤ <b>價格走勢</b>——貿易所顯示各商品近四週走勢與漲跌幅，抓準時機低買高賣。</p>
+  <p>🌟 <b>第三期新系統</b>：① <b>事件</b>——黑市藏寶圖挖掘、遺跡傳說戰車解咒（貨容 +20・遇襲減半・火力 +8%）、護送連鎖救公主、遺跡修復機器人舞孃，還有商隊求援／通緝懸賞／瘟疫封城／物價暴動等隨機事件。② <b>勢力戰爭</b>——六勢力關係與戰爭（地圖「勢力情勢」面板）；戰區軍事任務報酬 +30%、完成 +3 關係、失敗 -4，關係 &lt;20 的勢力拒絕接案。③ <b>黑市</b>——自由港巴爾卡限定，稀有裝備、頂級貨 1.6 倍價，約一成假貨風險。④ <b>重兵器相剋</b>——大砲✂️＞轟炸機🧻＞戰車🪨＞大砲✂️，商店購買、編成指派。⑤ <b>叛軍佔城</b>——城防 &lt;45 又無人駐守的城市會被叛軍佔領（黑旗），到公會接奪回任務光復；打工修城牆可提升城防。⑥ <b>一騎討</b>——隊長在編成頁立誓後，出戰被擊倒只被擊退、不陣亡不負傷。⑦ <b>打工與轉介</b>——城市打工據點可修城牆／賣藝賺外快；待命名冊成員可介紹轉隊抽佣。</p>
+ <p>🌟 <b>威力加強版新系統</b>：① <b>成就牆</b>——標題畫面查看成就，達成即時彈出提示，進度跨局保留。② <b>戰績統計</b>——「任務／紀錄」選單與結局畫面可看本局總收支、任務成功率、貿易淨利等。③ <b>繼承開局（二周目）</b>——任一結局通關後解鎖：帶資金 100 萬／任選 3 件裝備／聲望 100 三選一開局，但月息 +0.5%、敵方強度 ×1.15。④ <b>裝備強化／改造</b>——各城商店「🔨 工房」可強化武器護甲至 +5（每級主屬 +8%，+3 起有失敗率，失敗只損失費用、不損毀裝備）；自由港巴爾卡的工房另售 6 種改造件（每件裝備限 1 種，小心假貨）。</p></div>
+ <button class="btn btn-gold w-full mt-2" onclick="closeModal()">關閉</button>`)}
+function openSaveModal(){if(!S)return;showModal(`<h3 class="gold" style="font-weight:900">💾 存檔</h3>
+ ${[1,2,3].map(i=>{const d=loadData('slot'+i);return `<div class="win2 my-1 flex items-center gap-2"><div class="flex-1">欄位 ${i}${d?` <span class="muted">第 ${d.month} 月・債務 ${fmt(d.debt)}</span>`:' <span class="muted">（空）</span>'}</div><button class="btn btn-sm btn-gold" onclick="saveGame('slot${i}');openSaveModal()">存入</button>${d?`<button class="btn btn-sm" onclick="confirmModal('載入欄位 ${i}？目前進度將被取代（會先自動存檔）。','載入',()=>{autosave();loadGame('slot${i}')})">讀取</button>`:''}</div>`}).join('')}
+ <button class="btn w-full mt-2" onclick="closeModal()">關閉</button>`)}
+function openLoadModal(){showModal(`<h3 class="gold" style="font-weight:900">📂 讀取存檔</h3>
+ ${['auto','slot1','slot2','slot3'].map((k,i)=>{const d=loadData(k);const nm=k==='auto'?'自動存檔':'欄位 '+(i);return `<div class="win2 my-1 flex items-center gap-2"><div class="flex-1">${nm}${d?` <span class="muted">第 ${d.month} 月 第 ${d.week} 週・債務 ${fmt(d.debt)}・現金 ${fmt(d.cash)}</span>`:' <span class="muted">（空）</span>'}</div>${d?`<button class="btn btn-sm btn-gold" onclick="closeModal();loadGame('${k}')">讀取</button>`:''}</div>`}).join('')}
+ <button class="btn w-full mt-2" onclick="closeModal()">關閉</button>`)}
+function openMissionsModal(){const act=Object.values(S.missions).filter(m=>m.state==='taken');
+ showModal(`<h3 class="gold" style="font-weight:900">📜 進行中任務</h3>
+ ${act.length?act.map(m=>{const t=S.teams[m.teamIdx];const next=['letter','escort'].includes(m.type)?(t&&t.travel?`行軍中（剩 ${t.travel.weeksLeft} 週），按「結束本週」推進，抵達自動完成。`:'按「結束本週」推進時間。'):`回到 ${CITIES[m.from].name} 公會最上方「⚔️ 待出擊任務」，點紅色「出擊」。`;return `<div class="win2 my-1"><b>${MTYPES[m.type].icon} ${MTYPES[m.type].name}</b> <span class="chip">${TIERS[m.tier].name}級</span> 報酬 <b class="gold">${fmt(m.reward)}</b><br><span class="muted">${CITIES[m.from].name} → ${CITIES[m.to].name}・負責：${t?esc(t.name):'—'}・期限：第 ${Math.floor(m.deadlineW/4)+1} 月 第 ${m.deadlineW%4+1} 週${W()>m.deadlineW?' <span class="red">已逾期！</span>':''}</span><br><span class="small gold">▶ 下一步：${next}</span></div>`}).join(''):'<p class="muted my-2">目前沒有進行中的任務。</p>'}
+ <h3 class="gold mt-3" style="font-weight:900">📊 本局戰績</h3>${statsHTML()}
+ <h3 class="gold mt-3" style="font-weight:900">🗒️ 團務紀錄</h3><div class="logbox" style="height:150px">${S.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>
+ <button class="btn btn-gold w-full mt-2" onclick="closeModal()">關閉</button>`)}
+
+/* ================= 地圖 ================= */
+function teamsAt(city){return S.teams.map((t,i)=>({t,i})).filter(x=>!x.t.travel&&x.t.city===city)}
+/* ================= 地圖（v14 插畫風大陸） ================= */
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const MAP_LAND='M12,2.5 C30,0.5 55,0.8 78,2.2 C90,3 97,6 97.5,12 C98,22 96,32 93,40 C90.5,47 92,55 86,61 C78,66.5 62,68.5 46,67.8 C36,67.3 28,66 21.5,63.5 C16,61.5 12.5,59.8 11,53 C9.8,47 10.8,41.5 12.2,37 C13.2,32.5 11,24 10,16 C9.4,10.5 10.4,4.8 12,2.5 Z';
+const MAP_SEA='M0,0 L18,0 C15,7 12.5,13 13,21 C13.5,29 16,34.5 16.5,41 C17,48 14,55 13.5,60 C13.2,64 20,67.5 30,69 L34,70 L0,70 Z';
+function mapArtSVG(){
+ const R=mulberry(20261220);
+ const forests=[[61,20,5],[70,28,4.5],[64,30,4],[45,26,4],[55,36,3.6],[38,33,4],[22,22,3.6],[33,47,4],[48,52,3.4],[76,32,3.6],[58,14,3.4],[85,45,3],[42,58,3.2],[18,28,3]].map(([cx,cy,r])=>{
+  let g='';const n=8+Math.floor(R()*4);
+  for(let i=0;i<n;i++){const x=+(cx+(R()*2-1)*r).toFixed(1),y=+(cy+(R()*2-1)*r*0.62).toFixed(1),s=+(0.85+R()*0.7).toFixed(2),c=['#2f6b33','#35793a','#2a6130'][Math.floor(R()*3)];
+   g+=`<path d="M${x},${(y-1.9*s).toFixed(1)} L${(x+1.15*s).toFixed(1)},${(y+0.6*s).toFixed(1)} L${(x-1.15*s).toFixed(1)},${(y+0.6*s).toFixed(1)} Z" fill="${c}"/><path d="M${x},${(y-0.9*s).toFixed(1)} L${(x+1.35*s).toFixed(1)},${(y+1.5*s).toFixed(1)} L${(x-1.35*s).toFixed(1)},${(y+1.5*s).toFixed(1)} Z" fill="${c}" opacity="0.85"/><rect x="${(x-0.16*s).toFixed(1)}" y="${(y+1.4*s).toFixed(1)}" width="${(0.32*s).toFixed(1)}" height="${(0.8*s).toFixed(1)}" fill="#6d4a26"/>`;}
+  return g;}).join('');
+ const mounts=[[24,9.5,6.5,5],[31.5,12,5.4,4.2],[38.5,8.5,5.8,4.6],[45,12.5,5,3.8],[52.5,10,5.6,4.4]].map(([x,y,w,h])=>
+  `<path d="M${x-w/2},${y+h/2} L${x},${y-h/2} L${x+w/2},${y+h/2} Z" fill="#8d8578" stroke="#6d6656" stroke-width="0.3"/><path d="M${x-w*0.16},${y-h*0.06} L${x},${y-h/2} L${x+w*0.16},${y-h*0.06} L${x+w*0.05},${y+h*0.08} L${x},${y-h*0.02} L${x-w*0.05},${y+h*0.08} Z" fill="#f4f6f2"/>`).join('');
+ let speck='';for(let i=0;i<46;i++){speck+=`<circle cx="${(46+R()*36).toFixed(1)}" cy="${(40+R()*22).toFixed(1)}" r="${(0.22+R()*0.3).toFixed(2)}" fill="#c8ab6d" opacity="0.65"/>`;}
+ let grass='';for(let i=0;i<26;i++){grass+=`<ellipse cx="${(14+R()*78).toFixed(1)}" cy="${(6+R()*58).toFixed(1)}" rx="${(2.4+R()*3.4).toFixed(1)}" ry="${(1+R()*1.4).toFixed(1)}" fill="#8fc96e" opacity="0.35"/>`;}
+ const waves=[[4,20],[6.5,44],[3,57],[8,64.5],[19,67.8],[2.5,33]].map(([x,y])=>`<path d="M${x},${y} q1.2,-1.1 2.4,0 q1.2,1.1 2.4,0" fill="none" stroke="#cfe8f7" stroke-width="0.45" opacity="0.55"/>`).join('');
+ const roads=ROADS.map(([a,b],i)=>{const A=CITIES[a],B=CITIES[b];const x1=A.x,y1=A.y*0.7,x2=B.x,y2=B.y*0.7;const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;const off=((i%2)?-1:1)*Math.min(2.6,len*0.14);const cx=((x1+x2)/2-dy/len*off).toFixed(1),cy=((y1+y2)/2+dx/len*off).toFixed(1);
+  return `<path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}" fill="none" stroke="#6e4f2a" stroke-width="1.15" stroke-linecap="round" opacity="0.9"/><path d="M${x1},${y1} Q${cx},${cy} ${x2},${y2}" fill="none" stroke="#b0824a" stroke-width="0.72" stroke-linecap="round"/>`;}).join('');
+ const ruins=[[85,19],[88.5,21.5],[83,22.5]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="2.6" height="1.7" fill="#9a958a" stroke="#6d6656" stroke-width="0.25" transform="rotate(${[-8,5,-3][i]} ${x} ${y})"/>`).join('');
+ return `<svg viewBox="0 0 100 70" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
+ <defs>
+  <linearGradient id="seaG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f72c0"/><stop offset="1" stop-color="#17467e"/></linearGradient>
+  <linearGradient id="landG" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#82bd5e"/><stop offset="1" stop-color="#57983f"/></linearGradient>
+  <linearGradient id="parchG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecdFB4"/><stop offset="1" stop-color="#d9c48d"/></linearGradient>
+ </defs>
+ <rect x="0" y="0" width="100" height="70" fill="url(#parchG)"/>
+ <path d="${MAP_SEA}" fill="url(#seaG)"/>
+ <path d="${MAP_SEA}" fill="none" stroke="#cfe8f7" stroke-width="0.7" opacity="0.5"/>
+ ${waves}
+ <path d="${MAP_LAND}" fill="url(#landG)" stroke="#dcbd7f" stroke-width="2.1"/>
+ <path d="${MAP_LAND}" fill="none" stroke="#8a6d3b" stroke-width="0.45"/>
+ <ellipse cx="11" cy="55.3" rx="5.2" ry="3.1" fill="#82bd5e"/>
+ <ellipse cx="11" cy="55.3" rx="5.2" ry="3.1" fill="none" stroke="#dcbd7f" stroke-width="0.9"/>
+ <ellipse cx="63" cy="49" rx="21" ry="12.5" fill="#e6cf9c" opacity="0.62"/>
+ <ellipse cx="72" cy="54" rx="10" ry="6" fill="#e6cf9c" opacity="0.45"/>
+ ${speck}${grass}
+ <ellipse cx="60.5" cy="27.5" rx="4.6" ry="2.7" fill="#2f6fb8" stroke="#cfe8f7" stroke-width="0.5"/>
+ <ellipse cx="43" cy="38.5" rx="3.2" ry="2" fill="#2f6fb8" stroke="#cfe8f7" stroke-width="0.5"/>
+ <path d="M56.5,28.5 C49,30.5 45,33 40,35.5 C33,38.5 22,39.6 13.8,38.6" fill="none" stroke="#3a78c2" stroke-width="1.15" opacity="0.85"/>
+ <path d="M42,40.5 C39,46 33,53 29,58.5 C27.5,60.5 26.6,62 26,64" fill="none" stroke="#3a78c2" stroke-width="1.15" opacity="0.85"/>
+ ${mounts}${forests}${ruins}
+ ${roads}
+ </svg>`;
+}
+function townSVG(blue,occ){
+ const fc=occ?'#2b2733':(blue?'#0b78ff':'#ff5347');
+ return `<svg viewBox="0 0 48 40" class="townsvg" aria-hidden="true">
+ <ellipse cx="24" cy="35.5" rx="19" ry="3.6" fill="#7d5f36" opacity="0.5"/>
+ <rect x="7" y="27" width="34" height="7" rx="2" fill="#a97c46" opacity="0.45"/>
+ <rect x="9" y="21" width="9" height="8" fill="#e6d7b8"/><path d="M8,21 L13.5,15.5 L19,21 Z" fill="#a34d2a"/>
+ <rect x="29" y="22" width="10" height="7" fill="#dcc9a0"/><path d="M28,22 L34,16.8 L40,22 Z" fill="#7d5a34"/>
+ <rect x="19" y="18" width="11" height="11" fill="#efe0bd"/><path d="M17.5,18 L24.5,11.5 L31.5,18 Z" fill="#b5502f"/>
+ <rect x="23" y="24" width="3.4" height="5" fill="#6d4a26"/>
+ ${blue?`<ellipse cx="30.5" cy="4.8" rx="8.6" ry="5" fill="#4da3ff" opacity="0.38"/>
+ <line x1="24.5" y1="11.5" x2="24.5" y2="1" stroke="#3d2c12" stroke-width="2"/>
+ <path d="M24.5,0.6 L38,4.7 L24.5,9.2 Z" fill="${fc}" stroke="#fff" stroke-width="0.8" stroke-linejoin="round"/>`
+ :`<line x1="24.5" y1="11.5" x2="24.5" y2="2.5" stroke="#5d4423" stroke-width="1.3"/>
+ <path d="M24.5,2.5 L32.5,4.8 L24.5,7.2 Z" fill="${fc}" stroke="rgba(0,0,0,0.3)" stroke-width="0.4"/>`}
+ </svg>`;
+}
+function miniMapSVG(){
+ const dots=Object.keys(CITIES).map(cid=>{const c=CITIES[cid];const here=teamsAt(cid).length>0;
+  return `<circle cx="${c.x}" cy="${(c.y*0.7).toFixed(1)}" r="1.9" fill="${S.occ[cid]?'#2b2733':(here?'#4da3ff':'#5a5f52')}" stroke="#fff" stroke-width="0.55"/>`;}).join('');
+ return `<svg viewBox="0 0 100 70" style="width:100%;display:block" aria-hidden="true">
+ <rect x="0" y="0" width="100" height="70" fill="#c9bfa6"/>
+ <path d="${MAP_SEA}" fill="#93aec0"/>
+ <path d="${MAP_LAND}" fill="#aab59b" stroke="#767c66" stroke-width="1.1"/>
+ ${dots}</svg>`;
+}
+function mapHTML(){
+ const nodes=Object.keys(CITIES).map(cid=>{const c=CITIES[cid];const here=teamsAt(cid);const sel=SEL.city===cid;
+  const multi=here.length>0&&(!!S.occ[cid]||!!(S.plague&&S.plague.city===cid));
+  const tl=multi&&here.length>=4?'小隊 '+here.map(x=>x.i+1).join(''):multi&&here.length>=2?'小隊 '+here.map(x=>x.i+1).join('・'):here.length>=4?'小隊 '+here.map(x=>x.i+1).join('・'):here.map((x,i)=>esc(i<here.length-1?x.t.name.replace(/小隊$/,''):x.t.name)).join('・');
+  const tags=[here.length?esc(tl):'',S.occ[cid]?'<span style="color:#ff9d94">☠️ 叛軍佔領</span>':'',(S.plague&&S.plague.city===cid)?'<span style="color:#b7e3a8">🦠 瘟疫封城</span>':''].filter(Boolean).join('<br>');
+  return `<button class="citynode ${sel?'sel':''}${here.length?' occ':''}${multi?' tl-multi':''}${multi&&['kazi','aerdin'].includes(cid)?' tl-mv-l':''}${multi&&['vick','aelf'].includes(cid)?' tl-mv-r':''}${c.y>=85?' tl-up':''}${c.x<14?' edge-l':''}${c.x>86?' edge-r':''}" style="left:${c.x}%;top:${c.y}%" onclick="SEL.city='${cid}';render()">
+  ${townSVG(here.length>0,!!S.occ[cid])}<div class="nm">${esc(c.name)}</div>
+  ${tags?`<div class="teamline">${tags}</div>`:''}</button>`}).join('');
+ const c=SEL.city?CITIES[SEL.city]:null;
+   const side=c?`<div class="win2"><b style="font-size:1.05rem">${esc(c.name)}</b> <span class="chip">${FACTIONS[c.fac].name}</span> ${facChip(SEL.city)}
+   <div class="small muted my-1">🛡️ 城防 ${Math.round(S.cityDef[SEL.city]||0)}（低於 45 且無小隊駐紮時，叛軍可能趁虛佔領）</div>
+   <div class="small muted my-1">特產行情：${Object.keys(c.spec).map(g=>`${GOODS[g].name}${c.spec[g]<1?'（便宜）':'（高價）'}`).join('、')||'無'}</div>
+  <div class="small">本城物價：${Object.keys(GOODS).map(g=>`${GOODS[g].name} ${fmt(S.prices[SEL.city][g])}`).join('｜')}</div>
+  <button class="btn btn-gold w-full mt-2" ${teamsAt(SEL.city).length?'':'disabled'} onclick="SEL.facCity='${SEL.city}';VIEW='city';render()">🏙️ 進入城市${teamsAt(SEL.city).length?'':'（需小隊駐紮）'}</button></div>`:'<div class="win2 muted">點選一座城市查看資訊。</div>';
+ const teamList=S.teams.map((t,i)=>{const st=t.travel?`🚶 行軍中 → ${CITIES[t.travel.to].name}（剩 ${t.travel.weeksLeft} 週）`:`📍 ${CITIES[t.city].name}`;
+  return `<div class="win2 my-1"><div class="flex items-center gap-2 flex-wrap"><b>${esc(t.name)}</b><span class="small muted">${st}</span><span class="small">成員 ${t.members.length}/6</span>
+  <select onchange="setStance(${i},this.value)" ${t.travel?'':''}>${[['normal','通常'],['alert','警戒'],['seek','索敵']].map(([v,n])=>`<option value="${v}" ${t.stance===v?'selected':''}>${n}</option>`).join('')}</select>
+  <button class="btn btn-sm" onclick="SEL.team=${i};VIEW='teams';render()">編成</button>
+  <button class="btn btn-sm" onclick="SEL.city='${t.travel?t.travel.to:t.city}';render()">定位</button></div>
+  <div class="small muted">狀態：${{normal:'通常（標準速度與遇敵率）',alert:'警戒（遇敵率低、行軍 +1 週）',seek:'索敵（遇敵率高、戰利品多）'}[t.stance]}${t.missionId?`・任務中：${MTYPES[S.missions[t.missionId].type].name}`:''}${cargoUsed(t)?`・載貨 ${cargoUsed(t)}/${cargoCap(t)}`:''}</div></div>`}).join('');
+ const est=Math.round(S.debt*effRate()*(S.reliefMonth===S.month?0.5:1));
+ const infoRows=`
+  <div class="mi-row"><span class="mi-lb" style="background:#b3312a">債金總額</span><b>${fmt(S.debt)}</b></div>
+  <div class="mi-row"><span class="mi-lb" style="background:#6b6f66">預估利息</span><b>${fmt(est)}</b></div>
+  <div class="mi-row"><span class="mi-lb" style="background:#2e7fb8">所持金</span><b>${fmt(S.cash)}</b></div>`;
+ const info=`<div class="mapinfo">${infoRows}</div>`;
+ const infoBar=`<div class="mapinfo-bar">${infoRows}</div>`;
+ const icons=`<div class="mapicons" aria-hidden="true">
+  <span class="mapicon"><svg viewBox="0 0 20 20" width="17" height="17"><rect x="5" y="4.5" width="10" height="11" fill="#e8d9ae" stroke="#8a6d3b"/><rect x="2.6" y="3.4" width="3.4" height="13.2" rx="1.6" fill="#c9a959" stroke="#8a6d3b" stroke-width="0.7"/><rect x="14" y="3.4" width="3.4" height="13.2" rx="1.6" fill="#c9a959" stroke="#8a6d3b" stroke-width="0.7"/><path d="M7.5,8 H12.5 M7.5,11 H12.5" stroke="#a3864e" stroke-width="1"/></svg></span>
+  <span class="mapicon"><svg viewBox="0 0 20 20" width="17" height="17"><path d="M10,1.8 L17,3.8 V9.8 C17,14.6 14.2,17.2 10,18.6 C5.8,17.2 3,14.6 3,9.8 V3.8 Z" fill="#4a7fb5"/><path d="M10,1.8 L17,3.8 V9.8 C17,14.6 14.2,17.2 10,18.6 Z" fill="#b54a4a" opacity="0.85"/><path d="M3.2,9.8 H16.8 M10,2 V18.4" stroke="#e8c95c" stroke-width="1.1"/><path d="M10,1.8 L17,3.8 V9.8 C17,14.6 14.2,17.2 10,18.6 C5.8,17.2 3,14.6 3,9.8 V3.8 Z" fill="none" stroke="#d9a83c" stroke-width="1.1"/></svg></span>
+  <span class="mapicon"><svg viewBox="0 0 20 20" width="17" height="17"><path d="M15.2,2.2 L17.8,1.6 L17.2,4.4 L8.6,12.6 L6.8,10.8 Z" fill="#cfd8e3" stroke="#7a8794" stroke-width="0.7"/><line x1="5.4" y1="11.4" x2="9" y2="15" stroke="#d9a83c" stroke-width="1.9"/><line x1="6.8" y1="13.2" x2="3.6" y2="16.4" stroke="#6d4a26" stroke-width="1.9" stroke-linecap="round"/><circle cx="3.2" cy="16.8" r="1.15" fill="#d9a83c"/></svg></span></div>`;
+ const compass=`<div class="mapcompass" aria-hidden="true"><svg viewBox="0 0 52 52" style="width:100%;height:100%">
+  <circle cx="26" cy="26" r="23.5" fill="rgba(26,21,10,0.4)" stroke="#d9a83c" stroke-width="2"/>
+  <circle cx="26" cy="26" r="17.5" fill="none" stroke="#d9a83c" stroke-width="0.8" opacity="0.75"/>
+  <polygon points="26,9.5 28.6,23.4 42.5,26 28.6,28.6 26,42.5 23.4,28.6 9.5,26 23.4,23.4" fill="#b98a2e" opacity="0.9"/>
+  <polygon points="26,3.5 29,23 48.5,26 29,29 26,48.5 23,29 3.5,26 23,23" fill="#e8c95c" stroke="#8a6d1f" stroke-width="0.7"/>
+  <circle cx="26" cy="26" r="3.4" fill="#7a5c14" stroke="#f0d98c" stroke-width="0.9"/>
+  <text x="26" y="13.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#5d430d">N</text></svg></div>`;
+ const mini=`<div class="mapmini"><div class="mapmini-lb">WORLD MAP</div>${miniMapSVG()}</div>`;
+ return `<div class="flex flex-col lg:flex-row gap-2 mt-2">
+  <div class="flex-1"><div class="mapwrap">${mapArtSVG()}${nodes}${mini}${icons}${compass}${info}</div>
+  <div class="small muted mt-1">🔵 藍旗＝我方小隊駐紮城市・🔴 紅旗＝其他城市・⚫ 黑旗＝叛軍佔領。點城市查看資訊；小隊移動與接案都在城市設施與編成畫面進行。</div>${infoBar}</div>
+  <div style="width:100%;max-width:340px" class="w-full lg:w-[340px]">${side}<div class="mt-2">${teamList}</div>${warPanel()}</div></div>`;
+}
+function setStance(i,v){S.teams[i].stance=v;sfx('click');render()}function cityHTML(){const cid=SEL.facCity,c=CITIES[cid];const here=teamsAt(cid);
+ return `<div class="win mt-2"><div class="flex items-center gap-2 flex-wrap"><h2 style="font-size:1.25rem;font-weight:900">${esc(c.name)}</h2><span class="chip">${FACTIONS[c.fac].name}</span> ${facChip(cid)}
+  <span class="muted">駐紮小隊：${here.length?here.map(x=>esc(x.t.name)).join('、'):'無'}</span><span class="flex-1"></span>
+ <button class="btn btn-sm" onclick="VIEW='map';render()">🗺️ 回地圖</button></div>  ${cityEventHTML(cid,here)}
+  ${(here.length&&!S.occ[cid]&&!(S.plague&&S.plague.city===cid))?`<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
+  ${[['tavern','🍺 傭兵酒館','招募新成員'],['guild','📜 任務公會','接任務賺報酬'],['shop','🛒 裝備商店','買賣武器護甲'],['trade','⚖️ 貿易所','低買高賣跑商'],['bank','🏦 銀行','查詢與償還債務'],['inn','🛏️ 旅店','休整恢復體力'],['work','🧱 打工據點','修城牆／賣藝賺外快'],...(cid==='balka'?[['black','🕶️ 黑市','稀有裝備・高價・小心假貨']]:[]),...((S.tourney&&S.tourney.open)?[['tourney','🏟️ 武術大會','單挑淘汰賽・獎金']]:[])].map(([v,n,d])=>`<button class="btn" style="min-height:64px" onclick="VIEW='${v}';render()"><div>${n}</div><div class="small muted">${d}</div></button>`).join('')}  </div>`:`<p class="muted mt-3">${S.occ[cid]?'☠️ 本城已被叛軍佔領，設施停擺。先到公會接「🚩 奪回城市」任務光復本城！':(S.plague&&S.plague.city===cid)?'🦠 本城因瘟疫封城中，設施暫停營業，小隊也無法離城。':'目前沒有小隊駐紮在此城。先從「隊伍編成」把小隊移動到這裡，才能使用設施。'}</p>`}
+ </div>`;
+}
+function facHead(title){const c=CITIES[SEL.facCity];return `<div class="win mt-2"><div class="flex items-center gap-2 flex-wrap"><h2 style="font-size:1.15rem;font-weight:900">${title}</h2><span class="chip">${esc(c.name)}</span><span class="flex-1"></span><button class="btn btn-sm" onclick="VIEW='city';render()">↩ 回城市</button></div>`}
+/* ================= 酒館 ================= */
+function tavernHTML(){const city=SEL.facCity;const cands=tavernCandidates(city);
+ let h=facHead('🍺 傭兵酒館')+`<p class="muted small">本週在 ${esc(CITIES[city].name)} 酒館出沒的傭兵（每週更換）。名冊上限 ${ROSTER_CAP} 人，目前 ${Object.keys(S.roster).length} 人。</p>`;
+ if(!cands.length)h+=`<p class="muted my-3">所有傭兵都已招募完畢。</p>`;
+ h+=cands.map(cid=>{const c=CHARS[cid];const afford=S.cash>=c.sign;
+  return `<div class="win2 my-2"><div class="flex gap-2">${face(cid,64)}<div class="flex-1"><b style="font-size:1.02rem">${esc(c.name)}</b> <span class="muted">${esc(c.title)}</span> ${c.tags.map(t=>`<span class="chip tag">${t}</span>`).join('')}
+  <div class="small muted">${esc(c.bio)}</div>
+  <div class="small">體${c.hp} 射${c.shoot} 格${c.melee} 防${c.def} 敏${c.agi} 魅${c.cha} 運${c.luk}｜擅長：${Object.keys(c.prof||{}).map(k=>WCLS[k]).join('、')||'—'}</div>
+  <div class="small">簽約金 <b class="gold">${fmt(c.sign)}</b>・月薪 <b>${fmt(c.salary)}</b></div></div>
+  <button class="btn btn-gold" ${afford?'':'disabled'} onclick="doRecruit('${cid}')">招募</button></div></div>`}).join('');
+ return h+'</div>';
+}
+function doRecruit(cid){if(recruitChar(cid)){sfx('coin');log(`${CHARS[cid].name} 加入傭兵團（簽約金 ${fmt(CHARS[cid].sign)}）。`);autosave()}
+ else if(Object.keys(S.roster).length>=ROSTER_CAP){alertModal(`名冊已滿（上限 ${ROSTER_CAP} 人），無法再招募新成員。`);return}
+ render()}
+/* ================= 公會 ================= */
+function missionCard(m,btns){const remain=m.deadlineW-W();const tp=S.teams.length?Math.max(...S.teams.map(t=>teamPower(t))):0;
+ const diff3=m.power*2.2<tp?'優勢':(m.power*3.4<tp?'均勢':'劣勢');
+ return `<div class="win2 my-2"><div class="flex gap-2 flex-wrap items-center"><b>${MTYPES[m.type].icon} ${MTYPES[m.type].name}</b><span class="chip">${TIERS[m.tier].name}級</span>${m.war?'<span class="chip" style="border-color:#c46a5a;color:#ffab9e">⚔️ 戰爭加成 +30%</span>':''}${m.bounty?'<span class="chip" style="border-color:#c9a227;color:#ffd94d">🎯 通緝懸賞</span>':''}${m.enemyHeavy?`<span class="chip">敵重兵器：${HEAVY[m.enemyHeavy].icon}${HEAVY[m.enemyHeavy].name}</span>`:''}
+ <span>報酬 <b class="gold">${fmt(m.reward)}</b></span><span class="muted small">${CITIES[m.from].name}${m.to!==m.from?` → ${CITIES[m.to].name}`:''}</span>
+ <span class="muted small">期限剩 ${remain} 週</span><span class="chip" style="${diff3==='劣勢'?'border-color:#c46a5a;color:#ffab9e':diff3==='優勢'?'border-color:#5aa864;color:#9fe8a8':''}">敵勢評估：${diff3}</span></div>
+ <div class="small muted">${missionDesc(m)}</div><div class="mt-1 flex gap-2 flex-wrap">${btns}</div></div>`}
+function missionDesc(m){return {letter:m.to!==m.from?`把密件安全送到 ${CITIES[m.to].name}，途中可能遇襲。`:'調查本地古文書與失物，低風險。',
+ escort:`護送要員前往 ${CITIES[m.to].name}，路上盜匪環伺。`,
+ hunt:`清剿 ${CITIES[m.from].name} 周邊的${ENEMY_KINDS[m.kind].name}，直接出擊作戰。`,
+ defense:`${CITIES[m.from].name} 據點將遭到 ${m.waves} 波攻勢，守住它。`,
+ assault:`攻入 ${CITIES[m.from].name} 的${ENEMY_KINDS[m.kind].name}據點，殲滅守軍。`,
+ siege:`🏯 攻城戰：三階段作戰——第一階段野外接敵、第二階段突破城門、第三階段本陣決戰。敵勢強大，報酬豐厚。`,
+ retake:`🚩 ${CITIES[m.from].name} 已被叛軍佔領！兩階段奪回戰——先清剿城外叛軍、再攻入城內本陣。光復後城防重建、勢力關係提升。`}[m.type]}
+let LAST_ACCEPT=null;
+function guildHTML(){const city=SEL.facCity;let h=facHead('📜 任務公會');
+ if(LAST_ACCEPT&&LAST_ACCEPT.city===city)h+=`<div class="win2 my-2" style="border-color:#c9a227"><b class="gold">✅ ${esc(LAST_ACCEPT.text)}</b></div>`;
+ const taken=Object.values(S.missions).filter(m=>m.state==='taken'&&m.from===city&&['hunt','defense','assault','siege','retake'].includes(m.type));
+ if(taken.length){h+='<h3 class="gold mt-2" style="font-weight:900">⚔️ 待出擊任務（接案後在這裡執行）</h3><p class="small muted">點任務卡上的紅色「⚔️ 出擊」就開打；負責小隊須在本城待命，按鈕才會亮。</p>'+taken.map(m=>{const t=S.teams[m.teamIdx];const ready=t&&!t.travel&&t.city===city&&activeMembers(t).length>0;
+  return missionCard(m,`<span class="small muted">負責：${t?esc(t.name):'—'}</span> <button class="btn btn-red btn-sm" ${ready?'':'disabled'} onclick="startMissionBattle('${m.id}')">⚔️ 出擊</button>`) }).join('')}
+ const board=(S.boards[city]||[]).map(id=>S.missions[id]).filter(m=>m&&m.state==='open');
+ h+=`<p class="muted small">聲望 ${S.rep}（${repTier().name}級，接案報酬加成 +${Math.round(repTier().bonus*100)}%）。高於聲望等級的任務可以接，但敵勢更強。</p>`;
+ if(S.occ[city]){const rm=ensureRetakeMission(city);
+  h+=`<div class="win2 my-2" style="border-color:#c46a5a"><b class="red">☠️ 本城已被叛軍佔領</b><div class="small muted">一般任務停擺，只開放奪回任務。光復後本城城防重建至 65、與 ${FACTIONS[CITIES[city].fac].name} 關係 +3。</div></div>`;
+  if(rm.state==='open')h+=missionCard(rm,`<button class="btn btn-gold btn-sm" onclick="acceptModal('${rm.id}')">接案</button>`)}
+ else if(relOf(CITIES[city].fac)<20){h+=`<p class="red my-2">🚫 ${FACTIONS[CITIES[city].fac].name} 對傭兵團的關係過低（目前 ${Math.round(relOf(CITIES[city].fac))}），本城公會拒絕發案。改善方法：在本城「🧱 打工據點」修城牆（關係 +1／次）、或完成該勢力其他城市的軍事任務。</p>`}
+ else h+=board.length?board.map(m=>missionCard(m,`<button class="btn btn-gold btn-sm" onclick="acceptModal('${m.id}')">接案</button>`)).join(''):'<p class="muted my-2">本週暫無新任務，下週再來。</p>';
+ return h+'</div>';
+}
+let MODM=null;
+function acceptModal(mid){const m=S.missions[mid];if(!m)return;MODM={mid,teamIdx:-1};
+ const elig=S.teams.map((t,i)=>({t,i})).filter(x=>!x.t.travel&&x.t.city===m.from&&x.t.missionId===null&&activeMembers(x.t).length>0);
+ if(elig.length)MODM.teamIdx=elig[0].i;
+ showModal(`<h3 class="gold" style="font-weight:900">${MTYPES[m.type].icon} ${MTYPES[m.type].name}（${TIERS[m.tier].name}級）</h3>
+ <p class="small" style="line-height:1.8">${missionDesc(m)}<br><b class="gold">▶ 執行方式：</b>${['letter','escort'].includes(m.type)?'接案後小隊自動出發，按「結束本週」推進時間，抵達目的地自動完成。':'接案後回到公會最上方「⚔️ 待出擊任務」，點紅色「出擊」開打。'}<br>報酬：<b class="gold" id="neg-reward">${fmt(m.reward)}</b>・期限剩 ${m.deadlineW-W()} 週・出發地：${CITIES[m.from].name}</p>
+ <div class="my-2">${elig.length?elig.map(x=>`<button class="btn btn-sm my-1 w-full text-left${x.i===MODM.teamIdx?' btn-gold':''}" id="acc-team-${x.i}" onclick="MODM.teamIdx=${x.i};document.querySelectorAll('[id^=acc-team]').forEach(b=>b.classList.remove('btn-gold'));this.classList.add('btn-gold')">${esc(x.t.name)}（戰力 ${Math.round(teamPower(x.t))}・隊長 ${esc(CHARS[leaderOf(x.t)].name)} 魅力 ${leaderCha(x.t)}）</button>`).join(''):'<p class="red">沒有可接案的小隊（需小隊在本城待命、無其他任務、至少 1 名可出戰成員）。</p>'}</div>
+ ${m.negotiated?'<p class="small muted">已議價過。</p>':`<button class="btn btn-sm" onclick="doNegotiate()">🗣️ 議價（依隊長魅力，成功 +10~25%，失敗 -10%）</button>`}
+ <p id="acc-hint" class="red small" style="min-height:1.2em"></p><div class="flex gap-2 mt-3"><button class="btn btn-gold flex-1" ${elig.length?'':'disabled'} onclick="doAccept()">確認接案</button><button class="btn flex-1" onclick="closeModal()">取消</button></div>`);
+}
+function doNegotiate(){const m=S.missions[MODM.mid];if(!m||m.negotiated)return;if(MODM.teamIdx<0){alertModal('請先選擇負責小隊。');return}
+ const t=S.teams[MODM.teamIdx];const cha=leaderCha(t);const chance=clamp(35+cha*0.55,20,92);
+ if(Math.random()*100<chance){const mul=rnd(1.10,1.25);m.reward=Math.round(m.reward*mul/100)*100;sfx('coin');log(`${t.name} 議價成功，${MTYPES[m.type].name}報酬提高至 ${fmt(m.reward)}。`)}
+ else{m.reward=Math.round(m.reward*0.9/100)*100;log(`${t.name} 議價失敗，委託人把報酬壓到 ${fmt(m.reward)}。`)}
+ m.negotiated=true;const el=$('#neg-reward');if(el)el.textContent=fmt(m.reward);render()}
+function doAccept(){const m=S.missions[MODM.mid];if(!m)return;if(MODM.teamIdx<0){const hh=document.getElementById('acc-hint');if(hh)hh.textContent='請先點選負責的小隊';return;}const t=S.teams[MODM.teamIdx];
+ m.state='taken';m.teamIdx=MODM.teamIdx;t.missionId=m.id;S.stats.missionsTaken=(S.stats.missionsTaken||0)+1;closeModal();
+ if(m.type==='letter'||m.type==='escort'){departTeam(MODM.teamIdx,m.to,'mission',m.id);log(`${t.name} 接下${MTYPES[m.type].name}，出發前往 ${CITIES[m.to].name}。`);LAST_ACCEPT={city:m.from,text:`已接下${MTYPES[m.type].name}，${t.name}自動出發前往 ${CITIES[m.to].name}。下一步：按「結束本週」推進時間，抵達後自動完成。`}}
+ else{log(`${t.name} 接下${MTYPES[m.type].name}，在本城待命出擊。`);LAST_ACCEPT={city:m.from,text:`已接下${MTYPES[m.type].name}。下一步：點下方「⚔️ 待出擊任務」裡的紅色「出擊」開打。`}}
+ autosave();render()}
+/* ================= 商店 ================= */
+function shopHTML(){if(SEL.shopTab==='forge')return forgeHTML();let h=facHead('🛒 裝備商店')+`<div class="flex gap-2 my-1"><button class="btn btn-sm btn-gold">🛒 商店</button><button class="btn btn-sm" onclick="SEL.shopTab='forge';render()">🔨 工房（強化${SEL.facCity==='balka'?'／改造':''}）</button></div><p class="muted small">買入的裝備進共用倉庫，到「隊伍編成」為成員換裝。賣出價格為原價 6 折（強化過的裝備另加計已投入強化費的 30%）。現金 <b class="gold">${fmt(S.cash)}</b></p>`;
+ const row=(kind,id,name,desc,price)=>{const inv=S.inv[id]||0;return `<tr><td><b>${name}</b><br><span class="muted small">${desc}</span></td><td class="gold">${fmt(price)}</td><td>${inv}</td>
+ <td><button class="btn btn-sm btn-gold" ${S.cash>=price?'':'disabled'} onclick="buyItem('${id}',${price})">買</button> ${inv?`<button class="btn btn-sm" onclick="sellItem('${id}',${price})">賣</button>`:''}</td></tr>`};
+ h+=`<h3 class="gold mt-1" style="font-weight:900">武器</h3><table class="tb"><tr><th>名稱</th><th>價格</th><th>庫存</th><th></th></tr>
+ ${Object.keys(WEAPONS).filter(id=>id!=='fang'&&!WEAPONS[id].black).map(id=>{const w=WEAPONS[id];return row('w',id,`${w.name}${gearTag(id)}（${WCLS[w.cls]}）`,`傷害 ${w.dmg}・射程 ${w.range}・射速 ${w.cd}秒・命中 ${w.acc}${w.splash?'・濺射':''}`,w.price)}).join('')}</table>`;
+ h+=`<h3 class="gold mt-3" style="font-weight:900">護甲</h3><table class="tb"><tr><th>名稱</th><th>價格</th><th>庫存</th><th></th></tr>
+ ${Object.keys(ARMORS).filter(id=>id!=='a0').map(id=>{const a=ARMORS[id];return row('a',id,a.name+gearTag(id),`防禦 +${a.def}${a.agi?`・機敏 ${a.agi}`:''}`,a.price)}).join('')}</table>`;
+ h+=`<h3 class="gold mt-3" style="font-weight:900">輔助裝備／補給</h3><table class="tb"><tr><th>名稱</th><th>價格</th><th>庫存</th><th></th></tr>
+ ${Object.keys(PASSIVES).filter(id=>!PASSIVES[id].black).map(id=>row('p',id,PASSIVES[id].name,PASSIVES[id].desc,PASSIVES[id].price)).join('')}
+ <tr><td><b>醫療包</b><br><span class="muted small">戰鬥中回復一名隊友 45% HP</span></td><td class="gold">3,000</td><td>${S.supplies.med}</td><td><button class="btn btn-sm btn-gold" ${S.cash>=3000?'':'disabled'} onclick="buySupply('med',3000)">買</button></td></tr>
+ <tr><td><b>煙霧彈</b><br><span class="muted small">戰鬥中全隊迴避提升 8 秒</span></td><td class="gold">2,500</td><td>${S.supplies.smoke}</td><td><button class="btn btn-sm btn-gold" ${S.cash>=2500?'':'disabled'} onclick="buySupply('smoke',2500)">買</button></td></tr></table>`;
+ h+=`<h3 class="gold mt-3" style="font-weight:900">🪖 小隊重兵器（相剋：大砲✂️＞轟炸機🧻＞戰車🪨＞大砲✂️）</h3>
+ <p class="muted small">小隊級重兵器：購入後到「隊伍編成」指派給一支小隊（每隊一件）。配備重兵器的小隊火力 +8%；與敵方重兵器相剋時再 +18%、被剋 -12%。白金級的高階軍事任務，敵軍也可能配備重兵器。</p>
+ <table class="tb"><tr><th>名稱</th><th>價格</th><th>庫存</th><th></th></tr>
+ ${Object.keys(HEAVY).map(k=>{const H=HEAVY[k];return `<tr><td><b>${H.icon} ${H.name}</b><br><span class="muted small">克 ${HEAVY[H.beats].icon} ${HEAVY[H.beats].name}</span></td><td class="gold">${fmt(H.price)}</td><td>${S.heavyInv[k]||0}</td><td><button class="btn btn-sm btn-gold" ${S.cash>=H.price?'':'disabled'} onclick="buyHeavy('${k}')">買</button></td></tr>`}).join('')}</table>`;
+ return h+'</div>';
+}
+function buyItem(id,price){if(S.cash<price)return;S.cash-=price;S.stats.spent=(S.stats.spent||0)+price;S.inv[id]=(S.inv[id]||0)+1;sfx('coin');autosave();render()}
+function sellItem(id,price){if(!(S.inv[id]>0))return;S.inv[id]--;const v=sellValue(id,price);S.cash+=v;S.stats.earned=(S.stats.earned||0)+v;sfx('coin');gearCleanup(id);autosave();render()}
+function buySupply(k,price){if(S.cash<price)return;S.cash-=price;S.stats.spent=(S.stats.spent||0)+price;S.supplies[k]++;sfx('coin');autosave();render()}
+/* ================= 威力加強版：裝備強化／改造 ================= */
+const MODS={
+ coil:{name:'高壓線圈',price:26000,kind:'w',desc:'武器攻擊 +12%'},
+ sight:{name:'精密瞄具',price:22000,kind:'w',desc:'命中 +8'},
+ frame:{name:'輕量骨架',price:18000,kind:'wa',desc:'武器冷卻 −12%／護甲機敏 +2'},
+ mag:{name:'擴充彈倉',price:20000,kind:'w',desc:'武器冷卻 −8%・暴擊 +4'},
+ quiet:{name:'靜音套件',price:24000,kind:'wa',desc:'機敏 +4（武器）／+3（護甲），迴避提升'},
+ plate:{name:'複合裝甲',price:30000,kind:'a',desc:'護甲防禦 +15%'}};
+const ENH_MULT={1:0.25,2:0.4,3:0.65,4:1.0,5:1.5};
+const ENH_FAIL={1:0,2:0,3:10,4:20,5:30};
+function gearOf(id){if(!S||!S.gear)return{plus:0,mod:null,spent:0};return S.gear[id]||{plus:0,mod:null,spent:0}}
+function gearTag(id){const g=gearOf(id);return (g.plus?` +${g.plus}`:'')+(g.mod&&MODS[g.mod]?`【${MODS[g.mod].name}】`:'')}
+function gearName(id){return itemName(id)+gearTag(id)}
+function effWeapon(id){const w=WEAPONS[id];if(!w)return WEAPONS.p1;const g=S?gearOf(id):{plus:0,mod:null};const o=Object.assign({},w);
+ let mul=1+0.08*(g.plus||0);if(g.mod==='coil')mul*=1.12;o.dmg=Math.round(w.dmg*mul);
+ if(g.mod==='sight')o.acc=w.acc+8;
+ if(g.mod==='frame')o.cd=+(w.cd*0.88).toFixed(2);
+ if(g.mod==='mag'){o.cd=+(w.cd*0.92).toFixed(2);o.crit=w.crit+4}
+ if(g.mod==='quiet')o.agiB=4;
+ return o}
+function effArmor(id){const a=ARMORS[id];if(!a)return ARMORS.a0;const g=S?gearOf(id):{plus:0,mod:null};const o=Object.assign({},a);
+ let def=a.def*(1+0.08*(g.plus||0));if(g.mod==='plate')def*=1.15;o.def=Math.round(def);
+ if(g.mod==='frame')o.agi=a.agi+2;else if(g.mod==='quiet')o.agi=a.agi+3;
+ return o}
+function sellValue(id,price){const g=S?gearOf(id):{spent:0};return Math.round(price*0.6+(g.spent||0)*0.3)}
+function gearCleanup(id){if(!S||!S.gear||!S.gear[id])return;if((S.inv[id]||0)>0)return;const used=Object.values(S.roster).some(m=>m.weapon===id||m.armor===id||m.item===id);if(!used)delete S.gear[id]}
+function forgeHTML(){const balka=SEL.facCity==='balka';let h=facHead('🔨 工房')+`<div class="flex gap-2 my-1"><button class="btn btn-sm" onclick="SEL.shopTab='shop';render()">🛒 商店</button><button class="btn btn-sm btn-gold">🔨 工房</button></div>
+<p class="muted small">強化武器與護甲至 +5：每級主屬 +8%（武器傷害／護甲防禦），費用＝裝備售價 × 倍率（+1：25%／+2：40%／+3：65%／+4：100%／+5：150%）；+3 起有失敗率（10%／20%／30%），<b>失敗只損失費用、不損毀裝備</b>。強化後賣價加計已投入強化費的 30%。強化與改造狀態會跟著裝備走（換裝、存檔、二周目繼承都不遺失）。現金 <b class="gold">${fmt(S.cash)}</b></p>`;
+ const seen=new Set(),owned=[];
+ for(const id in S.inv)if(S.inv[id]>0&&!seen.has(id)){seen.add(id);owned.push(id)}
+ Object.values(S.roster).forEach(m=>{[m.weapon,m.armor].forEach(id=>{if(id&&id!=='a0'&&!seen.has(id)){seen.add(id);owned.push(id)}})});
+ const items=owned.filter(id=>WEAPONS[id]||ARMORS[id]);
+ if(!items.length)h+='<p class="muted my-2">目前沒有可強化的武器或護甲（先到商店購買裝備）。</p>';
+ h+=items.map(id=>forgeRow(id,balka)).join('');
+ if(!balka)h+='<p class="muted small mt-2">🕶️ 裝備「改造」（6 種改造件）是自由港巴爾卡黑市工房的獨門生意，請至巴爾卡的裝備商店工房。</p>';
+ return h+'</div>'}
+function forgeRow(id,balka){const isW=!!WEAPONS[id];const base=isW?WEAPONS[id]:ARMORS[id];const g=gearOf(id);const eff=isW?effWeapon(id):effArmor(id);
+ const stat=isW?`傷害 ${base.dmg} → <b class="gold">${eff.dmg}</b>・命中 ${eff.acc}・暴擊 ${eff.crit}・冷卻 ${eff.cd} 秒`:`防禦 ${base.def} → <b class="gold">${eff.def}</b>・機敏 ${eff.agi}`;
+ let btn='';if(g.plus>=5)btn='<span class="chip">已達 +5 上限</span>';else{const L=g.plus+1;const cost=Math.round(base.price*ENH_MULT[L]);btn=`<button class="btn btn-sm btn-gold" ${S.cash>=cost?'':'disabled'} onclick="enhanceItem('${id}')">強化 → +${L}（${fmt(cost)}${ENH_FAIL[L]?`・失敗率 ${ENH_FAIL[L]}%`:''}）</button>`}
+ let modHtml='';
+ if(balka){const kind=isW?'w':'a';const cur=g.mod?MODS[g.mod]:null;
+  modHtml=`<div class="small mt-1">改造：${cur?`<b>${cur.name}</b>（${cur.desc}） <button class="btn btn-sm" ${S.cash>=5000?'':'disabled'} onclick="removeMod('${id}')">拆除（5,000）</button>`:'<span class="muted">無</span>'}
+  <span class="inline-flex gap-1 flex-wrap">${Object.keys(MODS).filter(mid=>(MODS[mid].kind===kind||MODS[mid].kind==='wa')&&mid!==g.mod).map(mid=>`<button class="btn btn-sm" ${S.cash>=MODS[mid].price?'':'disabled'} onclick="buyMod('${id}','${mid}')">${MODS[mid].name} ${fmt(MODS[mid].price)}</button>`).join(' ')}</span>
+  <div class="muted small">改造件：${Object.keys(MODS).filter(mid=>MODS[mid].kind===kind||MODS[mid].kind==='wa').map(mid=>`${MODS[mid].name}（${MODS[mid].desc}）`).join('、')}。每件裝備限裝 1 種；黑市貨源約一成機率是假貨（錢貨兩失）。</div></div>`}
+ return `<div class="win2 my-1"><b>${gearName(id)}</b> <span class="muted small">${isW?WCLS[base.cls]:'護甲'}・售價 ${fmt(base.price)}・庫存 ${S.inv[id]||0}${g.spent?`・已投入強化 ${fmt(g.spent)}`:''}</span><br><span class="small">${stat}</span> ${btn}${modHtml}</div>`}
+function enhanceItem(id){const base=WEAPONS[id]||ARMORS[id];if(!base)return;if(!S.gear)S.gear={};if(!S.gear[id])S.gear[id]={plus:0,mod:null,spent:0};const g=S.gear[id];if(g.plus>=5)return;const L=g.plus+1;const cost=Math.round(base.price*ENH_MULT[L]);if(S.cash<cost)return;S.cash-=cost;g.spent+=cost;S.stats.spent=(S.stats.spent||0)+cost;
+ if(Math.random()*100<ENH_FAIL[L]){log(`🔨 ${itemName(id)} 強化 +${L} 失敗！損失 ${fmt(cost)}（裝備無損）。`);alertModal(`🔨 <b>強化失敗</b><br><span class="small">${itemName(id)} 挑戰 +${L} 失敗，工房費 ${fmt(cost)} 沒了，但裝備完好無損。</span>`)}
+ else{g.plus=L;log(`🔨 ${itemName(id)} 強化成功：+${L}！`);sfx('win');unlockAch('enhance1');if(L>=5)unlockAch('enhance5')}
+ autosave();render()}
+function buyMod(id,mid){const M=MODS[mid];if(!M)return;if(S.cash<M.price)return;S.cash-=M.price;S.stats.spent=(S.stats.spent||0)+M.price;
+ if(Math.random()<0.12){log(`🕶️ 改造買到假貨！${M.name}是粗製贗品，${fmt(M.price)} 打了水漂……`);alertModal(`🕶️ <b>假貨！</b><br><span class="small">${M.name} 拆開才發現是粗製贗品，毫無效果。${fmt(M.price)} 沒了。</span>`);autosave();render();return}
+ if(!S.gear)S.gear={};if(!S.gear[id])S.gear[id]={plus:0,mod:null,spent:0};S.gear[id].mod=mid;log(`🔧 ${itemName(id)} 完成改造：${M.name}（${M.desc}）。`);sfx('coin');unlockAch('mod1');autosave();render()}
+function removeMod(id){if(S.cash<5000)return;const g=S.gear&&S.gear[id];if(!g||!g.mod)return;S.cash-=5000;S.stats.spent=(S.stats.spent||0)+5000;log(`🔧 ${itemName(id)} 已拆除改造件 ${MODS[g.mod].name}。`);g.mod=null;sfx('click');autosave();render()}
+/* ================= 貿易所 ================= */
+function hasDriver(){return Object.keys(S.roster).some(cid=>CHARS[cid]&&CHARS[cid].tags.includes('駕駛員'))}
+function buyAirship(){if(!S||S.airship)return;
+ if(S.rep<250){alertModal('購買飛艇需要金級聲望（聲望 250 以上）。');return}
+ if(!hasDriver()){alertModal('名冊中需要至少一名「駕駛員」標籤的成員，才能操作飛艇。');return}
+ if(S.cash<AIRSHIP_PRICE){alertModal(`現金不足，飛艇售價 ${fmt(AIRSHIP_PRICE)}。`);return}
+ S.cash-=AIRSHIP_PRICE;S.stats.spent=(S.stats.spent||0)+AIRSHIP_PRICE;S.airship=true;
+ log(`🛩️ 購入飛艇！含駕駛員的小隊移動時可選「✈️ 空運」：運費 6,000×陸路週數、行軍週數縮短為三分之一、途中免遇襲。`);
+ checkAch();sfx('coin');autosave();render()}
+function tradeHTML(){const city=SEL.facCity;const here=S.teams.map((t,i)=>({t,i})).filter(x=>!x.t.travel&&x.t.city===city);
+ let h=facHead('⚖️ 貿易所');
+ h+=S.airship?`<div class="win2 my-2">🛩️ <b>已擁有飛艇</b> <span class="muted small">含駕駛員的小隊移動時可選「✈️ 空運」（運費 6,000×陸路週數・週數÷3・免遇襲）。</span></div>`
+ :`<div class="win2 my-2"><b>🛩️ 飛艇</b> <span class="gold">${fmt(AIRSHIP_PRICE)}</span> <span class="muted small">購買條件：聲望 ≥250（金級）＋名冊中有駕駛員。${S.rep>=250?'':'目前聲望 '+S.rep+'，尚未達標。'}${hasDriver()?'':'目前名冊中沒有駕駛員。'}</span> <button class="btn btn-sm btn-gold" onclick="buyAirship()">購買飛艇</button></div>`;
+ if(!here.length)return h+'<p class="muted my-2">本城沒有待命小隊，無法交易。</p></div>';
+ if(!here.some(x=>x.i===SEL.tradeTeam))SEL.tradeTeam=here[0].i;
+ const t=S.teams[SEL.tradeTeam];
+ const sellMul=1+(t.members.some(cid=>CHARS[cid].tags.includes('商人'))?0.06:0)+leaderCha(t)*0.0005;
+ const buyMul=t.members.some(cid=>CHARS[cid].tags.includes('商人'))?0.97:1;
+ h+=`<div class="flex gap-2 flex-wrap my-1">${here.map(x=>`<button class="btn btn-sm ${x.i===SEL.tradeTeam?'btn-gold':''}" onclick="SEL.tradeTeam=${x.i};render()">${esc(x.t.name)}</button>`).join('')}</div>
+ <p class="small muted">載貨 ${cargoUsed(t)}/${cargoCap(t)}・賣價加成 ×${sellMul.toFixed(2)}${buyMul<1?'・商人買價 ×0.97':''}・貨物隨小隊移動，抵達他城賣出賺差價（途中可能遇劫）。</p>
+ <table class="tb"><tr><th>商品</th><th>本城價</th><th>近四週走勢</th><th>行情（低→高）</th><th>載貨</th><th>買賣</th></tr>
+ ${Object.keys(GOODS).map(g=>{const p=S.prices[city][g];const cities=Object.keys(CITIES);const lo=cities.reduce((a,c)=>S.prices[c][g]<S.prices[a][g]?c:a,city);const hi=cities.reduce((a,c)=>S.prices[c][g]>S.prices[a][g]?c:a,city);
+  const bp=Math.round(p*buyMul),sp=Math.round(p*sellMul);const has=t.cargo[g]||0;
+  return `<tr><td><b>${GOODS[g].name}</b></td><td class="gold">${fmt(p)}</td><td class="small">${trendHTML(city,g)}</td><td class="small muted">${CITIES[lo].name} ${fmt(S.prices[lo][g])} → ${CITIES[hi].name} ${fmt(S.prices[hi][g])}</td><td>${has}</td>
+  <td><button class="btn btn-sm btn-gold" onclick="tradeBuy('${g}',1,${bp})">+1</button> <button class="btn btn-sm btn-gold" onclick="tradeBuy('${g}',10,${bp})">+10</button>
+  ${has?`<button class="btn btn-sm" onclick="tradeSell('${g}',1,${sp})">-1</button> <button class="btn btn-sm" onclick="tradeSell('${g}',0,${sp})">全賣</button>`:''}</td></tr>`}).join('')}</table>`;
+ return h+'</div>';
+}
+function tradeBuy(g,q,price){const t=S.teams[SEL.tradeTeam];q=Math.min(q,cargoCap(t)-cargoUsed(t),Math.floor(S.cash/price));if(q<=0)return;S.cash-=q*price;S.stats.spent=(S.stats.spent||0)+q*price;if(!t.cargoCost)t.cargoCost={};t.cargoCost[g]=(t.cargoCost[g]||0)+q*price;t.cargo[g]=(t.cargo[g]||0)+q;S.stats.trades++;sfx('coin');autosave();render()}
+function tradeSell(g,q,price){const t=S.teams[SEL.tradeTeam];const has=t.cargo[g]||0;if(!has)return;if(q===0||q>has)q=has;const rev=q*price;S.cash+=rev;S.stats.earned=(S.stats.earned||0)+rev;if(!t.cargoCost)t.cargoCost={};const cost=Math.round((t.cargoCost[g]||0)/has*q);S.stats.tradeProfit=(S.stats.tradeProfit||0)+(rev-cost);t.cargoCost[g]=Math.max(0,(t.cargoCost[g]||0)-cost);t.cargo[g]-=q;if(!t.cargo[g]){delete t.cargo[g];delete t.cargoCost[g]}S.stats.trades++;checkAch();sfx('coin');autosave();render()}
+/* ================= 武術大會（每 3 個月，單挑淘汰賽） ================= */
+const TOURNEY_NAMES=['鐵腕喬','獨臂辛','快槍露西','石頭阿剛','影子梅','巨漢巴頓','笑面虎何','冷箭齊','拳王雷諾','夜叉姬','銅皮韋','疾風蘭'];
+function simDuel(a,b){const A={name:a.name,hp:a.hp,atk:a.atk,def:a.def,agi:a.agi},B={name:b.name,hp:b.hp,atk:b.atk,def:b.def,agi:b.agi};
+ const lines=[];let turn=0;
+ const hitP=(x,y)=>clamp(55+(x.agi-y.agi)*0.5,25,90);
+ const strike=(x,y)=>{if(Math.random()*100<hitP(x,y)){let d=Math.max(3,Math.round(x.atk*0.22*rnd(0.8,1.2)-y.def*0.08));let crit=false;
+   if(Math.random()<0.10){d=Math.round(d*1.6);crit=true}
+   y.hp-=d;lines.push(`${x.name}${crit?' 暴擊！':''}擊中 ${y.name}，造成 ${d} 傷害（${y.name} 剩 ${Math.max(0,y.hp)} HP）。`)}
+  else lines.push(`${x.name} 的攻擊被 ${y.name} 閃開了。`)};
+ while(turn<40&&A.hp>0&&B.hp>0){turn++;const order=A.agi>=B.agi?[[A,B],[B,A]]:[[B,A],[A,B]];
+  for(const[x,y]of order){if(x.hp<=0||y.hp<=0)break;strike(x,y)}}
+ let win;if(A.hp>0&&B.hp<=0)win=0;else if(B.hp>0&&A.hp<=0)win=1;else win=(A.hp/a.hp)>=(B.hp/b.hp)?0:1;
+ lines.push(`🏆 ${win===0?a.name:b.name} 獲勝！（${a.name} 剩 ${Math.max(0,A.hp)}/${a.hp} HP・${b.name} 剩 ${Math.max(0,B.hp)}/${b.hp} HP）`);
+ return {win,lines}}
+function tourneyNPCs(){const pool=TOURNEY_NAMES.slice();const out=[];
+ for(let i=0;i<7;i++){const nm=pool.splice(irnd(0,pool.length-1),1)[0];const base=55+S.month*2+irnd(0,15);
+  out.push({name:nm,hp:95+S.month*3+irnd(0,25),atk:base+irnd(-10,10),def:base+irnd(-10,10),agi:base+irnd(-10,10)})}
+ return out}
+function startTourney(cid){if(!S.tourney||!S.tourney.open){alertModal('武術大會目前未開放報名（每 3 個月舉辦一次）。');return}
+ if(S.tourney.doneMonth===S.month){alertModal('本屆武術大會已經結束，下屆請早。');return}
+ const m=S.roster[cid];if(!m){alertModal('找不到這名參賽者。');return}
+ if(m.inj>0){alertModal(`${CHARS[cid].name} 負傷休養中，無法參賽。`);return}
+ if(S.cash<10000){alertModal('現金不足，報名費需要 10,000。');return}
+ S.cash-=10000;S.stats.spent=(S.stats.spent||0)+10000;const c=CHARS[cid];
+ const wcls=(WEAPONS[m.weapon]||WEAPONS.p1).cls;const pcls=c.melee>=c.shoot?'melee':wcls;
+ const player={name:c.name,cid,hp:c.hp+(m.lv-1)*6,atk:Math.round(Math.max(c.shoot,c.melee)+(m.prof[pcls]||0)*0.3),def:c.def,agi:c.agi};
+ const fighters=[player,...tourneyNPCs()];
+ const playRound=(arr,roundName)=>{const matches=[],winners=[];
+  for(let i=0;i<arr.length;i+=2){const r=simDuel(arr[i],arr[i+1]);const w=r.win===0?arr[i]:arr[i+1];
+   matches.push({round:roundName,a:arr[i].name,b:arr[i+1].name,winner:w.name,lines:r.lines.slice(0,6)});winners.push(w)}
+  return{matches,winners}};
+ const qf=playRound(fighters,'八強賽');const sf=playRound(qf.winners,'四強賽');const fin=playRound(sf.winners,'決賽');
+ const champ=fin.winners[0];const pName=player.name;
+ const inFinal=fin.matches[0].a===pName||fin.matches[0].b===pName;
+ const inSF=sf.matches.some(x=>x.a===pName||x.b===pName);
+ let prize=0,repGain=0,place='八強止步';
+ if(champ.name===pName){prize=150000;repGain=25;place='🏆 冠軍'}
+ else if(inFinal){prize=60000;repGain=12;place='亞軍'}
+ else if(inSF){prize=25000;repGain=6;place='四強'}
+ S.tourney.bracket=[...qf.matches,...sf.matches,...fin.matches];S.tourney.doneMonth=S.month;S.tourney.open=false;
+ if(prize>0){S.cash+=prize;S.stats.earned+=prize}
+ if(champ.name===pName)S.stats.tourneyWins=(S.stats.tourneyWins||0)+1;
+ if(repGain>0)S.rep+=repGain;
+ log(`🏟️ 武術大會落幕：冠軍是 ${champ.name}。${c.name} 成績 ${place}${prize?`，獎金 ${fmt(prize)} 入帳`:''}${repGain?`，聲望 +${repGain}`:''}。`);
+ ensureTeams();checkAch();sfx(prize>0?'win':'click');autosave();render()}
+function tourneyHTML(){let h=facHead('🏟️ 武術大會');
+ h+=`<p class="muted small">每 3 個月舉辦一次的單挑淘汰賽（8 人籤表，你是第 1 種子）。報名費 <b class="gold">10,000</b>；冠軍獎金 <b class="gold">150,000</b>＋聲望 25、亞軍 60,000＋聲望 12、四強 25,000＋聲望 6。表演賽性質，參賽不會負傷。</p>`;
+ const T=S.tourney||{open:false,doneMonth:0,bracket:null};
+ if(T.open&&T.doneMonth!==S.month){const elig=Object.keys(S.roster).filter(cid=>S.roster[cid].inj<=0);
+  h+=`<h3 class="gold mt-2" style="font-weight:900">🥊 選擇參賽者（報名費 10,000）</h3>`;
+  h+=elig.length?elig.map(cid=>{const c=CHARS[cid],m=S.roster[cid];
+   return `<div class="win2 my-2"><div class="flex gap-2 items-center">${face(cid,54)}<div class="flex-1"><b>${esc(c.name)}</b> <span class="muted">${esc(c.title)}</span>
+   <div class="small">體力 ${c.hp+(m.lv-1)*6}・射擊 ${c.shoot}・格鬥 ${c.melee}・防禦 ${c.def}・敏捷 ${c.agi}・Lv.${m.lv}</div></div>
+   <button class="btn btn-gold" ${S.cash>=10000?'':'disabled'} onclick="startTourney('${cid}')">報名參賽</button></div></div>`}).join('')
+  :'<p class="muted my-2">名冊中沒有未負傷的成員可參賽。</p>'}
+ else h+=`<p class="muted my-2">${T.doneMonth===S.month?'本屆大會已結束，賽程結果如下。下屆將於下一個第 3 的倍數月份舉辦。':'本月未舉辦大會（每 3 個月一次：第 3、6、9…月，屆時城市設施會出現報名入口）。'}</p>`;
+ if(T.bracket)h+=`<h3 class="gold mt-3" style="font-weight:900">📋 本屆賽程與結果</h3>`+T.bracket.map(mt=>`<div class="win2 my-1"><b>${esc(mt.round)}</b>：${esc(mt.a)} vs ${esc(mt.b)} → 🏆 <b class="gold">${esc(mt.winner)}</b><div class="small muted" style="line-height:1.6">${mt.lines.map(l=>esc(l)).join('<br>')}</div></div>`).join('');
+ return h+'</div>'}
+/* ================= 銀行 ================= */
+function bankHTML(){const d=diff();const est=Math.round(S.debt*effRate()*(S.reliefMonth===S.month?0.5:1));
+ let h=facHead('🏦 世界銀行')+`<div class="win2 my-2"><div class="flex gap-3 flex-wrap">
+ <div>目前債務<br><b class="red" style="font-size:1.3rem">${fmt(S.debt)}</b></div>
+ <div>月利率<br><b>${(effRate()*100).toFixed(1)}%</b>${S.ngp?' <span class="chip">繼承局 +0.5%</span>':''}</div>
+ <div>下月預估利息<br><b class="gold">${fmt(est)}</b>${S.reliefMonth===S.month?' <span class="chip">討債戰勝・利息減半</span>':''}</div>
+ <div>累計已還<br><b class="grn">${fmt(S.stats.repaid)}</b></div></div>
+ <p class="small muted mt-1">隨時可還本金，還得越快利息越少。每月結算時現金不足付息，未付利息將併入本金。${d.deadline?`最終期限：第 ${d.deadline} 個月底。`:''}</p></div>
+ <div class="flex gap-2 flex-wrap">${[100000,500000,1000000].map(v=>`<button class="btn btn-gold" ${S.cash>0&&S.debt>0?'':'disabled'} onclick="repay(${v})">償還 ${fmt(v)}</button>`).join('')}
+ <button class="btn btn-gold" ${S.cash>0&&S.debt>0?'':'disabled'} onclick="repay(Math.min(S.cash,S.debt))">💸 全部還清（${fmt(Math.min(S.cash,S.debt))}）</button></div>`;
+ return h+'</div>';
+}
+function repay(v){v=Math.min(v,S.cash,S.debt);if(v<=0)return;S.cash-=v;S.debt-=v;S.stats.repaid+=v;sfx('coin');log(`向銀行償還 ${fmt(v)}，剩餘債務 ${fmt(S.debt)}。`);autosave();if(S.debt<=0){winGame();return}render()}
+function winGame(){S.over=true;S.ending='win';recordClear();VIEW='ending';autosave();sfx('win');render()}
+/* ================= 旅店 ================= */
+function innHTML(){const city=SEL.facCity;const here=S.teams.map((t,i)=>({t,i})).filter(x=>!x.t.travel&&x.t.city===city);
+ let h=facHead('🛏️ 旅店')+`<p class="muted small">讓待命小隊住一晚：非負傷成員 HP 全回復、士氣 +8。每人 600。</p>`;
+ if(!here.length)h+='<p class="muted my-2">本城沒有待命小隊。</p>';
+ h+=here.map(x=>{const cost=x.t.members.length*600;return `<div class="win2 my-2 flex items-center gap-2"><div class="flex-1"><b>${esc(x.t.name)}</b> <span class="muted small">${x.t.members.length} 人・費用 ${fmt(cost)}</span></div><button class="btn btn-gold btn-sm" ${S.cash>=cost?'':'disabled'} onclick="doRest(${x.i})">住一晚</button></div>`}).join('');
+ return h+'</div>';
+}
+function doRest(i){const t=S.teams[i];const cost=t.members.length*600;if(S.cash<cost)return;S.cash-=cost;S.stats.spent=(S.stats.spent||0)+cost;
+ t.members.forEach(cid=>{const m=S.roster[cid];if(m.inj<=0)m.hp=CHARS[cid].hp+(m.lv-1)*6;m.morale=clamp(m.morale+8,0,100)});
+ sfx('coin');log(`${t.name} 在旅店休整一晚，體力與士氣恢復。`);autosave();render()}
+
+/* ================= 隊伍編成 ================= */
+function equipOptions(cid,slot){
+ const m=S.roster[cid];let cur,pool=[];
+ if(slot==='weapon'){cur=m.weapon;pool=Object.keys(WEAPONS).filter(id=>id!=='fang'&&(S.inv[id]||0)>0)}
+ else if(slot==='armor'){cur=m.armor;pool=Object.keys(ARMORS).filter(id=>(S.inv[id]||0)>0)}
+ else{cur=m.item||'';pool=Object.keys(PASSIVES).filter(id=>(S.inv[id]||0)>0)}
+ const nameOf=id=>slot==='weapon'?`${WEAPONS[id].name}${gearTag(id)}（${WCLS[WEAPONS[id].cls]} 傷${effWeapon(id).dmg}）`:slot==='armor'?`${ARMORS[id].name}${gearTag(id)}（防+${effArmor(id).def}）`:id?`${PASSIVES[id].name}`:'無';
+ let opts=`<option value="${cur}">${nameOf(cur)}（裝備中）</option>`;
+ if(slot==='item'&&cur)opts+=`<option value="">卸下</option>`;
+ pool.filter(id=>id!==cur).forEach(id=>{opts+=`<option value="${id}">${nameOf(id)}（庫存 ${S.inv[id]}）</option>`});
+ if(slot==='armor'&&cur!=='a0')opts+=`<option value="a0">布衣（卸下護甲）</option>`;
+ return opts;
+}
+function setEquip(cid,slot,val){const m=S.roster[cid];if(!m)return;const cur=slot==='weapon'?m.weapon:slot==='armor'?m.armor:(m.item||'');
+ if(val===cur){render();return}
+ if(val&&val!=='a0'){if(!(S.inv[val]>0))return;S.inv[val]--}
+ if(cur&&cur!=='a0')S.inv[cur]=(S.inv[cur]||0)+1;
+ if(slot==='weapon')m.weapon=val;else if(slot==='armor')m.armor=val;else m.item=val||null;
+ sfx('click');autosave();render()}
+function teamsHTML(){
+ let h=`<div class="win mt-2"><h2 style="font-size:1.2rem;font-weight:900">👥 隊伍編成</h2><p class="muted small">第二期開放最多 6 支小隊（每隊上限 6 人）：起始 3 隊，金級聲望（250）解鎖第四小隊、白金聲望（450）解鎖第五小隊、聲望 700 解鎖第六小隊。隊長魅力影響議價，舞者與醫護兵等專長會支援全隊。未編入小隊的成員在名冊待命（仍領月薪）。每位成員可配屬最多 3 名士兵，在成員卡片下方雇用／賣出／解雇。</p>`;
+ if(SEL.team>=S.teams.length)SEL.team=0;
+ h+=`<div class="flex gap-2 flex-wrap my-2">${S.teams.map((t,i)=>`<button class="btn btn-sm ${SEL.team===i?'btn-gold':''}" onclick="SEL.team=${i};render()">${esc(t.name)}（${t.members.length} 人・${t.travel?'行軍中':CITIES[t.city].name}）</button>`).join('')}</div>`;  S.teams.forEach((t,i)=>{if(i!==SEL.team)return;
+   const unassigned=Object.keys(S.roster).filter(cid=>teamOf(cid)===-1);
+  h+=`<div class="win2 my-2"><div class="flex items-center gap-2 flex-wrap"><b style="font-size:1.05rem">${esc(t.name)}</b>
+  <span class="small muted">${t.travel?`🚶 行軍中：${CITIES[t.travel.from].name} → ${CITIES[t.travel.to].name}（剩 ${t.travel.weeksLeft} 週）`:`📍 ${CITIES[t.city].name}`}</span>
+  <span class="small">戰力 <b class="blu">${Math.round(teamPower(t))}</b></span>
+  <label class="small">狀態 <select onchange="setStance(${i},this.value)">${[['normal','通常'],['alert','警戒'],['seek','索敵']].map(([v,n])=>`<option value="${v}" ${t.stance===v?'selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="small">隊長 <select onchange="setLeader(${i},this.value)">${t.members.map(cid=>`<option value="${cid}" ${leaderOf(t)===cid?'selected':''}>${esc(CHARS[cid].name)}</option>`).join('')}</select></label> ${heavySelectHTML(i,t)}
+   ${!t.travel?`<button class="btn btn-sm" onclick="moveModal(${i})">🚶 移動到…</button>`:''}</div>`;
+  if(t.missionId){const m=S.missions[t.missionId];if(m)h+=`<div class="small gold my-1">任務中：${MTYPES[m.type].icon} ${MTYPES[m.type].name}（報酬 ${fmt(m.reward)}）</div>`}
+  if(cargoUsed(t))h+=`<div class="small my-1">📦 載貨 ${cargoUsed(t)}/${cargoCap(t)}：${Object.keys(t.cargo).map(g=>`${GOODS[g].name}×${t.cargo[g]}`).join('、')}</div>`;
+  t.members.forEach(cid=>{const m=S.roster[cid];
+   h+=`<div class="win2 my-1" style="background:#0f1830">${memberLine(cid)}
+   <div class="flex gap-1 flex-wrap items-center mt-1">
+   <button class="btn btn-sm" onclick="toggleRow(${i},'${cid}')">${(t.rows[cid]||'front')==='front'?'🛡️ 前排':'🏹 後排'}</button>
+   <select onchange="setEquip('${cid}','weapon',this.value)">${equipOptions(cid,'weapon')}</select>
+   <select onchange="setEquip('${cid}','armor',this.value)">${equipOptions(cid,'armor')}</select>
+   <select onchange="setEquip('${cid}','item',this.value)">${equipOptions(cid,'item')}</select>
+   ${leaderOf(t)===cid?`<button class="btn btn-sm ${m.ikki?'btn-gold':''}" onclick="toggleIkki('${cid}')" title="一騎討：隊長出戰被擊倒時只會被擊退，絕不陣亡">⚔️ 一騎討${m.ikki?'・開':''}</button>`:''}<button class="btn btn-sm btn-red" onclick="removeMember(${i},'${cid}')">移出</button></div>
+   <div class="small muted">熟練度：${Object.keys(m.prof).filter(k=>m.prof[k]>=15).map(k=>`${WCLS[k]} ${Math.floor(m.prof[k])}`).join('、')||'尚無專長'}・擊破 ${m.kills}・月薪 ${fmt(CHARS[cid].salary)}</div>${soldierHTML(cid)}</div>`});
+  if(!t.travel&&t.members.length<6&&unassigned.length)h+=`<div class="flex gap-2 mt-1"><select id="add-${i}">${unassigned.map(cid=>`<option value="${cid}">${esc(CHARS[cid].name)}（${esc(CHARS[cid].title)}）</option>`).join('')}</select><button class="btn btn-sm btn-gold" onclick="addMember(${i})">加入小隊</button></div>`;
+  h+='</div>'});
+ const un=Object.keys(S.roster).filter(cid=>teamOf(cid)===-1);
+ h+=`<h3 class="gold mt-2" style="font-weight:900">📋 待命名冊（${un.length} 人）</h3>`+(un.length?un.map(cid=>`<div class="win2 my-1">${memberLine(cid)}${soldierHTML(cid)}${CHARS[cid].special?'':`<div class="mt-1"><button class="btn btn-sm" onclick="referOut('${cid}')">🤝 介紹轉隊他團（抽佣 ${fmt(Math.round(CHARS[cid].sign*0.3))}・本人離隊）</button></div>`}</div>`).join(''):'<p class="muted small">全員皆已編入小隊。</p>');
+ return h+'</div>';
+}
+function setLeader(i,cid){S.teams[i].leader=cid;autosave();render()}
+function toggleRow(i,cid){const t=S.teams[i];t.rows[cid]=(t.rows[cid]==='back')?'front':'back';sfx('click');autosave();render()}
+function addMember(i){const sel=$('#add-'+i);if(!sel)return;const cid=sel.value;const t=S.teams[i];if(t.travel)return;if(t.members.length>=6)return;t.members.push(cid);t.rows[cid]='front';if(!t.leader)t.leader=cid;sfx('click');autosave();render()}
+function removeMember(i,cid){const t=S.teams[i];if(t.travel){alertModal('小隊行軍中，無法調整編成。');return}confirmModal(`把 ${CHARS[cid].name} 移出 ${t.name}？（回到待命名冊，不會離隊）`,'移出',()=>{t.members=t.members.filter(x=>x!==cid);if(t.leader===cid)t.leader=t.members[0]||null;autosave();render()})}
+function moveModal(i){const t=S.teams[i];if(t.travel)return;
+ const dests=Object.keys(CITIES).filter(c=>c!==t.city&&!(S.plague&&S.plague.city===c)).map(c=>{let wks=travelWeeks(t.city,c);let adj=wks;if(t.stance==='alert'&&wks>=2)adj=wks+1;return{c,wks:adj}});
+ showModal(`<h3 class="gold" style="font-weight:900">🚶 ${esc(t.name)} 移動（目前：${CITIES[t.city].name}・狀態：${{normal:'通常',alert:'警戒',seek:'索敵'}[t.stance]}）</h3>
+ ${t.missionId?'<p class="small red">注意：小隊有進行中任務，移動不會取消任務，但戰鬥任務需回到任務城市才能出擊。</p>':''}
+ ${dests.map(d=>{const canAir=S.airship&&t.members.some(cid=>CHARS[cid].tags.includes('駕駛員'));const fee=6000*d.wks;const aw=Math.max(1,Math.ceil(d.wks/3));
+  return `<button class="btn w-full my-1 text-left" onclick="closeModal();departTeam(${i},'${d.c}','move',null)">${CITIES[d.c].name} <span class="muted">${FACTIONS[CITIES[d.c].fac].name}・約 ${d.wks} 週</span></button>${canAir?`<button class="btn w-full my-1 text-left" onclick="closeModal();departTeam(${i},'${d.c}','move',null,'air')">✈️ 空運 → ${CITIES[d.c].name} <span class="muted">運費 ${fmt(fee)}・約 ${aw} 週・免遇襲</span></button>`:''}`}).join('')}
+ <button class="btn w-full mt-2" onclick="closeModal()">取消</button>`)}
+function departTeam(i,to,kind,missionId,mode){const t=S.teams[i];if(t.travel||t.city===to||activeMembers(t).length===0)return false;
+ if(S.plague&&(to===S.plague.city||t.city===S.plague.city))return false;
+ let wks=travelWeeks(t.city,to);if(t.stance==='alert'&&wks>=2)wks+=1;if(wks<1)wks=1;
+ if(mode==='air'){if(!S.airship)return false;
+  if(!t.members.some(cid=>CHARS[cid].tags.includes('駕駛員')))return false;
+  const fee=6000*wks;if(S.cash<fee)return false;S.cash-=fee;
+  const awks=Math.max(1,Math.ceil(wks/3));
+  t.travel={to,from:t.city,weeksLeft:awks,total:awks,kind,missionId:missionId||null,mode:'air'};
+  log(`✈️ ${t.name} 搭乘飛艇空運前往 ${CITIES[to].name}（運費 ${fmt(fee)}，約 ${awks} 週，免遇襲）。`);
+  return true}
+ t.travel={to,from:t.city,weeksLeft:wks,total:wks,kind,missionId:missionId||null};
+ return true}
+/* ================= 週推進 ================= */
+function modalOpen(){return !!$('#modal-root').innerHTML}
+function advanceWeek(){if(!S||S.over||B||modalOpen())return;LAST_ACCEPT=null;
+ S.week++;let wrapped=false;
+ if(S.week>4){S.week=1;S.month++;wrapped=true}
+ WEEKQ=[];
+ S.teams.forEach((t,i)=>{if(t.travel)WEEKQ.push(()=>stepTravel(i))});
+ WEEKQ.push(stepHousekeeping);
+ if(!wrapped&&S.week!==4&&Math.random()<0.16)WEEKQ.push(maybeRandomEvent);
+ if(wrapped)WEEKQ.push(showSettlement);
+ else if(S.week===4)WEEKQ.push(maybeCollector);
+ log(`—— 進入第 ${S.month} 月 第 ${S.week} 週 ——`);
+ drainWeek();
+}
+function drainWeek(){while(WEEKQ.length&&!B&&!modalOpen()){const f=WEEKQ.shift();f()}
+ if(!WEEKQ.length&&!B&&!modalOpen()&&S&&!S.over){autosave();render()}}
+function stepTravel(i){const t=S.teams[i];if(!t||!t.travel)return;const tr=t.travel;tr.weeksLeft--;
+ let rate=0;const m=tr.missionId?S.missions[tr.missionId]:null;
+ if(m&&m.state==='taken')rate=m.type==='escort'?0.30:0.16;
+ if(cargoUsed(t)>0)rate=Math.max(rate,0.10+Math.min(0.18,cargoValue(t,tr.from)/3000000));
+ if(t.stance==='alert')rate*=0.45;if(t.stance==='seek')rate*=1.7;
+ if(S.ev&&S.ev.tank)rate*=0.5;
+ if(tr.mode!=='air'&&Math.random()<rate){
+  const ek=m?m.kind:'bandit';
+  startBattle({kind:'ambush',enemyKind:ek==='beast'?'bandit':ek,power:40+S.month*3+irnd(0,25),teamIdx:i,
+   title:`${t.name} 途中遇襲！`,
+   onDone(res){if(res==='win'){const loot=irnd(8000,30000)+S.month*600;S.cash+=loot;log(`${t.name} 擊退伏兵，繳獲 ${fmt(loot)}。`);if(tr.weeksLeft<=0)arriveTeam(i)}
+    else{log(`${t.name} 遇襲潰敗，被迫退回 ${CITIES[tr.from].name}。`);abortTravel(i)}
+    drainWeek()}});
+  return;
+ }
+ if(tr.weeksLeft<=0)arriveTeam(i);
+}
+function arriveTeam(i){const t=S.teams[i];if(!t.travel)return;const tr=t.travel;const dest=tr.to;t.city=dest;t.travel=null;
+ log(`${t.name} 抵達 ${CITIES[dest].name}。`);
+ if(tr.missionId){const m=S.missions[tr.missionId];if(m&&m.state==='taken'&&(m.type==='letter'||m.type==='escort')&&dest===m.to){if(t.members.length===0)failMission(m,'全員離隊');else completeMission(m)}}
+ render()}
+function abortTravel(i){const t=S.teams[i];if(!t.travel)return;const tr=t.travel;
+ if(cargoUsed(t)>0){for(const g in t.cargo){t.cargo[g]-=Math.floor(t.cargo[g]*0.3);if(t.cargo[g]<=0)delete t.cargo[g]}log(`${t.name} 損失了約三成貨物。`)}
+ if(tr.missionId){const m=S.missions[tr.missionId];if(m&&m.state==='taken')failMission(m,'遇襲潰敗')}
+ t.city=tr.from;t.travel=null;t.missionId=null}
+function stepHousekeeping(){
+ for(const cid in S.roster){const m=S.roster[cid];const maxhp=CHARS[cid].hp+(m.lv-1)*6;
+  if(m.inj>0){m.inj--;if(m.inj===0){m.hp=Math.max(m.hp,Math.round(maxhp*0.7));log(`${CHARS[cid].name} 傷癒歸隊。`)}}
+  else{const ti=teamOf(cid);const traveling=ti>=0&&!!S.teams[ti].travel;m.hp=Math.min(maxhp,m.hp+Math.round(maxhp*(traveling?0.10:0.25)))}}
+ S.teams.forEach(t=>{const hasDancer=t.members.some(cid=>CHARS[cid].tags.includes('舞者'));t.members.forEach(cid=>{const m=S.roster[cid];m.morale=clamp(m.morale+irnd(-2,2)+(hasDancer?2:0),5,100)})});
+ driftPrices();
+ for(const cid in CITIES){const keep=(S.boards[cid]||[]).filter(id=>S.missions[id]&&S.missions[id].state==='open');keep.forEach(id=>delete S.missions[id]);S.boards[cid]=[];const n=irnd(3,5);for(let k=0;k<n;k++){const mm=genMission(cid);S.missions[mm.id]=mm;S.boards[cid].push(mm.id)}}
+ for(const id in S.missions){const m=S.missions[id];if(m.state==='taken'&&W()>m.deadlineW)failMission(m,'逾期')}
+ ensureTeams();
+ if(S.tourney){if(S.month%3===0){if(S.tourney.doneMonth!==S.month&&!S.tourney.open){S.tourney.open=true;
+   log(`🏟️ 第 ${S.month} 月武術大會開放報名！到任一有小隊駐紮的城市點「🏟️ 武術大會」報名（報名費 10,000，冠軍獎金 150,000＋聲望 25）。`)}}
+  else if(S.tourney.open)S.tourney.open=false}
+ if(S.plague&&W()>S.plague.untilW){log(`🦠 ${CITIES[S.plague.city].name} 瘟疫平息，封城解除，設施恢復營業。`);S.plague=null}
+ stepWars();stepCityDef();stepOccupation();
+}
+function failMission(m,reason){if(m.state!=='taken')return;m.state='failed';S.stats.missionsFailed=(S.stats.missionsFailed||0)+1;S.rep=Math.max(0,S.rep-8);
+ const t=S.teams[m.teamIdx];if(t){if(t.missionId===m.id)t.missionId=null;if(t.travel&&t.travel.missionId===m.id){t.travel.missionId=null;t.travel.kind='move'}}
+ if(['defense','assault','siege','retake'].includes(m.type))addRel(CITIES[m.from].fac,-4);
+ log(`任務失敗（${reason}）：${MTYPES[m.type].name}，聲望 -8。`)}
+function completeMission(m){if(m.state!=='taken')return;const t=S.teams[m.teamIdx];let reward=m.reward;
+ if(m.type==='letter'&&t&&t.members.some(cid=>cid==='ailin'))reward=Math.round(reward*1.15);
+ S.cash+=reward;S.stats.earned+=reward;S.stats.missionsDone++;
+if(m.type==='siege')S.stats.sieges=(S.stats.sieges||0)+1;
+ const repGain=6+m.tier*5;S.rep+=repGain;ensureTeams();m.state='done';if(t&&t.missionId===m.id)t.missionId=null;
+ log(`任務完成：${MTYPES[m.type].name}，報酬 ${fmt(reward)} 入帳，聲望 +${repGain}。`);sfx('coin');
+ if(m.type==='escort')S.ev.escorts=(S.ev.escorts||0)+1;
+ if(['defense','assault','siege','retake'].includes(m.type)){const mf=CITIES[m.from].fac;addRel(mf,3);const we=warEnemy(mf);if(we)addRel(we,-6)}
+ if(m.type==='retake'){delete S.occ[m.from];S.cityDef[m.from]=65;log(`🚩 ${CITIES[m.from].name} 光復！叛軍已被逐出，城防重建至 65。`)}
+ if(m.type==='escort'&&S.ev.princessStage!==2&&S.ev.escorts>=2&&!S.roster.princess)princessEvent();checkAch()}
+/* ================= 討債隊事件 ================= */
+function maybeCollector(){if(!S||S.debt<=0||S.collectorMonth===S.month)return;
+ const ti=S.teams.findIndex(t=>activeMembers(t).length>0);
+ if(ti<0){forcedCollect(1.2,'無隊可戰');return}
+ const inst=collectorInstallment();
+ showModal(`<div class="flex gap-3"><img src="${PORTRAITS.collector||''}" onerror="this.style.visibility='hidden'" style="width:96px;height:96px;object-fit:cover;border-radius:8px;border:2px solid #c46a5a" alt="">
+ <div><h3 class="red" style="font-weight:900;font-size:1.1rem">🧾 討債隊上門！</h3>
+ <p class="small" style="line-height:1.8">討債隊長・蕾貝卡帶著打手找上了 ${esc(S.teams[ti].name)}：「第 ${S.month} 個月的利息 <b class="gold">${fmt(inst)}</b>，該結一結囉。本月結算前不處理，我可是會很困擾的呢 ♪」</p></div></div>
+ <div class="grid gap-2 mt-3">
+ <button class="btn btn-red" onclick="closeModal();collectorFight(${ti})">⚔️ 迎戰討債隊（勝：本月利息減半）</button>
+ <button class="btn btn-gold" ${S.cash>=inst?'':'disabled'} onclick="collectorPay()">💰 繳納本期利息 ${fmt(inst)}${S.cash>=inst?'':'（現金不足）'}</button>
+ <button class="btn" onclick="collectorAvoid()">🚪 避而不見（強制扣款 ${fmt(Math.round(inst*1.2))}，不足併入債務）</button></div>`);
+}
+function collectorInstallment(){return Math.round(S.debt*effRate())}
+function collectorPay(){const inst=collectorInstallment();if(S.cash<inst)return;S.cash-=inst;S.stats.spent=(S.stats.spent||0)+inst;const prevPrepaid=S.prepaidMonth===S.month?(S.prepaidAmt||0):0;S.prepaidMonth=S.month;S.prepaidAmt=prevPrepaid+inst;S.collectorMonth=S.month;closeModal();log(`向討債隊繳納本期利息 ${fmt(inst)}，本月結算不再重複收取。`);sfx('coin');drainWeek()}
+function collectorAvoid(){closeModal();forcedCollect(1.2,'避戰');drainWeek()}
+function forcedCollect(mul,why){const inst=Math.round(collectorInstallment()*mul);const pay=Math.min(S.cash,inst);S.cash-=pay;S.stats.spent=(S.stats.spent||0)+pay;const short=inst-pay;if(short>0)S.debt+=short;
+ S.prepaidMonth=S.month;S.prepaidAmt=inst;S.collectorMonth=S.month;
+ log(`討債隊強制扣款（${why}）：現金 ${fmt(pay)}${short>0?`，不足 ${fmt(short)} 併入債務`:''}。`)}
+function collectorFight(ti){S.collectorMonth=S.month;
+ const power=30+S.month*5+(S.stats.collectorWins||0)*8;
+ startBattle({kind:'collector',enemyKind:'collector',power,teamIdx:ti,title:'討債隊來襲！',captain:true,
+  onDone(res){if(res==='win'){S.reliefMonth=S.month;S.stats.collectorWins=(S.stats.collectorWins||0)+1;S.rep+=4;log('擊退討債隊！蕾貝卡撂下話：「下個月再來！」本月利息減半。')}
+   else{forcedCollect(1.2,'戰敗')}
+   drainWeek()}});
+}
+/* ================= 月結算 ================= */
+function showSettlement(){const endedMonth=S.month-1;const d=diff();
+ let interest=Math.round(S.debt*effRate());const relief=S.reliefMonth===endedMonth;if(relief)interest=Math.round(interest*0.5);
+ const prepaid=(S.prepaidMonth===endedMonth)?(S.prepaidAmt||0):0;
+ const due=Math.max(0,interest-prepaid);
+ const paidI=Math.min(S.cash,due);S.cash-=paidI;const shortI=due-paidI;if(shortI>0)S.debt+=shortI;
+ let salLines=[],unpaid=[],salPaidTotal=0;
+ for(const cid of Object.keys(S.roster)){const m=S.roster[cid];ensureSoldiers(m);const sal=CHARS[cid].salary+m.soldiers.reduce((a,s)=>a+soldierSalary(s),0);
+  if(S.cash>=sal){S.cash-=sal;salPaidTotal+=sal;salLines.push(`${CHARS[cid].name} ${fmt(sal)}`)}
+  else{unpaid.push(cid);m.morale-=30}}
+ const upkeep=S.teams.filter(t=>t.members.length).length*5000;const paidU=Math.min(S.cash,upkeep);S.cash-=paidU;
+ const leavers=unpaid.filter(cid=>S.roster[cid].morale<=0);
+ leavers.forEach(cid=>{const ti=teamOf(cid);if(ti>=0){const t=S.teams[ti];t.members=t.members.filter(x=>x!==cid);if(t.leader===cid)t.leader=t.members[0]||null}delete S.roster[cid];log(`${CHARS[cid].name} 因欠薪離隊了。`)});
+ S.teams.forEach(t=>{if(t.missionId&&t.members.length===0){const mm=S.missions[t.missionId];if(mm&&mm.state==='taken')failMission(mm,'全員離隊')}});
+ S.stats.spent=(S.stats.spent||0)+paidI+salPaidTotal+paidU;checkAch();
+ const rosterEmpty=Object.keys(S.roster).length===0;
+ log(`第 ${endedMonth} 月結算：利息 ${fmt(interest)}${relief?'（討債戰勝減半）':''}${prepaid?`，已預繳 ${fmt(prepaid)}`:''}，實付 ${fmt(paidI)}${shortI>0?`，未付 ${fmt(shortI)} 併入債務`:''}。`);
+ showModal(`<h3 class="gold" style="font-weight:900">📊 第 ${endedMonth} 月結算報表</h3>
+ <table class="tb my-2">
+ <tr><td>債務利息（${(effRate()*100).toFixed(1)}%${relief?'・減半':''}）</td><td class="red">-${fmt(interest)}</td></tr>
+ ${prepaid?`<tr><td>已預繳（討債）</td><td class="grn">+${fmt(prepaid)}</td></tr>`:''}
+ ${shortI>0?`<tr><td>利息未付・併入債務</td><td class="red">+${fmt(shortI)}</td></tr>`:''}
+ <tr><td>傭兵＋士兵薪資（${salLines.length} 人）</td><td class="red">${salPaidTotal?'-'+fmt(salPaidTotal):'0'}</td></tr>
+ <tr><td>據點維持費</td><td class="red">${paidU?'-'+fmt(paidU):'0'}</td></tr>
+ <tr><td>結算後現金</td><td class="gold"><b>${fmt(S.cash)}</b></td></tr>
+ <tr><td>目前債務</td><td class="red"><b>${fmt(S.debt)}</b></td></tr></table>
+ ${unpaid.length?`<p class="small red">⚠️ 薪資不足，${unpaid.map(cid=>CHARS[cid].name).join('、')} 未領到薪水，士氣大跌${leavers.length?`；${leavers.map(cid=>CHARS[cid].name).join('、')} 已離隊`:''}。</p>`:''}
+ <button class="btn btn-gold w-full mt-2" onclick="closeModal();afterSettlement(${endedMonth})">確認</button>`);
+}
+function afterSettlement(endedMonth){const d=diff();
+ if(Object.keys(S.roster).length===0){S.over=true;S.ending='bankrupt';recordClear();VIEW='ending';render();return}
+ if(d.deadline&&endedMonth>=d.deadline&&S.debt>0){S.over=true;S.ending='deadline';recordClear();VIEW='ending';render();return}
+ autosave();drainWeek()}
+/* ================= 結局 ================= */
+function endingHTML(){const isWin=S.ending==='win';
+ let rank='';if(isWin){let g=S.month<=12?0:S.month<=20?1:S.month<=28?2:3;if(S.cash>=2000000&&g>0)g--;rank=['S','A','B','C'][g]}
+ const stats=statsHTML();
+ if(isWin)return `<div class="win mt-4 text-center" style="padding:24px 14px"><div style="font-size:2.4rem">🎉</div>
+ <h2 class="gold" style="font-size:1.5rem;font-weight:900">債務全清・重獲自由！</h2>
+ <p class="muted" style="line-height:1.8">你在第 ${S.month} 個月還清了 1,000 萬債務。<br>蕾貝卡收起帳本，笑著說：「下次缺錢，隨時歡迎再來借喔 ♪」</p>
+ <div style="font-size:2rem" class="gold pixel">評價 ${rank}</div><div class="text-left max-w-md mx-auto">${stats}</div>
+ <button class="btn btn-gold" onclick="VIEW='title';render()">回標題</button></div>`;
+ if(S.ending==='bankrupt')return `<div class="win mt-4 text-center" style="padding:24px 14px"><div style="font-size:2.4rem">💸</div>
+ <h2 class="red" style="font-weight:900;font-size:1.4rem">傭兵團解散</h2>
+ <p class="muted" style="line-height:1.8">現金見底、薪水發不出來，傭兵們一個個離你而去。<br>第 ${S.month} 個月，傭兵團「自由之翼」宣告解散，債務仍剩 ${fmt(S.debt)}。</p>
+ <div class="text-left max-w-md mx-auto">${stats}</div><button class="btn btn-gold" onclick="VIEW='title';render()">回標題</button></div>`;
+ return `<div class="win mt-4 text-center" style="padding:24px 14px"><div style="font-size:2.4rem">⛓️</div>
+ <h2 class="red" style="font-weight:900;font-size:1.4rem">期限已到・債主收押</h2>
+ <p class="muted" style="line-height:1.8">${diff().deadline} 個月的期限結束，債務還剩 ${fmt(S.debt)}。<br>蕾貝卡帶著人把你請去了銀行總部——「慢慢還，有的是時間。」</p>
+ <div class="text-left max-w-md mx-auto">${stats}</div><button class="btn btn-gold" onclick="VIEW='title';render()">回標題</button></div>`;
+}
+
+/* ================= 戰鬥 ================= */
+function startBattle(ctx){if(S.ngp&&ctx.power)ctx.power=Math.round(ctx.power*1.15);const t=S.teams[ctx.teamIdx];const members=activeMembers(t);
+ if(!members.length){if(ctx.onDone)ctx.onDone('lose');return}
+ B={ctx,units:[],spawnLane:{0:0,1:0},t:0,paused:false,speed:1,over:false,result:null,focus:null,smokeT:0,medT:0,log:[],shots:0,seq:1,wave:0,
+  leaderBonus:leaderOf(t)==='gray'&&members.includes('gray'),hasMedic:members.includes('lia'),hasDancer:members.some(cid=>CHARS[cid].tags.includes('舞者')),
+  allyHeavy:t.heavy||null,enemyHeavy:ctx.enemyHeavy||null};
+ const rowCnt={front:0,back:0};const rowOf=cid=>t.rows[cid]==='back'?'back':'front';const rowJMap={};members.forEach(cid=>{rowJMap[cid]=rowCnt[rowOf(cid)]++});const rowJ=cid=>rowJMap[cid];
+ members.forEach((cid,idx)=>{const m=S.roster[cid],c=CHARS[cid];ensureSoldiers(m);
+  B.units.push({id:B.seq++,side:'ally',cid,name:c.name,hp:Math.max(1,m.hp),maxhp:c.hp+(m.lv-1)*6,
+   x:(rowOf(cid)==='back'?13:16)+(rowJ(cid)%3)*10,topOff:rowJ(cid)>=3?(rowOf(cid)==='back'?-4:5):0,lane:rowOf(cid)==='back'?0:1,cd:rnd(0.2,0.9),
+   weapon:m.weapon,armor:m.armor,item:m.item,prof:m.prof,shots:0,kills:0,alive:true,ikki:leaderOf(t)===cid&&!!m.ikki,retreated:false,soldiers:(m.soldiers||[]).map(s=>({wid:s.wid,cls:s.cls,name:s.name,lv:s.lv,alive:true}))})});
+ spawnWave();
+ VIEW='battle';S.stats.battles++;setZone('battle');blog(`⚔️ ${ctx.title||'戰鬥開始'}！點敵人可集火，善用掩體（🪨）與補給。`);
+ if(B.allyHeavy||B.enemyHeavy)blog(heavyDesc());
+ render();startBTimer();
+}
+function spawnWave(){const ctx=B.ctx;B.wave++;const kind=ENEMY_KINDS[ctx.enemyKind]||ENEMY_KINDS.bandit;
+ const totalWaves=ctx.waves||1;const base=ctx.kind==='collector'?3+Math.min(3,Math.floor(S.month/3)):clamp(3+Math.floor(ctx.power/38),3,8);
+ const scale=1+ctx.power/170+S.month*0.02;
+ if(ctx.captain){B.units.push(mkEnemy(ctx,kind,scale,true))}
+ for(let i=0;i<base;i++)B.units.push(mkEnemy(ctx,kind,scale,false,i));
+ if(totalWaves>1)blog(`第 ${B.wave} 波敵人來襲！`);
+ if(ctx.siege)blog(['','⚔️ 第一階段：野外接敵','🏯 第二階段：突破城門','👑 第三階段：本陣決戰'][B.wave]||`第 ${B.wave} 階段`);
+}
+function mkEnemy(ctx,kind,scale,captain,idx){const pw=ctx.power;const elane=captain?1:(idx||0)%2;const ej=B.spawnLane[elane]++;const ex=84-(ej%3)*11,etop=ej>=3?(elane===1?-5:4):0;
+ if(captain)return {id:B.seq++,side:'enemy',cid:'collector',name:'討債隊長・蕾貝卡',hp:Math.round(120+S.month*8),maxhp:Math.round(120+S.month*8),
+  x:ex,topOff:etop,lane:1,cd:0.6,weapon:'r2',shoot:72+S.month,def:52,agi:58,profB:22,shots:0,kills:0,alive:true,captain:true,soldiers:[0,1,2].map(()=>({wid:'r2',cls:'rifle',name:'討債打手',lv:clamp(1+Math.floor((ctx.power||30)/70),1,5),alive:true}))};
+ const nm=pick(kind.names);const wid=kind.weapons[Math.min(kind.weapons.length-1,Math.floor(Math.random()*kind.weapons.length))];
+ const hp=Math.round(kind.hp*scale*rnd(0.9,1.1));
+ return {id:B.seq++,side:'enemy',cid:null,name:nm,hp,maxhp:hp,x:ex,topOff:etop,lane:elane,cd:rnd(0.3,1.1),
+  weapon:wid,shoot:kind.shoot*(1+pw/220),def:kind.def,agi:kind.agi,profB:8+pw*0.12,shots:0,kills:0,alive:true,soldiers:[0,1,2].map(()=>({wid,cls:(WEAPONS[wid]||WEAPONS.p1).cls,name:'',lv:clamp(1+Math.floor(pw/70),1,5),alive:true}))};
+}
+function weaponOf(u){if(u.side==='ally')return effWeapon(u.weapon);return WEAPONS[u.weapon]||WEAPONS.p1}
+function statAgi(u){if(u.side==='ally'){const c=CHARS[u.cid];return c.agi+effArmor(u.armor).agi+(effWeapon(u.weapon).agiB||0)}return u.agi}
+function defOf(u){if(u.side==='ally')return effArmor(u.armor).def+CHARS[u.cid].def*0.28;return u.def*0.28}
+function dmgMul(u,w){let base;if(u.side==='ally'){const c=CHARS[u.cid];base=0.55+(w.cls==='melee'?c.melee:c.shoot)*0.011;if(B.leaderBonus)base*=1.06}
+ else base=0.55+u.shoot*0.011;return base*soldierMul(u)*heavyMul(u)}
+function heavyMul(u){if(!B)return 1;const mine=u.side==='ally'?B.allyHeavy:B.enemyHeavy;const theirs=u.side==='ally'?B.enemyHeavy:B.allyHeavy;
+ let mul=1;if(mine)mul*=1.08;if(u.side==='ally'&&S.ev&&S.ev.tank)mul*=1.08;
+ if(mine&&theirs){if(heavyBeats(mine,theirs))mul*=1.18;else if(heavyBeats(theirs,mine))mul*=0.88}
+ return mul}
+function heavyDesc(){const nm=k=>k?`${HEAVY[k].icon}${HEAVY[k].name}`:'無';let s=`🪖 重兵器對峙：我方 ${nm(B.allyHeavy)} vs 敵方 ${nm(B.enemyHeavy)}。`;
+ if(B.allyHeavy&&B.enemyHeavy){if(heavyBeats(B.allyHeavy,B.enemyHeavy))s+='我方兵器相剋佔優，火力大增！';else if(heavyBeats(B.enemyHeavy,B.allyHeavy))s+='敵方兵器相剋佔優，務必小心！';else s+='雙方勢均力敵。'}
+ if(S.ev&&S.ev.tank)s+='傳說戰車「荒原之王」隨軍壓陣（火力 +8%）。';return s}
+function inCover(u){return Math.abs(u.x-38)<3.5||Math.abs(u.x-62)<3.5}
+function blog(msg){if(!B)return;B.log.unshift(msg);B.log=B.log.slice(0,40);const el=$('#blog');if(el)el.innerHTML=B.log.map(l=>`<div>${esc(l)}</div>`).join('')}
+function startBTimer(){if(BTimer)clearInterval(BTimer);let tick=0;BTimer=setInterval(()=>{if(B&&!B.paused&&!B.over){battleStep(0.12*B.speed);tick++;if(tick%3===0)renderBattleField()}},120)}
+function battleStep(dt){if(!B||B.over)return;B.t+=dt;if(B.smokeT>0)B.smokeT-=dt;
+ if(B.hasMedic){B.medT+=dt;if(B.medT>2){B.medT=0;const low=B.units.filter(u=>u.side==='ally'&&u.alive).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];if(low&&low.hp<low.maxhp){low.hp=Math.min(low.maxhp,low.hp+4)}}}
+ for(const u of B.units){if(!u.alive)continue;u.cd-=dt;
+  const foes=B.units.filter(v=>v.alive&&v.side!==u.side);if(!foes.length)break;
+  let tgt=null;
+  if(u.side==='ally'&&B.focus){const f=B.units.find(v=>v.id===B.focus&&v.alive);if(f)tgt=f}
+  if(!tgt){const front=foes.filter(v=>v.lane===1);const pool=front.length?front:foes;tgt=pool.reduce((a,v)=>Math.abs(v.x-u.x)<Math.abs(a.x-u.x)?v:a,pool[0])}
+  const w=weaponOf(u);const dist=Math.abs(tgt.x-u.x);
+  if(dist>w.range){const sp=2.0+Math.max(20,statAgi(u))*0.05;const dir=tgt.x>u.x?1:-1;u.x=clamp(u.x+dir*sp*dt,2,98)}
+  else if(u.cd<=0){fire(u,tgt,w);u.cd=w.cd*(u.cid==='luna'?0.6:1)}
+ }
+ checkBattleEnd();
+}
+function soldierMul(u){if(u.side!=='ally'||!u.soldiers)return 1;const sum=u.soldiers.filter(s=>s.alive).reduce((a,s)=>a+0.04+s.lv*0.012,0);return 1+Math.min(0.30,sum)}
+function fxSoldierDown(t,idx){const el=unitEl(t.id);if(!el)return;const mm=el.querySelectorAll('.fig.mini')[idx];if(mm)mm.classList.add('mdown')}
+function soldierHit(t,dmg){if(!t.soldiers)return;const aliveIdx=t.soldiers.map((s,i)=>s.alive?i:-1).filter(i=>i>=0);if(!aliveIdx.length)return;
+ const p=Math.min(0.22,0.03+dmg*0.0025);if(Math.random()>=p)return;
+ const idx=aliveIdx[Math.floor(Math.random()*aliveIdx.length)];const s=t.soldiers[idx];s.alive=false;fxSoldierDown(t,idx);
+ if(t.side==='ally')blog(`🪖 ${t.name} 麾下的${s.name}陣亡了……`)}
+function fire(a,t,w){a.shots++;B.shots++;
+ let acc=w.acc+(a.side==='ally'?(a.prof[w.cls]||0)*0.15+(a.item==='scope'?8:0)+(B.hasDancer&&a.side==='ally'?4:0):a.profB*0.1);
+ let evade=Math.max(0,statAgi(t))*0.22+(t.side==='ally'&&B.smokeT>0?22:0)+(inCover(t)?10:0);
+ if(Math.random()*100<acc-evade){
+  const crit=Math.random()*100<w.crit+(a.item==='nv'?10:0)+(a.side==='ally'?(a.prof[w.cls]||0)*0.08:0);
+  let dmg=Math.max(1,Math.round(w.dmg*dmgMul(a,w)*rnd(0.85,1.15)*(crit?1.6:1)-defOf(t)));
+  t.hp-=dmg;sfx('shot');if(crit)blog(`💥 ${a.name} 暴擊 ${t.name}，-${dmg}`);else if(Math.random()<0.35)blog(`${a.name} 命中 ${t.name}，-${dmg}`);
+  if(w.splash)B.units.filter(v=>v.alive&&v.side===t.side&&v!==t&&Math.abs(v.x-t.x)<=w.splash).forEach(v=>{const sd=Math.max(1,Math.round(dmg*0.5));v.hp-=sd;fxHit(v,sd,false);soldierHit(v,sd);if(v.hp<=0)killUnit(v,a)});
+  if(t.hp<=0)killUnit(t,a);
+  soldierHit(t,dmg);
+  fxShoot(a,t,w,dmg,crit);
+ }else{fxShoot(a,t,w,0,false);if(Math.random()<0.2)blog(`${a.name} 的射擊偏了。`)}
+}
+function killUnit(v,a){if(!v.alive)return;
+ if(v.side==='ally'&&v.ikki&&!v.retreated){v.retreated=true;v.alive=false;v.hp=0;if(a&&a.side==='ally')a.kills++;
+  blog(`⚔️ 一騎討！${v.name} 被擊退了——但憑著誓約屹立不倒，撤出戰線保住性命！`);sfx('hit');return}
+ v.alive=false;v.hp=0;if(a&&a.side==='ally'){a.kills++}blog(v.side==='ally'?`💀 ${v.name} 被擊倒了！`:`✅ 擊破 ${v.name}`);sfx('hit')}
+function checkBattleEnd(){if(!B||B.over)return;
+ const allies=B.units.some(u=>u.side==='ally'&&u.alive);const foes=B.units.some(u=>u.side==='enemy'&&u.alive);
+ if(!foes){if(B.wave<(B.ctx.waves||1)){spawnWave();renderBattleField();return}endBattle('win');return}
+ if(!allies)endBattle('lose');
+}
+function endBattle(res){if(!B||B.over)return;B.over=true;B.result=res;if(BTimer)clearInterval(BTimer);
+ const supplyCost=Math.min(S.cash,B.shots*3+B.units.filter(u=>u.side==='ally').length*100);
+ S.cash-=supplyCost;S.stats.spent=(S.stats.spent||0)+supplyCost;B.supplyCost=supplyCost;
+ if(res==='win'){S.stats.wins++;sfx('win')}else sfx('lose');checkAch();
+ const hasMedicTeam=B.hasMedic;
+ B.units.filter(u=>u.side==='ally').forEach(u=>{const m=S.roster[u.cid];if(!m)return;
+  const expGain=15+u.kills*12+(res==='win'?25:6);m.exp+=expGain;m.kills+=u.kills;
+  const w=weaponOf(u);m.prof[w.cls]=Math.min(100,(m.prof[w.cls]||0)+u.shots*0.35);
+  if(u.soldiers&&Array.isArray(m.soldiers)){const kept=[];
+   u.soldiers.forEach((s,i)=>{const ms=m.soldiers[i];if(!ms)return;if(!s.alive)return;
+    ms.exp+=(10+u.kills*8+(res==='win'?14:4));
+    while(ms.exp>=ms.lv*60&&ms.lv<10){ms.exp-=ms.lv*60;ms.lv++;blog(`🪖 ${u.name} 麾下的${ms.name}升為 Lv.${ms.lv}！`)}
+    kept.push(ms)});
+   m.soldiers=kept}
+  while(m.exp>=m.lv*100){m.exp-=m.lv*100;m.lv++;blog(`⭐ ${CHARS[u.cid].name} 升級為 Lv.${m.lv}！`)}
+  if(u.retreated){m.hp=Math.round(u.maxhp*0.3);blog(`⚔️ ${CHARS[u.cid].name} 在一騎討中被擊退，退回後方休整（未負傷、不陣亡）。`)}
+  else if(u.hp<=0){let wks=1+(Math.random()<0.4?1:0);if(hasMedicTeam)wks=Math.max(1,wks-1);
+   if(S.diff==='hard'&&Math.random()<0.12){const ti=teamOf(u.cid);if(ti>=0){const t=S.teams[ti];t.members=t.members.filter(x=>x!==u.cid);if(t.leader===u.cid)t.leader=t.members[0]||null}delete S.roster[u.cid];blog(`🕯️ ${CHARS[u.cid].name} 重傷不治，離開了傭兵團……`);return}
+   m.inj=wks;m.hp=Math.round(u.maxhp*0.3);blog(`🏥 ${CHARS[u.cid].name} 負傷，需休養 ${wks} 週。`)}
+  else m.hp=Math.round(u.hp);
+ });
+ blog(res==='win'?'🎉 戰鬥勝利！':res==='retreat'?'🏳️ 已撤退。':'💥 戰鬥敗北……');
+ render();
+}
+function finishBattle(){if(!B)return;const cb=B.ctx.onDone;const res=B.result;B=null;VIEW='map';setZone('map');
+ if(cb)cb(res);if(VIEW!=='battle')render()}
+function startMissionBattle(mid){const m=S.missions[mid];if(!m||m.state!=='taken')return;LAST_ACCEPT=null;const t=S.teams[m.teamIdx];
+ if(!t||t.travel||t.city!==m.from||!activeMembers(t).length)return;
+ startBattle({kind:'mission',enemyKind:m.kind,power:m.power,teamIdx:m.teamIdx,waves:m.waves,siege:m.type==='siege',enemyHeavy:m.enemyHeavy||null,
+  title:`${MTYPES[m.type].name}・${CITIES[m.from].name}`,
+  onDone(res){if(res==='win')completeMission(m);else failMission(m,res==='retreat'?'主動撤退':'戰敗');autosave();render()}});
+}
+/* ---- 小公仔編組（純視覺：1 組長＋3 小兵，HP／判定仍以角色為單位） ---- */
+const CLS_STYLE={pistol:{u:'#4da3ff',t:'#ffd94d'},rifle:{u:'#58c96b',t:'#eaf7ff'},sniper:{u:'#b07fe8',t:'#ffe066'},mg:{u:'#ff9f43',t:'#ffe9c9'},blast:{u:'#ff6b6b',t:'#ffe066'},melee:{u:'#2fc4b2',t:'#ffd94d'}};
+const KIND_STYLE={bandit:{u:'#e07b39',t:'#ffe1a8',skin:'#f2c894'},rebel:{u:'#e34a5e',t:'#ffd94d',skin:'#f2c894'},regular:{u:'#2f6f6a',t:'#ffd94d',skin:'#f2c894'},guardian:{u:'#8d99ae',t:'#ffd94d',skin:'#c9d1dd'},beast:{u:'#b07a45',t:'#7a4a21',skin:'#b07a45'},collector:{u:'#a4133c',t:'#ffd94d',skin:'#ffd9b3'}};
+const KIND_HAT={bandit:'band',rebel:'cap',regular:'milcap',guardian:'stone',collector:'shades'};
+const CLS_HAT={pistol:'cap',rifle:'cap',sniper:'hood',mg:'cap',blast:'helmet',melee:'band'};
+const SKIN_TONES=['#ffd9b3','#f2c894','#e0ac7e','#c98a5e','#ffe3c2'];
+function skinOf(key){let h=0;const s=String(key||'x');for(let i=0;i<s.length;i++)h=(h*37+s.charCodeAt(i))>>>0;return SKIN_TONES[h%SKIN_TONES.length]}
+const HAIR_COLORS=['#5a4632','#26324a','#b03a2e','#e8b13a','#7a4a9e','#2e7db0','#3f9e4d','#e2703a'];
+function hairOf(key){let h=0;const s=String(key||'x');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return HAIR_COLORS[h%HAIR_COLORS.length]}
+/* ---- v12 小兵公仔：8 兵種造型（頭飾＋武器＋身體特徵＋主色互不混淆） ---- */
+const LOOK_STYLE={pistol:{u:'#46586c',t:'#7fc4ff'},rifle:{u:'#5d6f4b',t:'#cfe0ae'},sniper:{u:'#7d7148',t:'#b3a06a'},mg:{u:'#b39c68',t:'#8a6d3b'},shot:{u:'#5b6360',t:'#d8402e'},blast:{u:'#7a6248',t:'#ffd94d'},sword:{u:'#39415a',t:'#2fc4b2'},fist:{u:'#75816e',t:'#d9c9a3'}};
+function soldierLook(sol,fb){if(sol){if(sol.wid==='b2')return'blast';if(sol.wid==='katana')return'sword';const c=sol.cls||fb;if(c==='blast')return'shot';if(c==='melee')return'fist';if(LOOK_STYLE[c])return c}
+ const c=fb||'rifle';if(c==='blast')return'shot';if(c==='melee')return'fist';return LOOK_STYLE[c]?c:'rifle'}
+function miniSVG(look,st){const u=st.u,t=st.t,skin=st.skin||'#ffd9b3',glow=st.glow||'rgba(59,110,246,.85)',hair=st.hair||'#5a4632',G='#2f3338';
+ const CFG={pistol:{d:'#37485c',b:'#546a84',v:'#333d49'},rifle:{d:'#4a5a3a',b:'#75855a',b2:'#4f4433',v:'#3f463c',h:'#5d6f4b'},sniper:{d:'#66592f',b:'#97824f',v:'#57503a'},mg:{d:'#977f4e',b:'#c9b183',v:'#4c4636',h:'#b39c68'},shot:{d:'#49514d',b:'#6e7a74',v:'#3a403c',h:'#5b6360'},blast:{d:'#63503a',b:'#8f7657',v:'#453a2c',h:'#8a6f4d'},sword:{d:'#2e3547',b:'#4a5470',v:'#262b36'},fist:{d:'#626f5c',b:'#87927c',v:'#4a5244'}}[look];
+ const fringe=`<path d="M13 16.8 a11 11 0 0 1 22 0 l0 1.6 q-3-4.6-6-1.2 q-2.6-4.2-5-1.4 q-2.6-4-5.2-1 q-2.8-3.6-5.8 0z" fill="${hair}"/><rect x="12.4" y="15.4" width="3.2" height="8.6" rx="1.6" fill="${hair}"/><rect x="32.4" y="15.4" width="3.2" height="8.6" rx="1.6" fill="${hair}"/>`;
+ const helm=(extra)=>`<path d="M12.3 16.8 a11.7 10.9 0 0 1 23.4 0 l0 2.9 -23.4 0z" fill="${CFG.h}" stroke="rgba(20,16,40,.3)"/><ellipse cx="18.5" cy="10.5" rx="3.2" ry="1.8" fill="${CFG.b}" opacity=".65" transform="rotate(-16 18.5 10.5)"/><ellipse cx="29" cy="9" rx="2.7" ry="1.6" fill="${CFG.b}" opacity=".55" transform="rotate(14 29 9)"/><rect x="11.2" y="17" width="25.6" height="2.8" rx="1.4" fill="${CFG.h}" stroke="rgba(20,16,40,.25)"/>${extra||''}`;
+ let back='',head='',weapon='',extras='',larm='',rarm='',legGear='';
+ if(look==='sniper')back=`<path d="M12.5 22.6 q-2.8 13.4-.4 22.4 l24 0 q2.4-9-.4-22.4 q-11.6-3.6-23.2 0z" fill="#6a5c33"/><path d="M15 40 l2 4 2.4-3.4 2 3.8 2.6-3.2 2 3.6 2.4-3.8 2 4 2-4.6" stroke="#57502e" stroke-width="2" fill="none"/>`;
+ else if(look==='blast')back=`<rect x="7.4" y="21" width="7.4" height="15.4" rx="2.2" fill="#5d4c34" stroke="rgba(20,16,40,.3)"/><rect x="8.3" y="15.2" width="2.6" height="6.2" rx="1" fill="#c9b083"/><rect x="8.3" y="17.6" width="2.6" height="1.5" fill="#ffd94d"/><rect x="11.5" y="14.8" width="2.6" height="6.6" rx="1" fill="#c9b083"/><rect x="11.5" y="17.4" width="2.6" height="1.5" fill="#ffd94d"/><rect x="13.9" y="13.8" width="1.7" height="7.4" rx=".8" fill="#8a6d3b" transform="rotate(16 14.7 17.5)"/>`;
+ if(look==='pistol')head=fringe+`<path d="M13.6 13.4 L34.4 13.4 L34.4 9 a3 3 0 0 0 -3-3 L16.6 6 a3 3 0 0 0 -3 3z" fill="${u}"/><rect x="13.6" y="12.2" width="20.8" height="1.7" fill="${CFG.d}"/><ellipse cx="33.2" cy="14.4" rx="6.6" ry="1.9" fill="${CFG.d}"/>`;
+ else if(look==='rifle')head=helm(`<rect x="22.7" y="6.6" width="2.6" height="3.6" rx=".8" fill="#2e332a"/>`);
+ else if(look==='mg')head=helm(`<rect x="12.3" y="13.4" width="23.4" height="2.1" fill="#4c4636" opacity=".85"/>`);
+ else if(look==='shot')head=helm(`<rect x="31.6" y="10.8" width="3.1" height="2.5" rx=".6" fill="#d8402e"/>`);
+ else if(look==='blast')head=helm(`<rect x="14.4" y="12.4" width="8.6" height="4.1" rx="2" fill="#9fd8e8" stroke="#33302a" stroke-width="1.4"/><rect x="25" y="12.4" width="8.6" height="4.1" rx="2" fill="#9fd8e8" stroke="#33302a" stroke-width="1.4"/><rect x="22.5" y="13.7" width="3" height="1.4" fill="#33302a"/>`);
+ else if(look==='sniper')head=`<path d="M11 21.5 a13 13.5 0 0 1 26 0 l-3.6.5 a9.6 9.6 0 0 0 -18.8 0z" fill="#6a5c33"/><path d="M14.5 11 l-2.2 6.4 3.4.6 1.2-5.8z" fill="#97824f"/><path d="M20 8.6 l-1 6.6 3.4.4 1-6.2z" fill="#6d7a44"/><path d="M27 8.4 l.8 6.4 3.4-.4-.4-6.4z" fill="#97824f"/><path d="M33 11 l2 6.2 3.2-.8-1.6-6z" fill="#7d7148"/>`;
+ else if(look==='sword')head=fringe+`<rect x="12.6" y="12.8" width="22.8" height="4.4" rx="2" fill="#232a3d"/><rect x="12.6" y="14.7" width="22.8" height="1.4" fill="${t}"/><circle cx="35.8" cy="14.6" r="2.1" fill="#232a3d"/><path d="M36.4 16.2 q2.4 3.4 1 6.6 l-2.6-1 q.8-2.8-.4-4.6z" fill="#232a3d"/>`;
+ else if(look==='fist')head=`<path d="M12.9 17.6 q-1-6.8 2.8-9 l-.6-3.8 4.2 2.4 1-4.4 3.6 3.6 2.6-4.2 2 4.4 4-2-.6 4 q3.6 2.4 2.9 9 l-2.7-.2 q.2-3.6-1.7-5 q-1.2 2.2-3.2 1 q-1.6-2.8-3.6-1.2 q-2 2-3.8-.2 q-2.2 1.6-3.6-.4 q-2 .8-1.9 4.4z" fill="${hair}"/>`;
+ const pouches=n=>[0,1,2].slice(0,n).map(i=>`<rect x="${18.7+i*4.05}" y="33.6" width="3.3" height="5.2" rx=".9" fill="${CFG.v}" stroke="rgba(255,255,255,.16)"/><rect x="${18.7+i*4.05}" y="33.6" width="3.3" height="1.6" rx=".8" fill="#000" opacity=".25"/>`).join('');
+ let vestBody;
+ if(look==='sword')vestBody=`<rect x="17.8" y="27.4" width="12.4" height="11.4" rx="2.2" fill="${CFG.v}" stroke="rgba(0,0,0,.3)"/><path d="M16.4 28.4 L31 40.4 l1.8-2.2 L18.6 26.4z" fill="#171c28"/>`;
+ else if(look==='fist')vestBody=`<rect x="17.4" y="27.2" width="13.2" height="10.8" rx="2.2" fill="${CFG.v}" stroke="rgba(0,0,0,.3)"/>${pouches(2)}`;
+ else if(look==='sniper')vestBody=`<rect x="16.6" y="26.8" width="14.8" height="14" rx="2.6" fill="${CFG.v}" stroke="rgba(0,0,0,.3)"/>${pouches(2)}`;
+ else vestBody=`<rect x="16.6" y="26.8" width="14.8" height="14" rx="2.6" fill="${CFG.v}" stroke="rgba(0,0,0,.3)"/>${pouches(3)}`;
+ if(look==='pistol'){extras=`<rect x="11.2" y="31.2" width="3.4" height="4.9" rx="1" fill="${t}" transform="rotate(18 12.9 33.6)"/>`;legGear=`<rect x="29.3" y="42.6" width="4.4" height="6.6" rx="1.4" fill="#232a33"/><rect x="30.1" y="41.6" width="2.6" height="2.4" rx=".9" fill="${G}"/>`}
+ else if(look==='mg')extras=`<path d="M15.8 40.6 L32.6 27.6 l2.1 2.9 L18.2 43.2z" fill="#5a4632"/>`+[[20.6,35.2],[24,32.6],[27.4,30]].map(p=>`<rect x="${p[0]}" y="${p[1]}" width="2.7" height="1.6" rx=".7" fill="#e8c96a" transform="rotate(-37 ${p[0]} ${p[1]})"/>`).join('');
+ else if(look==='shot')extras=`<path d="M32.2 27.4 L15.4 41.4 l2.1 2.5 L33.8 30.2z" fill="#4a3a30"/>`+[[28.7,30.9],[25.2,33.9],[21.7,36.9],[18.2,39.9]].map(p=>`<g transform="translate(${p[0]},${p[1]}) rotate(52)"><rect x="-1" y="-2.2" width="2" height="3" fill="#d8402e"/><rect x="-1" y="-3.4" width="2" height="1.3" fill="#e8c96a"/></g>`).join('');
+ else if(look==='blast')extras=`<rect x="27.9" y="28.3" width="3.1" height="1.7" rx=".6" fill="${t}"/>`;
+ else if(look==='sword')extras=`<rect x="11.2" y="31.2" width="3.4" height="4.9" rx="1" fill="${t}" transform="rotate(18 12.9 33.6)"/>`;
+ else if(look==='sniper')extras=`<path d="M16.4 24.6 l-1.2 8.6 3.2.6 1.4-8z" fill="#8a7a4e"/><path d="M21.4 25.2 l-.6 8 3.2.4 1-7.6z" fill="#6d7a44"/><path d="M27 25.2 l.4 7.6 3.2-.4-.8-7.8z" fill="#97824f"/><path d="M31.8 24.8 l1.4 7.8 3-.8-1-8.2z" fill="#7d7148"/>`;
+ if(look==='fist'){
+  larm=`<path d="M15.4 28 q-4.8 3-4.4 8.2" stroke="${skin}" stroke-width="5.8" fill="none" stroke-linecap="round"/><circle cx="10.4" cy="38" r="3.8" fill="${t}" stroke="#8a7a56" stroke-width="1"/><rect x="7.6" y="35.9" width="5.6" height="2" rx="1" fill="#3a3f47"/>`;
+  rarm=`<path d="M31.4 29 q6-1.2 7.6-5" stroke="${skin}" stroke-width="5.8" fill="none" stroke-linecap="round"/><circle cx="40" cy="22.8" r="4.2" fill="${t}" stroke="#8a7a56" stroke-width="1"/><rect x="36.9" y="20.4" width="6.2" height="2.1" rx="1" fill="#3a3f47"/>`}
+ else if(look==='blast'){
+  larm=`<path d="M15.4 28 q3.2-3.2 6.8-3" stroke="${u}" stroke-width="5.4" fill="none" stroke-linecap="round"/>`;
+  rarm=`<path d="M31.4 29 q4 .2 6 2.2" stroke="${u}" stroke-width="5.4" fill="none" stroke-linecap="round"/><circle cx="37.8" cy="31.8" r="2.3" fill="${skin}"/>`;
+  weapon=`<g transform="rotate(-5 33 25)"><rect x="18" y="21.6" width="27" height="6.8" rx="3.4" fill="#6b7048" stroke="rgba(20,16,40,.3)"/><rect x="43.2" y="20.4" width="4.6" height="9.2" rx="2.2" fill="#3a3f47"/><rect x="15.6" y="22.7" width="3.2" height="4.6" rx="1.5" fill="#3a3f47"/><rect x="29.6" y="19.3" width="5" height="2.3" rx="1" fill="#3a3f47"/><rect x="27" y="28.4" width="3" height="3.6" fill="#4a4636"/></g><circle cx="22.6" cy="25.4" r="2.3" fill="${skin}"/>`}
+ else{larm=`<path d="M15.4 28 q-4.6 5.4-3 11.4" stroke="${u}" stroke-width="5.4" fill="none" stroke-linecap="round"/><circle cx="12.6" cy="40.4" r="2.4" fill="${skin}"/>`;
+  rarm=`<path d="M31.4 29 q5 1.6 6.8 5" stroke="${u}" stroke-width="5.4" fill="none" stroke-linecap="round"/>`;
+  if(look==='pistol')weapon=`<rect x="31" y="32" width="9" height="3.4" rx="1" fill="${G}"/><rect x="33" y="35" width="3" height="5" rx="1" fill="${G}"/><circle cx="38.2" cy="34.6" r="2.3" fill="${skin}"/>`;
+  else if(look==='rifle')weapon=`<rect x="27" y="31.6" width="4.2" height="3.4" rx="1" fill="#3a3f47"/><rect x="30" y="31.2" width="13" height="3.8" rx="1.2" fill="${G}"/><rect x="34" y="29.4" width="5.4" height="1.9" rx=".9" fill="${G}"/><rect x="42.2" y="32" width="5.2" height="1.9" fill="${G}"/><rect x="36.8" y="34.8" width="2.9" height="4.6" rx="1" fill="${G}" transform="rotate(10 38.2 37)"/><circle cx="38.2" cy="34.6" r="2.3" fill="${skin}"/>`;
+  else if(look==='sniper')weapon=`<rect x="28.6" y="34" width="6" height="4" fill="#4f4433"/><rect x="30" y="32.3" width="17.6" height="2.2" rx="1.1" fill="#26292f"/><rect x="34.6" y="29" width="8" height="3.2" rx="1.3" fill="#26292f"/><circle cx="41.8" cy="30.6" r="1" fill="#9fd8e8"/><rect x="46" y="31.4" width="1.9" height="4" fill="#26292f"/><path d="M43.6 34.6 l-1.8 3.6 M43.6 34.6 l2.6 3.2" stroke="#26292f" stroke-width="1.3" fill="none"/><circle cx="38.2" cy="34.6" r="2.3" fill="${skin}"/>`;
+  else if(look==='mg')weapon=`<rect x="29" y="30" width="18" height="6.4" rx="3" fill="${G}"/><rect x="36" y="27.8" width="7.4" height="2.4" rx="1.1" fill="${G}"/><rect x="45.8" y="31.4" width="2.2" height="3.4" fill="${G}"/><rect x="33" y="36.2" width="8.6" height="5.6" rx="1.2" fill="#6b7048" stroke="rgba(20,16,40,.35)"/><path d="M39 36.2 l.8-3.4 M41.4 36.2 l.4-3" stroke="#e8c96a" stroke-width="1.6"/><circle cx="38.2" cy="34.6" r="2.5" fill="${skin}"/>`;
+  else if(look==='shot')weapon=`<rect x="26.8" y="31.2" width="3.8" height="4.6" rx="1.2" fill="#3a3f47"/><rect x="29" y="31" width="17.4" height="3.5" rx="1.7" fill="#2f3338"/><rect x="29" y="35" width="15" height="1.9" fill="#59616e"/><rect x="35.5" y="30.4" width="4.8" height="5.8" rx="1.7" fill="#8a6d3b"/><circle cx="38.2" cy="34.6" r="2.3" fill="${skin}"/>`;
+  else if(look==='sword')weapon=`<path d="M27.8 42.2 L31.4 38" stroke="#23272e" stroke-width="3.6" stroke-linecap="round"/><rect x="29.8" y="36.4" width="2" height="3.4" rx=".8" fill="${t}" transform="rotate(45 30.8 38.1)"/><rect x="32.6" y="35.4" width="2" height="3.4" rx=".8" fill="${t}" transform="rotate(45 33.6 37.1)"/><rect x="28.8" y="35.6" width="6.8" height="3" rx="1.3" fill="#8a919c" transform="rotate(45 32.2 37.1)"/><path d="M31.2 39.8 L46.2 22.8" stroke="#cfd8e3" stroke-width="4" stroke-linecap="round"/><path d="M31.2 39.8 L46.2 22.8" stroke="#eef4fb" stroke-width="1.6" stroke-linecap="round"/><circle cx="32" cy="38.4" r="2.3" fill="${skin}"/>`}
+ const blobs=`<ellipse cx="19.5" cy="30.5" rx="3.4" ry="1.9" fill="${CFG.b}" opacity=".6" transform="rotate(-18 19.5 30.5)"/><ellipse cx="28" cy="36.5" rx="3" ry="1.7" fill="${CFG.b2||CFG.b}" opacity=".55" transform="rotate(24 28 36.5)"/><ellipse cx="20" cy="41" rx="2.6" ry="1.5" fill="${CFG.b}" opacity=".5" transform="rotate(10 20 41)"/>`;
+ const torso=`<rect x="14.5" y="25" width="19" height="19.4" rx="6" fill="${u}"/>${blobs}<rect x="15.3" y="25.4" width="3" height="7" rx="1.4" fill="${CFG.v}"/><rect x="29.7" y="25.4" width="3" height="7" rx="1.4" fill="${CFG.v}"/>${vestBody}${extras}${st.sash?`<path d="M15.6 42.6 L31 27.4 l2.4 2.6 L18 44.4z" fill="${st.sash}" opacity=".92"/>`:''}<rect x="14.5" y="41.3" width="19" height="3.1" fill="#2e332a"/><rect x="17" y="41.7" width="3" height="2.3" rx=".7" fill="#1f231d"/><rect x="28" y="41.7" width="3" height="2.3" rx=".7" fill="#1f231d"/>`;
+ const legs=`<rect x="17.7" y="42" width="5.3" height="9" rx="1.6" fill="${CFG.d}"/><rect x="25" y="42" width="5.3" height="9" rx="1.6" fill="${CFG.d}"/><rect x="17.4" y="45.6" width="5.9" height="3.5" rx="1.7" fill="#2b2f26"/><rect x="24.7" y="45.6" width="5.9" height="3.5" rx="1.7" fill="#2b2f26"/><rect x="16.6" y="49.6" width="7.2" height="3.8" rx="1.7" fill="#38302a"/><rect x="24.2" y="49.6" width="7.2" height="3.8" rx="1.7" fill="#38302a"/>`;
+ return `<svg viewBox="0 0 48 56" xmlns="http://www.w3.org/2000/svg"><ellipse cx="24" cy="53.4" rx="15.5" ry="3.1" fill="${glow}" opacity=".5"/><ellipse cx="24" cy="53.2" rx="10" ry="2.1" fill="${glow}" opacity=".55"/>${back}${legs}${legGear}${larm}${torso}${rarm}${weapon}<circle cx="13.4" cy="17.4" r="2.6" fill="${skin}"/><circle cx="34.6" cy="17.4" r="2.6" fill="${skin}"/><circle cx="24" cy="16.6" r="11" fill="${skin}" stroke="rgba(20,16,40,.22)"/>${head}<ellipse cx="20" cy="19.8" rx="1.5" ry="2.1" fill="#26324a"/><ellipse cx="28" cy="19.8" rx="1.5" ry="2.1" fill="#26324a"/><circle cx="20.5" cy="19" r=".55" fill="#fff"/><circle cx="28.5" cy="19" r=".55" fill="#fff"/><ellipse cx="16.6" cy="22.8" rx="2" ry="1.1" fill="#ff9d9d" opacity=".55"/><ellipse cx="31.4" cy="22.8" rx="2" ry="1.1" fill="#ff9d9d" opacity=".55"/><path d="M22.5 23.2 q1.5 1.3 3 0" stroke="#a14a3a" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`}
+function gunSVG(cls){const g='#333a45';switch(cls){
+ case 'pistol':return `<rect x="31" y="32" width="9" height="3.4" rx="1" fill="${g}"/><rect x="33" y="35" width="3" height="5" rx="1" fill="${g}"/>`;
+ case 'sniper':return `<rect x="30" y="32.4" width="22" height="2.4" rx="1.2" fill="${g}"/><rect x="36" y="29.4" width="6" height="2.8" rx="1" fill="${g}"/><rect x="31" y="34.8" width="5" height="3.4" fill="#5a4632"/>`;
+ case 'mg':return `<rect x="30" y="31.4" width="19" height="4.8" rx="2.2" fill="${g}"/><rect x="38" y="36" width="6.4" height="6.4" rx="1" fill="${g}"/><path d="M44 36 l3 6 M48 36 l1 6" stroke="${g}" stroke-width="1.8" fill="none"/>`;
+ case 'blast':return `<rect x="29" y="29.8" width="18" height="7.4" rx="3.6" fill="#5a4632"/><rect x="44" y="30.8" width="3.4" height="5.4" rx="1.6" fill="${g}"/>`;
+ case 'melee':return `<path d="M31 39 L47 23" stroke="#e8f2ff" stroke-width="3.2" stroke-linecap="round"/><rect x="29.4" y="35.4" width="6.4" height="3.2" rx="1.4" fill="#8a6a1f" transform="rotate(45 32.6 37)"/>`;
+ default:return `<rect x="30" y="32" width="19" height="3.2" rx="1.5" fill="#4a3220"/><rect x="30" y="31.6" width="8" height="4.6" rx="1.6" fill="#6b4423"/>`}}
+function chibiSVG(st,cls,leader,hair,hat){const u=st.u,t=st.t,skin=st.skin||'#ffd9b3',glow=st.glow||'rgba(59,110,246,.8)',hatC=st.hatC||u;
+ const eyeC=hat==='stone'?'#ffd94d':'#26324a';
+ let hatSVG='';
+ if(hat==='band')hatSVG=`<rect x="12.6" y="13.2" width="22.8" height="4" rx="2" fill="${hatC}"/><circle cx="35.8" cy="15" r="2.2" fill="${hatC}"/><path d="M36.4 16.6 q2.4 3.4 1 6.6 l-2.6-1 q.8-2.8-.4-4.6z" fill="${hatC}"/>`;
+ else if(hat==='cap')hatSVG=`<path d="M13.4 14.6 a10.6 9 0 0 1 21.2 0 z" fill="${hatC}"/><ellipse cx="32.4" cy="15" rx="7.4" ry="2.1" fill="${hatC}"/><rect x="13.4" y="13.4" width="21.2" height="2.4" fill="#000" opacity=".18"/>`;
+ else if(hat==='milcap')hatSVG=`<path d="M13.8 13.8 a10.2 8.6 0 0 1 20.4 0 z" fill="${hatC}"/><rect x="13.2" y="13" width="21.6" height="3.4" rx="1.4" fill="${hatC}"/><ellipse cx="32.6" cy="16.6" rx="7.6" ry="2" fill="#22304a"/><circle cx="24" cy="11.4" r="2.3" fill="#ffd94d" stroke="#8a6a1f" stroke-width=".8"/>`;
+ else if(hat==='hood')hatSVG=`<path d="M11 21 a13 13 0 0 1 26 0 l-3.8.6 a9.4 9.4 0 0 0 -18.4 0z" fill="${hatC}"/><path d="M24 3.4 q3.4 2.6 2.6 5.4 l-4.6-1.4z" fill="${hatC}"/>`;
+ else if(hat==='helmet'||hat==='stone'){const hc=hat==='stone'?'#9aa7ba':'#c2cbd8';
+  hatSVG=`<path d="M12.6 16.4 a11.4 11.4 0 0 1 22.8 0 l0 2.6 -22.8 0z" fill="${hc}" stroke="rgba(20,16,40,.3)"/><rect x="22.7" y="3.6" width="2.6" height="6.4" rx="1.2" fill="${hc}" stroke="rgba(20,16,40,.25)"/><circle cx="16.4" cy="16.8" r="1" fill="#5c6a80"/><circle cx="31.6" cy="16.8" r="1" fill="#5c6a80"/>`+(hat==='stone'?`<path d="M17 8 l2.4 3 -1.8 2.6 M30 7.4 l-2 3.2 2.2 2" stroke="#6b7a90" stroke-width="1" fill="none"/>`:'')}
+ else if(hat==='shades')hatSVG=`<rect x="15.2" y="17.6" width="7.4" height="3.8" rx="1.7" fill="#1c2233"/><rect x="25.4" y="17.6" width="7.4" height="3.8" rx="1.7" fill="#1c2233"/><rect x="22.2" y="18.6" width="3.6" height="1.2" fill="#1c2233"/>`;
+ const hairSVG=(hat==='hood'||hat==='helmet'||hat==='stone')?'':`<path d="M13 16.8 a11 11 0 0 1 22 0 l0 1.6 q-3-4.6-6-1.2 q-2.6-4.2-5-1.4 q-2.6-4-5.2-1 q-2.8-3.6-5.8 0z" fill="${hair}"/><rect x="12.4" y="15.4" width="3.2" height="8.6" rx="1.6" fill="${hair}"/><rect x="32.4" y="15.4" width="3.2" height="8.6" rx="1.6" fill="${hair}"/>`;
+ return `<svg viewBox="0 0 48 56" xmlns="http://www.w3.org/2000/svg"><ellipse cx="24" cy="53.4" rx="15.5" ry="3.1" fill="${glow}" opacity=".5"/><ellipse cx="24" cy="53.2" rx="10" ry="2.1" fill="${glow}" opacity=".55"/><rect x="17.8" y="42" width="5.2" height="9" rx="1.8" fill="#33405e"/><rect x="25" y="42" width="5.2" height="9" rx="1.8" fill="#33405e"/><rect x="16.6" y="49.6" width="7.2" height="3.8" rx="1.7" fill="#4a3220"/><rect x="24.2" y="49.6" width="7.2" height="3.8" rx="1.7" fill="#4a3220"/><path d="M15.4 28 q-4.6 5.4-3 11.4" stroke="${u}" stroke-width="5.2" fill="none" stroke-linecap="round"/><circle cx="12.6" cy="40.4" r="2.4" fill="${skin}"/><rect x="14.5" y="25" width="19" height="19.4" rx="6" fill="${u}" stroke="rgba(20,16,40,.35)"/><path d="M14.5 31 a6 6 0 0 1 6-6 l0 19.4 -6 0z" fill="#000" opacity=".13"/><path d="M18.8 25 L24 30.4 L29.2 25 L29.2 28 L24 33 L18.8 28z" fill="${t}"/>${st.sash?`<path d="M15.6 42.6 L31 27.4 l2.4 2.6 L18 44.4z" fill="${st.sash}" opacity=".92"/>`:''}<rect x="14.5" y="38.8" width="19" height="3" fill="#2c3550" opacity=".55"/><rect x="22.3" y="39.1" width="3.4" height="2.4" rx=".8" fill="${t}"/>${leader?`<circle cx="18.4" cy="32.4" r="2.7" fill="#ffd94d" stroke="#8a6a1f" stroke-width=".9"/><path d="M18.4 30.6 l.6 1.2 1.3.2 -.9.9 .2 1.3 -1.2-.7 -1.2.7 .2-1.3 -.9-.9 1.3-.2z" fill="#8a6a1f"/>`:''}<path d="M31.4 29 q5 1.6 6.8 5" stroke="${u}" stroke-width="5.2" fill="none" stroke-linecap="round"/>${gunSVG(cls)}<circle cx="38.2" cy="34.6" r="2.3" fill="${skin}"/><circle cx="13.4" cy="17.4" r="2.6" fill="${skin}"/><circle cx="34.6" cy="17.4" r="2.6" fill="${skin}"/><circle cx="24" cy="16.6" r="11" fill="${skin}" stroke="rgba(20,16,40,.22)"/>${hairSVG}${hatSVG}<ellipse cx="20" cy="19.8" rx="1.5" ry="2.1" fill="${eyeC}"/><ellipse cx="28" cy="19.8" rx="1.5" ry="2.1" fill="${eyeC}"/><circle cx="20.5" cy="19" r=".55" fill="#fff"/><circle cx="28.5" cy="19" r=".55" fill="#fff"/><ellipse cx="16.6" cy="22.8" rx="2" ry="1.1" fill="#ff9d9d" opacity=".55"/><ellipse cx="31.4" cy="22.8" rx="2" ry="1.1" fill="#ff9d9d" opacity=".55"/><path d="M22.5 23.2 q1.5 1.3 3 0" stroke="#a14a3a" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`}
+function chibiBodySVG(st,cls){const u=st.u,t=st.t;
+ return `<svg viewBox="0 24 48 32" xmlns="http://www.w3.org/2000/svg"><rect x="17.6" y="45" width="5.4" height="8.6" rx="1.6" fill="#2c3550"/><rect x="25" y="45" width="5.4" height="8.6" rx="1.6" fill="#2c3550"/><rect x="14.6" y="26" width="18.8" height="20.4" rx="5.4" fill="${u}"/><rect x="14.6" y="38.6" width="18.8" height="3" fill="#2c3550" opacity=".45"/><rect x="28.6" y="30.6" width="7" height="4.4" rx="2.2" fill="${u}"/>${gunSVG(cls)}<path d="M24 30.4 l1.7 3.4 3.8.6 -2.7 2.7 .6 3.8 -3.4 -1.8 -3.4 1.8 .6 -3.8 -2.7 -2.7 3.8-.6z" fill="${t}"/></svg>`}
+const FIGFB={};
+function figErr(img,id){const s=img.closest('.fig');if(s&&FIGFB[id])s.innerHTML=FIGFB[id]}
+function portraitLead(u,st,cls,generic){const src=u.cid?PORTRAITS[u.cid]:null;if(!src)return generic;FIGFB[u.id]=generic;
+ return `<span class="bust"><span class="bstar">★</span><span class="bustimg"><img src="${src}" alt="" onerror="figErr(this,${u.id})"></span><span class="bustbase"></span></span>`}
+function spriteLead(u,st,cls,generic){const src=u.cid?SPRITES[u.cid]:null;if(!src)return generic;FIGFB[u.id]=generic;
+ return `<span class="figspr"><span class="bstar">★</span><img class="sprite" src="${src}" alt="" onerror="figErr(this,${u.id})"><span class="figbase"></span></span>`}
+function beastSVG(st){const f=st.u,d=st.t;
+ return `<svg viewBox="0 0 48 56" xmlns="http://www.w3.org/2000/svg"><path d="M8 34 q-6 -6 -3 -13" stroke="${d}" stroke-width="3.4" fill="none" stroke-linecap="round"/><rect x="12" y="42" width="4.4" height="9" rx="1.6" fill="${d}"/><rect x="29" y="42" width="4.4" height="9" rx="1.6" fill="${d}"/><ellipse cx="22" cy="37" rx="14.6" ry="8.6" fill="${f}"/><circle cx="38" cy="31" r="7" fill="${f}"/><path d="M33 26 l-2.4 -6 6 2.6z" fill="${d}"/><path d="M41 25.4 l1 -6.4 4.4 4.4z" fill="${d}"/><circle cx="40.4" cy="30.4" r="1.5" fill="#26324a"/><path d="M43 35.4 l2.8 3.4 -4.4 .4z" fill="#fff"/></svg>`}
+function squadHTML(u){const cls=weaponOf(u).cls;const kind=B.ctx.enemyKind;let lead;
+ const glow=u.side==='ally'?'rgba(59,110,246,.85)':'rgba(229,72,77,.85)';
+ const wrap=svg=>`<span class="figspr"><span class="bstar">★</span>${svg}<span class="figbase"></span></span>`;
+ if(u.side==='ally'){const st=Object.assign({skin:'#ffd9b3'},CLS_STYLE[cls]||CLS_STYLE.rifle);
+  lead=spriteLead(u,st,cls,wrap(chibiSVG(Object.assign({},st,{glow}),cls,true,hairOf(u.cid),CLS_HAT[cls])))}
+ else if(kind==='beast'){lead=beastSVG(KIND_STYLE.beast)}
+ else{const st=KIND_STYLE[kind]||KIND_STYLE.bandit;
+  lead=spriteLead(u,st,cls,wrap(chibiSVG(Object.assign({},st,{glow,sash:'#c22430',hatC:st.u}),cls,true,hairOf(u.name+u.id),KIND_HAT[kind]||'band')))}
+ const sols=Array.isArray(u.soldiers)?u.soldiers:[null,null,null];
+ const jx=n=>((n*37)%7)-3, jy=n=>((n*53)%5)-2;
+ const minis=sols.map((sol,i)=>{let inner;
+  if(u.side==='enemy'&&kind==='beast')inner=beastSVG(KIND_STYLE.beast);
+  else{const look=soldierLook(sol,cls);const base=LOOK_STYLE[look];
+   const mst=u.side==='ally'
+     ?Object.assign({},base,{skin:skinOf(u.id+'a'+i),glow,hair:hairOf(u.side+u.id+'-'+i)})
+     :Object.assign({},base,{skin:skinOf(u.id+'e'+i),glow,hair:hairOf(u.side+u.id+'-'+i),sash:'#c22430'});
+   inner=miniSVG(look,mst)}
+  return `<span class="fig mini m${i}${sol&&!sol.alive?' mdown':''}" style="transform:translate(${jx(u.id*10+i)}px,${jy(u.id*7+i)}px)"><span class="minifig">${inner}</span></span>`}).join('');
+ return `<div class="troops"><div class="figs"><span class="fig lead" style="transform:translate(${jx(u.id*3)}px,${jy(u.id*5)}px);margin-bottom:${u.id%2?5:0}px">${lead}</span>${minis}<span class="flash" style="left:78px;top:34px"></span><span class="flash" style="left:22px;top:54px"></span><span class="flash" style="left:66px;top:64px"></span><span class="flash" style="left:100px;top:48px"></span></div></div>`}
+function unitEl(id){const f=$('#bfield');return f?f.querySelector(`[data-uid="${id}"]`):null}
+function focusAt(ev,fallback){if(!B)return;let best=fallback,bd=Infinity;
+ B.units.forEach(u=>{if(u.side!=='enemy'||!u.alive)return;const el=unitEl(u.id);if(!el)return;const r=el.getBoundingClientRect();
+  const d=(r.left+r.width/2-ev.clientX)**2+(r.top+r.height/2-ev.clientY)**2;if(d<bd){bd=d;best=u.id}});
+ B.focus=best;renderBattleField()}
+function unitLeft(u){return `clamp(54px,${u.x}%,calc(100% - 54px))`}
+function fxHit(t,dmg,crit){const et=unitEl(t.id);if(!et)return;
+ et.classList.remove('hit');void et.offsetWidth;et.classList.add('hit');setTimeout(()=>et.classList.remove('hit'),280);
+ const f=$('#bfield');if(!f||!f.clientWidth)return;const fr=f.getBoundingClientRect(),rt=et.getBoundingClientRect();if(!fr.width)return;
+ const d=document.createElement('div');d.className='dmgnum'+(crit?' crit':'');d.textContent='-'+dmg;
+ d.style.left=(rt.left-fr.left+rt.width/2-10)+'px';d.style.top=(rt.top-fr.top-6)+'px';f.appendChild(d);
+ if(d.animate){const an=d.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-30px)',opacity:0}],{duration:680,easing:'ease-out'});an.onfinish=()=>d.remove()}else setTimeout(()=>d.remove(),700);
+ const st=document.createElement('div');st.className='hitstar';st.textContent='✦';
+ st.style.left=(rt.left-fr.left+rt.width/2-10)+'px';st.style.top=(rt.top-fr.top+rt.height*0.36)+'px';f.appendChild(st);
+ if(st.animate){const an2=st.animate([{transform:'scale(.35) rotate(0deg)',opacity:1},{transform:'scale(1.8) rotate(55deg)',opacity:0}],{duration:300,easing:'ease-out'});an2.onfinish=()=>st.remove()}else setTimeout(()=>st.remove(),320)}
+function fxShoot(a,t,w,dmg,crit){const ea=unitEl(a.id);
+ if(ea){ea.classList.remove('firing');void ea.offsetWidth;ea.classList.add('firing');setTimeout(()=>ea.classList.remove('firing'),210)}
+ if(dmg>0)fxHit(t,dmg,crit);
+ const f=$('#bfield');if(!f)return;const et=unitEl(t.id);if(!ea||!et)return;
+ const fr=f.getBoundingClientRect();if(!fr.width)return;const ra=ea.getBoundingClientRect(),rt=et.getBoundingClientRect();
+ const x1=ra.left-fr.left+(a.side==='ally'?ra.width*0.86:ra.width*0.14),y1=ra.top-fr.top+ra.height*0.62;
+ const x2=rt.left-fr.left+rt.width/2,y2=rt.top-fr.top+rt.height*0.5;
+ if(w.cls==='melee'){const s=document.createElement('div');s.className='dmgnum';s.textContent='✦';s.style.left=(x2-6)+'px';s.style.top=(y2-8)+'px';f.appendChild(s);
+  if(s.animate){const an=s.animate([{transform:'scale(.4) rotate(0deg)',opacity:1},{transform:'scale(1.5) rotate(40deg)',opacity:0}],{duration:260});an.onfinish=()=>s.remove()}else setTimeout(()=>s.remove(),280);return}
+ const tr=document.createElement('div');tr.className='tracer';tr.style.left=x1+'px';tr.style.top=y1+'px';f.appendChild(tr);
+ if(tr.animate){const an=tr.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${x2-x1}px,${y2-y1}px)`,opacity:.85}],{duration:110,easing:'linear'});an.onfinish=()=>tr.remove()}else setTimeout(()=>tr.remove(),130);
+ if(dmg<=0){const m=document.createElement('div');m.className='dmgnum miss';m.textContent='MISS';m.style.left=(x2-14)+'px';m.style.top=(y2-16)+'px';f.appendChild(m);
+  if(m.animate){const an=m.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-16px)',opacity:0}],{duration:520});an.onfinish=()=>m.remove()}else setTimeout(()=>m.remove(),540)}}
+/* ---- 戰鬥畫面 ---- */
+function battleHTML(){if(!B)return headerHTML()+'<div class="win mt-2">戰鬥已結束。</div>';
+ const ctx=B.ctx;const scene={bandit:'🏜️',rebel:'🏚️',regular:'🏙️',guardian:'🏛️',beast:'🌾',collector:'🏦'}[ctx.enemyKind]||'⚔️';
+ const hpRow=u=>`<div class="hprow${u.alive?(u.hp/u.maxhp<=0.35?' low':''):' dead'}" data-hprow="${u.id}"><span class="hpn">${esc(u.name)}</span><span class="hpv">${Math.max(0,Math.round(u.hp))}/${u.maxhp}</span></div>`;
+ const hpPanel=side=>{const us=B.units.filter(u=>u.side===side);return us.length?`<div class="hppanel ${side}"><div class="hptitle">${side==='ally'?'🟦 我方部隊':'🟥 敵方部隊'}</div><div class="hpgrid">${us.map(hpRow).join('')}</div></div>`:''};
+ const laneCnt={},laneIdx={};B.units.forEach(u=>{const lk=u.side+u.lane;laneCnt[lk]=(laneCnt[lk]||0)+1});
+ const units=B.units.map(u=>{const top=(u.lane===1?57:23)+(u.topOff||0);
+  const lk=u.side+u.lane;laneIdx[lk]=(laneIdx[lk]||0)+1;const crowded=laneCnt[lk]>3;
+  const dy=crowded?Math.round([-6,8,22,22,-20,8][(laneIdx[lk]-1)%6]-(u.topOff||0)*3.36):[-6,9,23][(laneIdx[lk]-1)%3];
+  const dispName=crowded?u.name.split('・')[0].split('＆')[0]:u.name;
+  return `<div class="unit ${u.side} ${u.alive?'':'down'} ${B.focus===u.id?'focused':''}" data-uid="${u.id}" style="left:${unitLeft(u)};top:${top}%;z-index:${u.lane===1?5:4}${u.topOff?`;transform:translateX(${u.side==='ally'?20:-20}px)`:''}" ${u.side==='enemy'&&u.alive?`onclick="focusAt(event,${u.id})"`:''}>
+  <div class="uhead${crowded?' crowded':''}" style="transform:translateY(${dy}px)"><div class="unm">${esc(dispName)}</div><div class="uhp"><i style="width:${clamp(u.hp/u.maxhp*100,0,100)}%"></i></div></div>${squadHTML(u)}</div>`}).join('');
+ return headerHTML()+`<div class="win mt-2"><div class="flex items-center gap-2 flex-wrap">
+ <b style="font-size:1.05rem">${scene} ${esc(ctx.title||'戰鬥')}</b>
+ ${ctx.waves>1?`<span class="chip">波次 ${B.wave}/${ctx.waves}</span>`:''}
+ ${B.smokeT>0?'<span class="chip">煙霧掩護中</span>':''}
+ <span class="flex-1"></span>
+ ${!B.over?`<button class="btn btn-sm" onclick="B.paused=!B.paused;render()">${B.paused?'▶ 繼續':'⏸ 暫停'}</button>
+ <button class="btn btn-sm" onclick="B.speed=B.speed===1?2:1;render()">速度 ×${B.speed}</button>`:''}</div>
+ <div id="bfield" style="position:relative;height:336px;border:2px inset #77603a;border-radius:4px;overflow:hidden;margin-top:8px">
+ <div class="bterrain"></div>${hpPanel('ally')}${hpPanel('enemy')}
+ <div style="position:absolute;left:38%;top:52%;transform:translateX(-50%);font-size:1.5rem;z-index:2">🪨</div>
+ <div style="position:absolute;left:62%;top:52%;transform:translateX(-50%);font-size:1.5rem;z-index:2">🪨</div>
+ ${units}</div>
+ <div class="binfo"><span>💸 債務總額：<b class="red">${fmt(S.debt)}</b></span><span>💰 所持金：<b class="gold">${fmt(S.cash)}</b></span></div>
+ ${B.over?`<div class="win2 mt-2 text-center"><b style="font-size:1.15rem">${B.result==='win'?'🎉 戰鬥勝利！':B.result==='retreat'?'🏳️ 已撤退':'💥 戰鬥敗北'}</b>
+ <div class="small muted">戰後補給費 -${fmt(B.supplyCost||0)}（已從現金扣除）</div>
+ <button class="btn btn-gold mt-2" onclick="finishBattle()">確認</button></div>`
+ :`<div class="flex gap-2 flex-wrap mt-2">
+ <button class="btn btn-sm flex-1" onclick="cmdShift(7)">⏩ 前進</button>
+ <button class="btn btn-sm flex-1" onclick="cmdShift(-7)">⏪ 後退</button>
+ <button class="btn btn-sm flex-1" ${S.supplies.med>0?'':'disabled'} onclick="cmdHeal()">💊 醫療包（${S.supplies.med}）</button>
+ <button class="btn btn-sm flex-1" ${S.supplies.smoke>0?'':'disabled'} onclick="cmdSmoke()">💨 煙霧彈（${S.supplies.smoke}）</button>
+ <button class="btn btn-sm btn-red flex-1" onclick="B.paused=true;confirmModal('確定撤退？任務將判定失敗。','撤退',()=>endBattle('retreat'))">🏳️ 撤退</button></div>
+ <div class="small muted mt-1">操作：點敵方編組＝全隊集火該目標；站在 🪨 掩體附近受擊率較低；後排較不易被瞄準。</div>`}
+ <div id="blog" class="logbox mt-2">${B.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div></div>`;
+}
+function renderBattleField(){if(VIEW!=='battle'||!B)return;const f=$('#bfield');if(!f){render();return}
+ // 增量更新單位位置與血條，避免整頁重繪干擾操作與特效
+ const els=f.querySelectorAll('.unit');
+ if(els.length!==B.units.length){render();return}
+ for(const u of B.units){const el=f.querySelector(`[data-uid="${u.id}"]`);if(!el){render();return}
+  el.style.left=unitLeft(u);el.style.top=((u.lane===1?57:23)+(u.topOff||0))+'%';
+  el.classList.toggle('down',!u.alive);el.classList.toggle('focused',B.focus===u.id);
+  const bar=el.querySelector('.uhp>i');if(bar)bar.style.width=clamp(u.hp/u.maxhp*100,0,100)+'%';
+  const row=f.querySelector(`[data-hprow="${u.id}"]`);if(row){const v=row.querySelector('.hpv');const txt=`${Math.max(0,Math.round(u.hp))}/${u.maxhp}`;if(v&&v.textContent!==txt)v.textContent=txt;row.classList.toggle('low',u.alive&&u.hp/u.maxhp<=0.35);row.classList.toggle('dead',!u.alive)}
+  if(u.soldiers)el.querySelectorAll('.fig.mini').forEach((mm,i)=>{if(u.soldiers[i])mm.classList.toggle('mdown',!u.soldiers[i].alive)})}
+}
+function cmdShift(d){if(!B||B.over)return;B.units.filter(u=>u.side==='ally'&&u.alive).forEach(u=>u.x=clamp(u.x+d,2,96));sfx('click');render()}
+function cmdHeal(){if(!B||B.over||S.supplies.med<=0)return;const low=B.units.filter(u=>u.side==='ally'&&u.alive).sort((a,b)=>a.hp/a.maxhp-b.hp/b.maxhp)[0];
+ if(!low||low.hp>=low.maxhp)return;S.supplies.med--;low.hp=Math.min(low.maxhp,low.hp+Math.round(low.maxhp*0.45));blog(`💊 ${low.name} 使用醫療包，回復體力。`);sfx('coin');render()}
+function cmdSmoke(){if(!B||B.over||S.supplies.smoke<=0)return;S.supplies.smoke--;B.smokeT=8;blog('💨 煙霧彈！全隊迴避提升。');sfx('click');render()}
+
+/* ================= 第三期：勢力戰爭 ================= */
+function stepWars(){
+ for(const f in S.rel){if(Math.random()<0.5)S.rel[f]=clamp(S.rel[f]+irnd(-2,2),0,100)}
+ if(S.week===1){
+  S.wars=S.wars.filter(w=>W()<w.untilW);
+  if(S.wars.length<2&&Math.random()<0.30){const fs=Object.keys(FACTIONS);const a=pick(fs);const b=pick(fs);
+   if(b!==a&&!S.wars.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a))){
+    S.wars.push({a,b,untilW:W()+irnd(2,4)*4});
+    log(`⚔️ 戰爭爆發：${FACTIONS[a].name} 向 ${FACTIONS[b].name} 宣戰！戰區城市的防禦／鎮壓／攻城任務報酬 +30%，武器零件行情看漲。`)}}
+ }
+}
+function warPanel(){const rows=Object.keys(FACTIONS).map(f=>{const rel=Math.round(relOf(f));const we=warEnemy(f);
+ return `<div class="flex items-center gap-2 my-1"><span class="chip" style="border-color:${FACTIONS[f].color}">${FACTIONS[f].name}</span><span class="small">關係 <b class="${rel<20?'red':rel>=70?'grn':''}">${rel}</b>${rel<20?'（拒絕接案）':''}</span>${we?`<span class="small red">⚔️ 交戰：${FACTIONS[we].name}</span>`:'<span class="small muted">和平</span>'}</div>`}).join('');
+ const occList=Object.keys(S.occ).filter(c=>S.occ[c]);
+ return `<div class="win2 mt-2"><b>🌐 勢力情勢</b><div class="small muted">完成軍事任務 +3 關係、失敗 -4；對交戰中的敵對勢力 -6。關係 &lt;20 的勢力城市拒絕接案。戰爭期間戰區軍事任務報酬 +30%。</div>${rows}
+ ${occList.length?`<div class="small red mt-1">☠️ 叛軍佔領中：${occList.map(c=>CITIES[c].name).join('、')}（到該城公會接奪回任務）</div>`:''}
+ ${S.plague?`<div class="small mt-1">🦠 瘟疫封城中：${CITIES[S.plague.city].name}</div>`:''}
+ ${S.ev.tank?'<div class="small gold mt-1">🚜 傳說戰車「荒原之王」服役中：全隊貨容 +20・陸路遇襲率減半・戰鬥火力 +8%</div>':''}</div>`}
+
+/* ================= 第三期：叛軍佔城 ================= */
+function stepCityDef(){for(const cid in CITIES){if(S.occ[cid])continue;S.cityDef[cid]=Math.min(100,(S.cityDef[cid]||50)+3)}}
+function stepOccupation(){if(S.month<3)return;if(Object.keys(S.occ).length>=2)return;
+ if(Math.random()>=0.10)return;
+ const cands=Object.keys(CITIES).filter(cid=>!S.occ[cid]&&teamsAt(cid).length===0&&(S.cityDef[cid]||50)<45&&!(S.plague&&S.plague.city===cid));
+ if(!cands.length)return;const cid=pick(cands);S.occ[cid]=true;S.cityDef[cid]=15;
+ log(`☠️ 叛軍趁 ${CITIES[cid].name} 城防空虛發動突襲，${CITIES[cid].name} 淪陷了！設施停擺——到該城公會接「🚩 奪回城市」任務光復它。`)}
+function ensureRetakeMission(city){let m=Object.values(S.missions).find(x=>x.type==='retake'&&x.from===city&&(x.state==='open'||x.state==='taken'));
+ if(m)return m;
+ m={id:'m'+(S.midSeq++),type:'retake',tier:2,from:city,to:city,
+  reward:Math.round(irnd(180000,320000)*(1+repTier().bonus)*diff().rewardMul/100)*100,
+  deadlineW:W()+8,power:90+S.month*4,kind:'rebel',waves:2,teamIdx:-1,state:'open',negotiated:false,war:false,enemyHeavy:null};
+ S.missions[m.id]=m;return m}
+
+/* ================= 第三期：隨機事件 ================= */
+function maybeRandomEvent(){if(!S||S.over||B)return;const kind=pick(['caravan','bounty','plague','riot']);
+ if(kind==='caravan')return caravanEvent();
+ if(kind==='bounty')return bountyEvent();
+ if(kind==='plague')return plagueEvent();
+ return riotEvent()}
+function caravanEvent(){const ti=S.teams.findIndex(t=>activeMembers(t).length>0);
+ if(ti<0){log('🛒 遠方傳來商隊遇襲的消息，但團裡無隊可派……');return}
+ const reward=60000+S.month*4000;
+ showModal(`<h3 class="gold" style="font-weight:900">🛒 商隊求援</h3>
+ <p class="small" style="line-height:1.8">一支商隊在荒原遭盜匪圍困，派人快馬求援：救下商隊，商會願付謝禮 <b class="gold">${fmt(reward)}</b>。由 ${esc(S.teams[ti].name)} 出戰？</p>
+ <div class="grid gap-2 mt-3">
+ <button class="btn btn-red" onclick="closeModal();caravanFight(${ti})">⚔️ 出兵救援</button>
+ <button class="btn" onclick="closeModal();log('🛒 你決定不插手商隊求援。');drainWeek()">不插手</button></div>`)}
+function caravanFight(ti){const reward=60000+S.month*4000;
+ startBattle({kind:'event',enemyKind:'bandit',power:45+S.month*4,teamIdx:ti,title:'救援商隊',
+  onDone(res){if(res==='win'){S.cash+=reward;S.stats.earned+=reward;log(`🛒 商隊獲救！商會致贈謝禮 ${fmt(reward)}。`)}
+   else log('🛒 救援失敗，商隊貨物被洗劫一空……');drainWeek()}})}
+function bountyEvent(){const city=pick(Object.keys(CITIES));
+ const m={id:'m'+(S.midSeq++),type:'hunt',tier:2,from:city,to:city,
+  reward:Math.round((irnd(120000,220000)+S.month*5000)/100)*100,deadlineW:W()+irnd(4,6),
+  power:80+S.month*4,kind:'bandit',waves:1,teamIdx:-1,state:'open',negotiated:false,bounty:true,war:false,enemyHeavy:null};
+ S.missions[m.id]=m;(S.boards[city]=S.boards[city]||[]).push(m.id);
+ log(`🎯 通緝令：匪首「血手」傑洛藏身 ${CITIES[city].name} 周邊，該城公會張貼懸賞討伐令（報酬 ${fmt(m.reward)}）！`);
+ showModal(`<h3 class="gold" style="font-weight:900">🎯 通緝犯懸賞</h3>
+ <p class="small" style="line-height:1.8">惡名昭彰的匪首「血手」傑洛出現在 <b>${CITIES[city].name}</b> 周邊，該城公會新增懸賞討伐任務，報酬 <b class="gold">${fmt(m.reward)}</b>（本週內有效）。</p>
+ <button class="btn btn-gold w-full mt-2" onclick="closeModal();drainWeek()">知道了</button>`)}
+function plagueEvent(){const cands=Object.keys(CITIES).filter(cid=>!S.occ[cid]);if(!cands.length)return;const cid=pick(cands);
+ S.plague={city:cid,untilW:W()+2};
+ log(`🦠 瘟疫警報：${CITIES[cid].name} 爆發瘟疫，即日起封城 2 週（設施關閉、小隊不得進出）。`);
+ showModal(`<h3 class="red" style="font-weight:900">🦠 瘟疫封城</h3>
+ <p class="small" style="line-height:1.8"><b>${CITIES[cid].name}</b> 爆發瘟疫，城門即刻封閉 2 週：設施暫停營業，小隊不得進出該城。請改道其他城市活動。</p>
+ <button class="btn btn-gold w-full mt-2" onclick="closeModal();drainWeek()">知道了</button>`)}
+function riotEvent(){const g=pick(Object.keys(GOODS));const mul=rnd(1.5,1.9);
+ for(const cid in CITIES)S.prices[cid][g]=Math.max(10,Math.round(S.prices[cid][g]*mul/5)*5);
+ log(`📈 物價暴動：${GOODS[g].name} 遭搶購囤積，全大陸價格暴漲至約 ${mul.toFixed(1)} 倍！載有${GOODS[g].name}的小隊正好出貨。`);
+ showModal(`<h3 class="gold" style="font-weight:900">📈 物價暴動</h3>
+ <p class="small" style="line-height:1.8">市場瘋傳缺貨消息，<b>${GOODS[g].name}</b> 遭搶購囤積，全大陸價格暴漲至約 <b class="gold">${mul.toFixed(1)} 倍</b>！手上有貨的小隊，現在正是出貨時機。</p>
+ <button class="btn btn-gold w-full mt-2" onclick="closeModal();drainWeek()">知道了</button>`)}
+
+/* ================= 第三期：藏寶圖 ================= */
+function buyTreasureMap(){if(S.cash<80000||S.ev.mapStage===1)return;S.cash-=80000;S.stats.spent=(S.stats.spent||0)+80000;
+ S.ev.digCity=pick(['qianshao','shenwan','aelf','kaisa','himu']);S.ev.mapStage=1;
+ log(`🗺️ 買下藏寶圖！標記的挖掘點在 ${CITIES[S.ev.digCity].name} 附近——派小隊駐紮該城後，進城即可前往挖掘。`);
+ sfx('coin');autosave();render()}
+function digTreasure(){const ti=S.teams.findIndex(t=>!t.travel&&t.city===S.ev.digCity&&activeMembers(t).length>0);if(ti<0)return;
+ startBattle({kind:'event',enemyKind:'guardian',power:75+S.month*4,teamIdx:ti,title:'藏寶挖掘點・遺跡守衛',
+  onDone(res){if(res==='win'){const gold=irnd(400000,800000);S.cash+=gold;S.stats.earned+=gold;S.ev.mapStage=2;S.ev.digCity=null;
+    log(`💰 挖出老海盜的寶藏：金幣與古董變賣共 ${fmt(gold)}！`);
+    alertModal(`💰 <b>挖到寶藏了！</b><br><span class="small">鏽蝕的寶箱裡裝滿金幣與古董，變賣共得 <b class="gold">${fmt(gold)}</b>。黑市還能再買新的藏寶圖。</span>`)}
+   else{S.ev.mapStage=0;S.ev.digCity=null;log('挖掘隊被遺跡守衛擊退，藏寶圖在混亂中遺失了……')}
+   autosave();render()}})}
+
+/* ================= 第三期：傳說戰車的詛咒 ================= */
+function tankFight(stage){const ti=S.teams.findIndex(t=>!t.travel&&t.city==='qianshao'&&activeMembers(t).length>0);if(ti<0)return;
+ startBattle({kind:'event',enemyKind:'guardian',power:stage===1?65+S.month*3:95+S.month*4,teamIdx:ti,
+  title:stage===1?'遺跡外圍・石像守衛':'遺跡核心・古代守護者',
+  onDone(res){if(res==='win'){
+    if(stage===1){S.ev.tankStage=1;log('🏛️ 擊退遺跡外圍守衛，深處傳來金屬轟鳴……再深入一次，就能見到傳說戰車。')}
+    else{S.ev.tankStage=2;log('⚠️ 傳說戰車「荒原之王」入手——但它被詛咒纏身，拒絕啟動。帶它去林都艾爾芙請森之民長老解咒（150,000）。');
+     alertModal(`⚠️ <b>傳說戰車「荒原之王」</b><br><span class="small">古代戰車已拖出遺跡，但詛咒未除無法使用。前往 <b>林都艾爾芙</b> 請長老解咒（150,000）。</span>`)}}
+   else log('遺跡守衛太強，你被迫撤出遺跡……');
+   autosave();render()}})}
+function uncurseTank(){if(S.ev.tankStage!==2)return;
+ if(S.cash<150000){alertModal('現金不足，解咒儀式需要 150,000。');return}
+ S.cash-=150000;S.stats.spent=(S.stats.spent||0)+150000;S.ev.tankStage=3;S.ev.tank=true;checkAch();
+ log('🌿 詛咒解除！傳說戰車「荒原之王」正式服役：全小隊貨物容量 +20、陸路遇襲率減半、戰鬥火力 +8%。');
+ sfx('win');autosave();render()}
+
+/* ================= 第三期：特殊招募（公主／機器人舞孃） ================= */
+function princessEvent(){S.ev.princessStage=1;
+ showModal(`<h3 class="gold" style="font-weight:900">👑 護送對象的身分……</h3>
+ <p class="small" style="line-height:1.8">護送隊回報：這次護送的少女，竟是遭叛軍俘虜、化名出逃的鄰國公主 <b>莉莉安・奧爾汀</b>！叛軍追兵已在後方逼近——護送她殺出重圍，她願以王室顧問身分加入傭兵團報恩。</p>
+ <div class="grid gap-2 mt-3">
+ <button class="btn btn-red" onclick="closeModal();princessFight()">⚔️ 迎擊追兵（勝：公主加入）</button>
+ <button class="btn" onclick="closeModal();drainWeek()">暫時擱置（下次護送完成再議）</button></div>`)}
+function princessFight(){const ti=S.teams.findIndex(t=>activeMembers(t).length>0);
+ if(ti<0){alertModal('目前沒有可出戰的小隊。');return}
+ startBattle({kind:'event',enemyKind:'rebel',power:70+S.month*4,teamIdx:ti,title:'護送公主・迎擊追兵',
+  onDone(res){if(res==='win'){
+    if(recruitChar('princess',true)){S.ev.princessStage=2;
+     log('👑 莉莉安・奧爾汀公主加入傭兵團！魅力 98 的王室顧問，議價與貿易無人能及。');
+     alertModal('👑 <b>公主平安脫困！</b><br><span class="small">莉莉安・奧爾汀正式加入名冊，以王室顧問身分隨團行動。</span>')}
+    else{S.ev.princessStage=2;log('公主平安脫困，但名冊已滿，她先回國，日後再議。')}}
+   else{S.ev.princessStage=0;log('追兵攻勢太猛，公主趁亂被侍衛帶走……（完成下一次護送任務可再次觸發）')}
+   drainWeek()}})}
+function robotEvent(){const t=S.teams.find(x=>!x.travel&&x.city==='qianshao'&&activeMembers(x).length>0);if(!t)return;
+ const ti=S.teams.indexOf(t);
+ if(!t.members.some(cid=>cid==='ailin'||cid==='toby')){alertModal('修復古代裝置需要專業人手：讓艾琳・古卷（遺跡學者）或托比・齒輪（機械工兵）所在的小隊駐紮遺跡前哨。');return}
+ if(S.cash<60000){alertModal('現金不足，修復零件需要 60,000。');return}
+ S.cash-=60000;S.stats.spent=(S.stats.spent||0)+60000;
+ startBattle({kind:'event',enemyKind:'guardian',power:70+S.month*3,teamIdx:ti,title:'遺跡裝置防衛系統',
+  onDone(res){if(res==='win'){
+    if(recruitChar('dancia',true)){S.ev.robotDone=true;
+     log('🤖 防衛系統解除、修復完成——全自動舞孃機器人「蒂安娜・MK-II」甦醒並加入傭兵團！');
+     alertModal('🤖 <b>蒂安娜・MK-II 甦醒！</b><br><span class="small">全自動舞孃機器人加入名冊（專長：舞者）。編入小隊後，該隊成員每週士氣額外 +2、戰鬥命中 +4。</span>')}
+    else{S.cash+=60000;S.ev.robotDone=false;log('名冊已滿，蒂安娜留在遺跡待命（修復費已退回）。')}}
+   else{S.cash+=30000;log('防衛系統暴走，修復失敗……零件商退回一半費用。')}
+   autosave();render()}})}
+
+/* ================= 第三期：城市事件區 ================= */
+function cityEventHTML(cid,here){if(!here.length)return'';
+ if(S.occ[cid])return `<div class="win2 my-2" style="border-color:#c46a5a"><b class="red">☠️ 本城已被叛軍佔領</b><div class="small muted">設施全面停擺，城防 ${Math.round(S.cityDef[cid]||0)}。到公會接「🚩 奪回城市」任務，派小隊光復本城。</div><button class="btn btn-red btn-sm mt-1" onclick="VIEW='guild';render()">📜 前往公會（奪回任務）</button></div>`;
+ if(S.plague&&S.plague.city===cid)return `<div class="win2 my-2"><b>🦠 瘟疫封城中</b><div class="small muted">本城設施暫停營業，駐紮小隊也無法離城，直到瘟疫平息。</div></div>`;
+ let h='';
+ if(S.ev.mapStage===1&&S.ev.digCity===cid)h+=`<div class="win2 my-2" style="border-color:#c9a227"><b class="gold">🗺️ 藏寶圖標記點</b><div class="small muted">藏寶圖標記的挖掘點就在本城郊外。挖掘必定驚動遺跡守衛，先做好戰鬥準備。</div><button class="btn btn-gold btn-sm mt-1" onclick="digTreasure()">⛏️ 前往挖掘（守衛戰）</button></div>`;
+ if(cid==='qianshao'&&S.ev.tankStage===0)h+=`<div class="win2 my-2"><b>🏛️ 傳說戰車的遺跡</b><div class="small muted">前哨酒館都在傳：遺跡深處沉眠著古代戰車「荒原之王」，石像守衛層層把守。</div><button class="btn btn-sm mt-1" onclick="tankFight(1)">🏛️ 調查遺跡外圍（守衛戰）</button></div>`;
+ if(cid==='qianshao'&&S.ev.tankStage===1)h+=`<div class="win2 my-2"><b>🏛️ 遺跡核心</b><div class="small muted">外圍已清剿完畢，核心區的古代守護者更加強大。戰車就在裡面。</div><button class="btn btn-sm mt-1" onclick="tankFight(2)">🏛️ 深入遺跡核心（守護者戰）</button></div>`;
+ if(cid==='qianshao'&&S.ev.tankStage===2)h+=`<div class="win2 my-2"><b>⚠️ 傳說戰車（詛咒中）</b><div class="small muted">「荒原之王」停放在遺跡旁，詛咒未除無法啟動。前往林都艾爾芙請森之民長老解咒（150,000）。</div></div>`;
+ if(cid==='aelf'&&S.ev.tankStage===2)h+=`<div class="win2 my-2" style="border-color:#4d8a58"><b class="grn">🌿 森之民長老的解咒儀式</b><div class="small muted">長老願為「荒原之王」舉行淨化儀式，費用 150,000。解咒後：全小隊貨容 +20、陸路遇襲率減半、戰鬥火力 +8%。</div><button class="btn btn-gold btn-sm mt-1" ${S.cash>=150000?'':'disabled'} onclick="uncurseTank()">🌿 舉行解咒儀式（150,000）</button></div>`;
+ if(cid==='qianshao'&&!S.ev.robotDone)h+=`<div class="win2 my-2"><b>🤖 古代自動裝置</b><div class="small muted">遺跡倉庫裡有一具完整的人形自動裝置，似乎還能修復。需要艾琳・古卷或托比・齒輪在場作業，零件費 60,000，修復時會觸發防衛系統。</div><button class="btn btn-sm mt-1" onclick="robotEvent()">🤖 修復古代裝置（60,000）</button></div>`;
+ return h}
+
+/* ================= 第三期：黑市 ================= */
+function blackHTML(){let h=facHead('🕶️ 自由港黑市');
+ h+=`<p class="muted small">無法見光的貨色，價格高昂——而且<b class="red">約一成機率買到假貨</b>，錢貨兩失、概不退換。買入的裝備進共用倉庫。現金 <b class="gold">${fmt(S.cash)}</b></p>`;
+ const row=(id,price)=>{const inv=S.inv[id]||0;const base=(WEAPONS[id]||ARMORS[id]||PASSIVES[id]);
+  const desc=WEAPONS[id]?`傷害 ${base.dmg}・射程 ${base.range}・命中 ${base.acc}・暴擊 ${base.crit}`:ARMORS[id]?`防禦 +${base.def}${base.agi?`・機敏 ${base.agi}`:''}`:base.desc;
+  return `<tr><td><b>${base.name}${gearTag(id)}${WEAPONS[id]?`（${WCLS[base.cls]}）`:''}</b><br><span class="muted small">${desc}</span></td><td class="gold">${fmt(price)}</td><td>${inv}</td><td><button class="btn btn-sm btn-gold" ${S.cash>=price?'':'disabled'} onclick="buyBlack('${id}',${price})">買</button></td></tr>`};
+ h+=`<h3 class="gold mt-1" style="font-weight:900">黑市限定裝備</h3><table class="tb"><tr><th>名稱</th><th>價格</th><th>庫存</th><th></th></tr>
+ ${Object.keys(WEAPONS).filter(id=>WEAPONS[id].black).map(id=>row(id,WEAPONS[id].price)).join('')}
+ ${row('comp',PASSIVES.comp.price)}</table>`;
+ h+=`<h3 class="gold mt-3" style="font-weight:900">頂級裝備（黑市轉售・市價 1.6 倍）</h3><table class="tb"><tr><th>名稱</th><th>價格</th><th>庫存</th><th></th></tr>
+ ${BLACK_TOP.map(id=>row(id,Math.round((WEAPONS[id]||ARMORS[id]||PASSIVES[id]).price*1.6))).join('')}</table>`;
+ h+=`<h3 class="gold mt-3" style="font-weight:900">神秘貨品</h3>
+ <div class="win2 my-2"><b>🗺️ 泛黃的藏寶圖</b> <span class="gold">${fmt(80000)}</span>
+ <div class="small muted">老海盜的藏寶圖，標記著一處野外埋藏點。買下後派小隊駐紮標記城市，進城即可挖掘（會驚動遺跡守衛）。${S.ev.mapStage===1&&S.ev.digCity?`（持有中：挖掘點在 ${CITIES[S.ev.digCity].name}）`:''}${S.ev.mapStage===2?'（上一份寶藏已挖出，可以再買新圖）':''}</div>
+ <button class="btn btn-gold btn-sm mt-1" ${S.cash>=80000&&S.ev.mapStage!==1?'':'disabled'} onclick="buyTreasureMap()">購買藏寶圖</button></div>`;
+ return h+'</div>'}
+function buyBlack(id,price){if(S.cash<price)return;S.cash-=price;S.stats.spent=(S.stats.spent||0)+price;
+ if(Math.random()<0.12){log(`🕶️ 黑市買到假貨！${itemName(id)}是粗製贗品，${fmt(price)} 打了水漂……`);
+  alertModal(`🕶️ <b>假貨！</b><br><span class="small">拆開包裝才發現是粗製贗品，黑市商人早已不見蹤影。${fmt(price)} 沒了。</span>`);
+  autosave();render();return}
+ S.inv[id]=(S.inv[id]||0)+1;sfx('coin');log(`🕶️ 黑市購入 ${itemName(id)}。`);autosave();render()}
+function buyHeavy(k){const H=HEAVY[k];if(!H||S.cash<H.price)return;S.cash-=H.price;S.stats.spent=(S.stats.spent||0)+H.price;S.heavyInv[k]=(S.heavyInv[k]||0)+1;
+ log(`🪖 購入 ${H.icon} ${H.name}（${fmt(H.price)}），到「隊伍編成」指派給小隊。相剋關係：${H.name} 克 ${HEAVY[H.beats].name}。`);
+ sfx('coin');autosave();render()}
+
+/* ================= 第三期：重兵器指派／一騎討／轉介 ================= */
+function heavySelectHTML(i,t){const opts=[['','無重兵器',false]].concat(Object.keys(HEAVY).map(k=>{
+ const used=S.teams.filter((x,j)=>j!==i&&x.heavy===k).length;const avail=(S.heavyInv[k]||0)-used;
+ return [k,`${HEAVY[k].icon} ${HEAVY[k].name}（可指派 ${Math.max(0,avail)}）`,avail<=0&&t.heavy!==k]}));
+ return `<label class="small">重兵器 <select onchange="setHeavy(${i},this.value)">${opts.map(o=>`<option value="${o[0]}" ${(t.heavy||'')===o[0]?'selected':''} ${o[2]?'disabled':''}>${o[1]}</option>`).join('')}</select></label>`}
+function setHeavy(i,k){if(k){const used=S.teams.filter((x,j)=>j!==i&&x.heavy===k).length;
+  if(used>=(S.heavyInv[k]||0)){alertModal(`${HEAVY[k].name} 數量不足（已全數指派給其他小隊）。`);render();return}
+  S.teams[i].heavy=k;log(`🪖 ${S.teams[i].name} 配備 ${HEAVY[k].icon} ${HEAVY[k].name}。`)}
+ else S.teams[i].heavy=null;autosave();render()}
+function toggleIkki(cid){const m=S.roster[cid];if(!m)return;m.ikki=!m.ikki;
+ log(m.ikki?`⚔️ ${CHARS[cid].name} 立下一騎討之誓：身為隊長出戰時，即使被擊倒也只會被擊退、絕不陣亡。`:`${CHARS[cid].name} 已取消一騎討。`);
+ autosave();render()}
+function referOut(cid){const c=CHARS[cid];if(!c||c.special||teamOf(cid)!==-1)return;const fee=Math.round(c.sign*0.3);
+ confirmModal(`把 ${c.name} 介紹給其他傭兵團？可抽佣 ${fmt(fee)}，但本人將離開名冊（配屬士兵一併解散），其餘成員士氣 -2。`,'介紹轉隊',
+ ()=>{delete S.roster[cid];S.cash+=fee;S.stats.earned=(S.stats.earned||0)+fee;
+  Object.keys(S.roster).forEach(k=>{S.roster[k].morale=clamp(S.roster[k].morale-2,0,100)});
+  log(`🤝 ${c.name} 已轉隊他團，抽佣 ${fmt(fee)} 入帳。`);sfx('coin');autosave();render()})}
+
+/* ================= 第三期：打工據點 ================= */
+function wallPay(t){return Math.round(t.members.reduce((a,cid)=>a+CHARS[cid].melee+CHARS[cid].def,0)*22/10)*10}
+function artPay(t){const bestCha=t.members.length?Math.max(...t.members.map(cid=>CHARS[cid].cha)):0;
+ const hasDancer=t.members.some(cid=>CHARS[cid].tags.includes('舞者'));
+ return Math.round((6000+bestCha*160+(hasDancer?9000:0))/10)*10}
+function workHTML(){const city=SEL.facCity;let h=facHead('🧱 打工據點');
+ h+=`<p class="muted small">不接任務也能賺點外快：每支小隊每週限打工一次（修城牆與賣藝擇一）。修城牆可提升本城城防 +6、與當地勢力關係 +1。</p>`;
+ if(S.occ[city])return h+'<p class="muted my-2">本城已被叛軍佔領，沒人敢僱工。</p></div>';
+ const here=S.teams.map((t,i)=>({t,i})).filter(x=>!x.t.travel&&x.t.city===city);
+ if(!here.length)return h+'<p class="muted my-2">本城沒有待命小隊。</p></div>';
+ h+=here.map(x=>{const t=x.t;const done=t.workW===W();
+  return `<div class="win2 my-2"><b>${esc(t.name)}</b> <span class="muted small">${t.members.length} 人${done?'・本週已打工':''}</span>
+  <div class="flex gap-2 flex-wrap mt-1">
+  <button class="btn btn-gold btn-sm" ${done||!t.members.length?'disabled':''} onclick="doWork(${x.i},'wall')">🧱 苦力修城牆（約 ${fmt(wallPay(t))}・城防 +6・關係 +1）</button>
+  <button class="btn btn-gold btn-sm" ${done||!t.members.length?'disabled':''} onclick="doWork(${x.i},'art')">🎭 賣藝表演（約 ${fmt(artPay(t))}${t.members.some(cid=>CHARS[cid].tags.includes('舞者'))?'・含舞者加成':''}）</button>
+  </div></div>`}).join('');
+ return h+'</div>'}
+function doWork(i,kind){const t=S.teams[i];if(!t||t.travel||t.workW===W()||!t.members.length)return;t.workW=W();
+ if(kind==='wall'){const pay=wallPay(t);S.cash+=pay;S.stats.earned=(S.stats.earned||0)+pay;
+  S.cityDef[t.city]=Math.min(100,(S.cityDef[t.city]||50)+6);addRel(CITIES[t.city].fac,1);
+  log(`🧱 ${t.name} 在 ${CITIES[t.city].name} 苦力修城牆，賺得 ${fmt(pay)}，本城城防提升至 ${Math.round(S.cityDef[t.city])}。`)}
+ else{const pay=Math.round(artPay(t)*rnd(0.85,1.15)/10)*10;S.cash+=pay;S.stats.earned=(S.stats.earned||0)+pay;
+  t.members.forEach(cid=>{S.roster[cid].morale=clamp(S.roster[cid].morale+3,0,100)});
+  log(`🎭 ${t.name} 在 ${CITIES[t.city].name} 賣藝表演，觀眾打賞 ${fmt(pay)}，全隊士氣 +3。`)}
+ sfx('coin');autosave();render()}
+
+/* ================= 啟動 ================= */
+document.addEventListener('pointerdown',()=>musInit(),{once:true});
+window.HR={get S(){return S},get B(){return B},newGame,advanceWeek,drainWeek,startBattle,battleStep,
+ autoBattle(max){if(!B)return null;B.paused=false;let n=0;while(!B.over&&n<(max||4000)){battleStep(0.25);n++}return B.result},
+ finishBattle,startMissionBattle,completeMission,failMission,showSettlement,maybeCollector,collectorFight,collectorPay,collectorAvoid,
+ repay,recruitChar,departTeam,tradeBuy,tradeSell,buyItem,setEquip,doAccept,acceptModal,saveGame,loadGame,wipeSaves,
+ genMission,teamPower,activeMembers,travelWeeks,PORTRAITS,CHARS,CITIES,WEAPONS,DIFFS,hireSoldier,sellSoldier,dismissSoldier,soldierFee,soldierSalary,soldierSell,ensureSoldiers,normalizeRoster,showSettlement,
+ buyAirship,simDuel,startTourney,maxTeams,ensureTeams,trendHTML,normalizeState,hasDriver,tourneyHTML,
+ buyBlack,buyTreasureMap,digTreasure,tankFight,uncurseTank,robotEvent,princessEvent,princessFight,buyHeavy,setHeavy,toggleIkki,doWork,referOut,
+ maybeRandomEvent,caravanEvent,caravanFight,bountyEvent,plagueEvent,riotEvent,ensureRetakeMission,facAtWar,warEnemy,relOf,addRel,heavyBeats,stepWars,stepCityDef,stepOccupation,blackHTML,workHTML,teamsHTML,guildHTML,cityHTML,mapHTML,warPanel,facChip,heavySelectHTML,
+ setView(v){VIEW=v;render()},render,
+ loadMeta,saveMeta,get META(){return META},ACH,unlockAch,checkAch,recordClear,rankOf,collectGearList,inheritModal,inheritStart,get NGPSEL(){return NGPSEL},setNGPSEL(v){NGPSEL=v},
+ effRate,statsHTML,gearOf,gearTag,gearName,effWeapon,effArmor,sellValue,gearCleanup,MODS,ENH_MULT,ENH_FAIL,enhanceItem,buyMod,removeMod,forgeHTML,shopHTML};
+render();
+/* ===== 漸進載入：頭像與全身圖改由 assets.js 背景下載，不擋遊玩 =====
+   載入完成後填入並重繪目前畫面（戰鬥中由戰鬥計時器自行重繪戰場）；
+   載入失敗則維持佔位圖，遊戲照常可玩。 */
+(function(){
+  var sc=document.createElement('script');
+  sc.src='assets.js';
+  sc.onload=function(){
+    try{
+      var A=window.__GAME_ASSETS__||{};
+      if(A.portraits)Object.assign(PORTRAITS,A.portraits);
+      if(A.sprites)Object.assign(SPRITES,A.sprites);
+      if(VIEW!=='battle')render();
+    }catch(e){}
+  };
+  sc.onerror=function(){};
+  document.head.appendChild(sc);
+})();
+</script>
+<script>var __bs=document.getElementById('bootSplash');if(__bs)__bs.remove();</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
