@@ -184,20 +184,25 @@ const SPRITES = {};/* 全身圖改由 assets.js 背景載入，先以通用公�
 const FACTIONS={
  kingdom:{name:'王國聯合',color:'#3f6fb5'},desert:{name:'沙漠商盟',color:'#b58a3f'},
  north:{name:'北境公國',color:'#5f7f9e'},forest:{name:'森之民邦',color:'#4d8a58'},
- pirate:{name:'海盜群島',color:'#8a4d6e'},empire:{name:'帝國殘部',color:'#7a4d8a'}};
+ pirate:{name:'海盜群島',color:'#8a4d6e'},empire:{name:'帝國殘部',color:'#7a4d8a'},
+ island:{name:'海島同盟',color:'#2f8f83'}};
 const CITIES={
- aerdin:{name:'王都奧爾汀',fac:'kingdom',x:36,y:30,spec:{parts:1.25,antique:1.3,grain:0.9}},
- mare:{name:'港都瑪雷',fac:'kingdom',x:18,y:54,spec:{spice:0.8,cloth:1.2,antique:1.15}},
- kazi:{name:'沙都卡茲',fac:'desert',x:55,y:64,spec:{spice:1.35,cloth:0.85,antique:1.4}},
+ aerdin:{name:'王都奧爾汀',fac:'kingdom',x:36,y:30,spec:{parts:1.25,antique:1.3,grain:0.9,pearl:1.9,craft:1.8,xspice:1.5}},
+ mare:{name:'港都瑪雷',fac:'kingdom',x:18,y:54,spec:{spice:0.8,cloth:1.2,antique:1.15,pearl:1.5,craft:1.4}},
+ kazi:{name:'沙都卡茲',fac:'desert',x:55,y:64,spec:{spice:1.35,cloth:0.85,antique:1.4,xspice:1.7,pearl:1.4}},
  himu:{name:'綠洲鎮希姆',fac:'desert',x:71,y:76,spec:{grain:0.8,spice:1.2,herb:1.1}},
- nord:{name:'鐵山市諾德',fac:'north',x:28,y:11,spec:{ore:0.65,parts:0.85,wood:1.1}},
+ nord:{name:'鐵山市諾德',fac:'north',x:28,y:11,spec:{ore:0.65,parts:0.85,wood:1.1,hwood:1.5}},
  vick:{name:'邊堡維克',fac:'north',x:47,y:15,spec:{ore:0.8,grain:1.25,parts:1.1}},
  aelf:{name:'林都艾爾芙',fac:'forest',x:67,y:33,spec:{herb:0.65,wood:0.7,antique:1.1}},
  ruen:{name:'河港魯恩',fac:'forest',x:52,y:45,spec:{wood:0.8,grain:1.15,herb:0.9}},
- balka:{name:'自由港巴爾卡',fac:'pirate',x:11,y:79,spec:{spice:0.75,antique:1.45,parts:1.2}},
+ balka:{name:'自由港巴爾卡',fac:'pirate',x:11,y:79,spec:{spice:0.75,antique:1.45,parts:1.2,pearl:1.3,craft:1.5}},
  shenwan:{name:'沈船灣',fac:'pirate',x:25,y:89,spec:{antique:0.8,spice:1.1,cloth:1.15}},
- kaisa:{name:'舊都凱薩',fac:'empire',x:83,y:53,spec:{antique:0.85,parts:1.3,ore:1.1}},
- qianshao:{name:'遺跡前哨',fac:'empire',x:89,y:25,spec:{antique:0.7,herb:1.2,ore:1.15}}};
+ kaisa:{name:'舊都凱薩',fac:'empire',x:83,y:53,spec:{antique:0.85,parts:1.3,ore:1.1,craft:1.6,hwood:1.4}},
+ qianshao:{name:'遺跡前哨',fac:'empire',x:89,y:25,spec:{antique:0.7,herb:1.2,ore:1.15}},
+ coral:{name:'珊瑚港',fac:'island',x:30,y:38,sea:true,spec:{pearl:0.5,craft:0.7,hwood:0.9,xspice:0.8,spice:0.9}},
+ rain:{name:'雨林鎮',fac:'island',x:63,y:20,sea:true,spec:{hwood:0.45,herb:0.7,pearl:0.85,wood:0.8}},
+ spiceisle:{name:'香料嶼',fac:'island',x:71,y:64,sea:true,spec:{xspice:0.5,spice:0.65,craft:0.85,pearl:0.9}},
+ shell:{name:'貝藝城',fac:'island',x:37,y:72,sea:true,spec:{craft:0.5,pearl:0.8,xspice:0.9,antique:1.1}}};
 const ROADS=[['nord','vick',1],['nord','aerdin',2],['vick','aerdin',1],['vick','qianshao',2],
  ['aerdin','aelf',2],['aerdin','ruen',1],['aelf','qianshao',1],['aelf','kaisa',2],['ruen','kazi',1],
  ['mare','ruen',2],['mare','balka',2],['balka','shenwan',1],['shenwan','kazi',2],['kazi','himu',1],
@@ -206,7 +211,9 @@ const ROADMAP={};ROADS.forEach(([a,b,w])=>{(ROADMAP[a]=ROADMAP[a]||[]).push([b,w
 function travelWeeks(a,b){if(a===b)return 0;const d={[a]:0},q=[a];while(q.length){const c=q.shift();for(const[n,w]of(ROADMAP[c]||[])){if(d[n]==null||d[c]+w<d[n]){d[n]=d[c]+w;q.push(n)}}}return d[b]==null?3:d[b]}
 const GOODS={grain:{name:'穀物',base:100},ore:{name:'礦石',base:260},wood:{name:'木材',base:160},
  herb:{name:'藥草',base:220},spice:{name:'香料',base:480},cloth:{name:'布匹',base:300},
- parts:{name:'武器零件',base:620},antique:{name:'古董',base:900}};
+ parts:{name:'武器零件',base:620},antique:{name:'古董',base:900},
+ pearl:{name:'珍珠',base:1500,sea:true},hwood:{name:'熱帶木材',base:380,sea:true},
+ xspice:{name:'香辛料',base:780,sea:true},craft:{name:'海外工藝品',base:1100,sea:true}};
 const WCLS={pistol:'手槍',rifle:'步槍',sniper:'狙擊槍',mg:'機槍',blast:'散彈／爆破',melee:'近戰'};
 const WEAPONS={
  fist:{name:'鐵拳套',cls:'melee',price:9000,dmg:20,range:7,cd:0.8,acc:86,crit:12},
@@ -273,14 +280,16 @@ const AIRSHIP_PRICE=1200000;
 const TIERS=[{name:'銅',min:0,bonus:0},{name:'銀',min:100,bonus:0.05},{name:'金',min:250,bonus:0.10},{name:'白金',min:450,bonus:0.20}];
 const MTYPES={
  letter:{name:'送信／調查',icon:'✉️'},escort:{name:'護送',icon:'🛡️'},hunt:{name:'討伐',icon:'⚔️'},
- defense:{name:'防禦',icon:'🏰'},assault:{name:'鎮壓',icon:'💥'},siege:{name:'攻城',icon:'🏯'},retake:{name:'奪回城市',icon:'🚩'},local:{name:'地方委託',icon:'🏘️'}};
+ defense:{name:'防禦',icon:'🏰'},assault:{name:'鎮壓',icon:'💥'},siege:{name:'攻城',icon:'🏯'},retake:{name:'奪回城市',icon:'🚩'},local:{name:'地方委託',icon:'🏘️'},seaescort:{name:'跨海護送',icon:'⛵'},den:{name:'討伐海盜窩點',icon:'🏴‍☠️'}};
 const ENEMY_KINDS={
  bandit:{name:'盜匪',names:['盜匪嘍囉','山賊槍手','劫匪頭目'],hp:62,shoot:52,def:34,agi:48,weapons:['p1','p2','r1']},
  rebel:{name:'叛軍',names:['叛軍士兵','革命軍槍手','叛軍隊長'],hp:78,shoot:60,def:44,agi:50,weapons:['r1','p2','m1']},
  regular:{name:'正規軍',names:['王國步兵','帝國殘兵','軍團射手'],hp:88,shoot:66,def:52,agi:52,weapons:['r1','r2','m1']},
  guardian:{name:'遺跡守衛',names:['石像守衛','古代兵俑','遺跡守護者'],hp:105,shoot:58,def:66,agi:40,weapons:['r1','b1']},
  beast:{name:'荒原魔物',names:['荒原魔狼','毒刺蠍','裂嘴獸'],hp:84,shoot:0,def:40,agi:66,weapons:['fang']},
- collector:{name:'討債隊',names:['討債打手','討債槍手','討債隊副手'],hp:80,shoot:62,def:48,agi:54,weapons:['p2','r1','m1']}};
+ collector:{name:'討債隊',names:['討債打手','討債槍手','討債隊副手'],hp:80,shoot:62,def:48,agi:54,weapons:['p2','r1','m1']},
+ pirate:{name:'海盜',names:['海盜水手','海盜槍手','海盜頭目'],hp:84,shoot:64,def:46,agi:55,weapons:['p2','r1','m1']},
+ creditor:{name:'債主私兵',names:['黑帳堡衛兵','債主私兵','親衛隊員'],hp:96,shoot:70,def:56,agi:54,weapons:['r2','m1','s1']}};
 WEAPONS.fang={name:'利爪',cls:'melee',price:0,dmg:17,range:7,cd:1.0,acc:82,crit:8};
 /* 第三期：黑市限定裝備（一般商店不販售） */
 Object.assign(WEAPONS,{
@@ -321,11 +330,12 @@ function newGame(diffKey,ngpOpt){if(BTimer)clearInterval(BTimer);BTimer=null;B=n
 S={ver:1,diff:diffKey,month:1,week:1,cash:300000,debt:10000000,rep:0,
 roster:{},teams:[],inv:{},supplies:{med:2,smoke:1},prices:{},boards:{},missions:{},midSeq:1,
 reliefMonth:0,collectorMonth:0,prepaidMonth:0,prepaidAmt:0,over:false,ending:null,
-stats:{earned:0,spent:0,battles:0,wins:0,missionsDone:0,missionsFailed:0,missionsTaken:0,trades:0,tradeProfit:0,recruits:0,sieges:0,tourneyWins:0,repaid:0,collectorWins:0,pquests:0},
+stats:{earned:0,spent:0,battles:0,wins:0,missionsDone:0,missionsFailed:0,missionsTaken:0,trades:0,tradeProfit:0,recruits:0,sieges:0,tourneyWins:0,repaid:0,collectorWins:0,pquests:0,seaTrips:0},
 gear:{},ngp:false,clearRecorded:false,
 quests:{done:{},stage:{},cd:{},ready2:{},active:null},bonds:{},base:null,
+story:{stage:0,hostility:0,choices:[],finalPending:false,finalDone:false,finalResult:null},ship:null,
 airship:false,tourney:{open:false,doneMonth:0,bracket:null},priceHist:{},
- rel:{kingdom:50,desert:50,north:50,forest:50,pirate:50,empire:50},wars:[],occ:{},cityDef:{},plague:null,shockW:-9,
+ rel:{kingdom:50,desert:50,north:50,forest:50,pirate:50,empire:50,island:50},wars:[],occ:{},cityDef:{},plague:null,shockW:-9,
  ev:{mapStage:0,digCity:null,tankStage:0,tank:false,princessStage:0,escorts:0,robotDone:false},
  heavyInv:{cannon:0,tank:0,bomber:0},
 log:['傭兵團「自由之翼」成立。團長背負 1,000 萬債務，還清之日即重獲自由。']};
@@ -358,7 +368,7 @@ function log(msg){if(!S)return;S.log.unshift(`${msg}`);S.log=S.log.slice(0,60)}
 function teamOf(cid){return S.teams.findIndex(t=>t.members.includes(cid))}
 function leaderOf(t){return t.leader&&t.members.includes(t.leader)?t.leader:(t.members[0]||null)}
 function leaderCha(t){const l=leaderOf(t);return l?CS(l).cha:30}
-function cargoCap(t){return 30+t.members.length*10+((S.ev&&S.ev.tank)?20:0)+effFacLv('warehouse')*15}
+function cargoCap(t){return 30+t.members.length*10+((S.ev&&S.ev.tank)?20:0)+effFacLv('warehouse')*15+((S.ship&&S.ship.city===t.city)?S.ship.cargoLv*25:0)}
 function cargoUsed(t){return Object.values(t.cargo).reduce((a,b)=>a+b,0)}
 function cargoValue(t,city){let v=0;for(const g in t.cargo)v+=t.cargo[g]*(S.prices[city||t.city][g]||GOODS[g].base);return v}
 function activeMembers(t){return t.members.filter(cid=>{const m=S.roster[cid];return m&&m.inj<=0})}
@@ -375,7 +385,7 @@ function ensureSoldiers(m){if(!m)return;if(!Array.isArray(m.soldiers))m.soldiers
 function normalizeRoster(){if(S&&S.roster)Object.keys(S.roster).forEach(cid=>{const m=S.roster[cid];ensureSoldiers(m);if(m.ikki==null)m.ikki=false;if(m.joinW==null)m.joinW=Math.max(0,W()-4);if(!m.bonus||typeof m.bonus!=='object')m.bonus={};if(m.ptag===undefined)m.ptag=null;if(m.ptag&&!PTAGS[m.ptag])m.ptag=null})}
 function normalizeState(){if(!S)return;
  if(!S.stats||typeof S.stats!=='object')S.stats={earned:0,spent:0,battles:0,wins:0,missionsDone:0,missionsFailed:0,missionsTaken:0,trades:0,tradeProfit:0,recruits:0,sieges:0,tourneyWins:0,repaid:0,collectorWins:0};
-['earned','spent','battles','wins','missionsDone','missionsFailed','missionsTaken','trades','tradeProfit','recruits','sieges','tourneyWins','repaid','collectorWins','pquests'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0});
+['earned','spent','battles','wins','missionsDone','missionsFailed','missionsTaken','trades','tradeProfit','recruits','sieges','tourneyWins','repaid','collectorWins','pquests','seaTrips'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0});
 if(!S.gear||typeof S.gear!=='object')S.gear={};
 Object.keys(S.gear).forEach(id=>{const g=S.gear[id];if(!g||typeof g!=='object'){delete S.gear[id];return}if(g.plus==null)g.plus=0;g.plus=clamp(Math.floor(g.plus),0,5);if(g.mod===undefined)g.mod=null;if(g.mod&&!MODS[g.mod])g.mod=null;if(g.spent==null)g.spent=0});
 if(S.ngp==null)S.ngp=false;if(S.clearRecorded==null)S.clearRecorded=false;
@@ -385,6 +395,14 @@ if(!S.bonds||typeof S.bonds!=='object')S.bonds={};
 Object.keys(S.bonds).forEach(k=>{S.bonds[k]=clamp(Math.floor(S.bonds[k]||0),0,10);if(!(S.bonds[k]>0))delete S.bonds[k]});
 if(S.base===undefined)S.base=null;
 if(S.base){if(!S.base.fac||typeof S.base.fac!=='object')S.base.fac={};['train','warehouse','infirm','dorm','workshop'].forEach(k=>{S.base.fac[k]=clamp(Math.floor(S.base.fac[k]||0),0,3)});if(S.base.build===undefined)S.base.build=null;if(S.base.downW==null)S.base.downW=0;if(S.base.moveW==null)S.base.moveW=0;if(S.base.lastDefW==null)S.base.lastDefW=-99;if(!CITIES[S.base.city])S.base=null}
+ if(!S.story||typeof S.story!=='object')S.story={stage:0,hostility:0,choices:[],finalPending:false,finalDone:false,finalResult:null};
+ if(S.story.stage==null)S.story.stage=0;if(S.story.hostility==null)S.story.hostility=0;if(!Array.isArray(S.story.choices))S.story.choices=[];
+ if(S.story.finalPending==null)S.story.finalPending=false;if(S.story.finalDone==null)S.story.finalDone=false;if(!('finalResult' in S.story))S.story.finalResult=null;
+ if(S.ship===undefined)S.ship=null;
+ if(S.ship){if(S.ship.cargoLv==null)S.ship.cargoLv=0;if(S.ship.armLv==null)S.ship.armLv=0;if(!CITIES[S.ship.city])S.ship.city='mare'}
+ if(!S.prices||typeof S.prices!=='object')S.prices={};
+ for(const cid in CITIES){if(!S.prices[cid]||typeof S.prices[cid]!=='object')S.prices[cid]={};
+  for(const g in GOODS)if(S.prices[cid][g]==null)S.prices[cid][g]=Math.max(10,Math.round(GOODS[g].base*(CITIES[cid].spec[g]||1)/5)*5)}
  if(S.airship==null)S.airship=false;
  if(!S.tourney||typeof S.tourney!=='object')S.tourney={open:false,doneMonth:0,bracket:null};
  if(S.tourney.open==null)S.tourney.open=false;if(S.tourney.doneMonth==null)S.tourney.doneMonth=0;if(!('bracket' in S.tourney))S.tourney.bracket=null;
@@ -395,7 +413,7 @@ if(S.base){if(!S.base.fac||typeof S.base.fac!=='object')S.base.fac={};['train','
  if(Array.isArray(S.teams))S.teams.forEach(t=>{if(!Array.isArray(t.members))t.members=[];if(t.leader===undefined)t.leader=null;
   if(!t.city)t.city='kazi';if(!t.stance)t.stance='normal';if(t.travel===undefined)t.travel=null;if(t.missionId===undefined)t.missionId=null;
   if(!t.cargo||typeof t.cargo!=='object')t.cargo={};if(!t.rows||typeof t.rows!=='object')t.rows={};if(t.heavy===undefined)t.heavy=null;if(t.workW==null)t.workW=-1});
- if(!S.rel||typeof S.rel!=='object')S.rel={};['kingdom','desert','north','forest','pirate','empire'].forEach(f=>{if(S.rel[f]==null)S.rel[f]=50});
+ if(!S.rel||typeof S.rel!=='object')S.rel={};['kingdom','desert','north','forest','pirate','empire','island'].forEach(f=>{if(S.rel[f]==null)S.rel[f]=50});
  if(!Array.isArray(S.wars))S.wars=[];
  if(!S.occ||typeof S.occ!=='object')S.occ={};
  if(!S.cityDef||typeof S.cityDef!=='object')S.cityDef={};for(const cid in CITIES)if(S.cityDef[cid]==null)S.cityDef[cid]=irnd(45,75);
@@ -440,7 +458,9 @@ const ACH=[
  {id:'win12',name:'神速清償',desc:'在 12 個月內還清債務'},
  {id:'winS',name:'完美結局',desc:'以 S 級評價還清債務'},
  {id:'bankrupt',name:'東山再起',desc:'經歷一次傭兵團解散結局'},
- {id:'finalbattle',name:'債主的終局',desc:'擊破債主勢力（第三期開放）'},
+ {id:'finalbattle',name:'債主的終局',desc:'攻下黑帳堡，擊破債主親衛隊'},
+ {id:'true_end',name:'自由之上',desc:'達成真結局：擊破債主並還清債務'},
+ {id:'hard_road',name:'硬骨頭',desc:'以強硬路線（債主敵意 2 以上）擊破債主'},
  {id:'ngp_start',name:'嶄新輪迴',desc:'以繼承開局開始新的一局',ngp:true},
  {id:'ngp_gear_start',name:'傳家寶',desc:'以裝備繼承開始繼承局',ngp:true},
  {id:'ngp_win',name:'二度自由',desc:'在繼承局中還清債務',ngp:true},
@@ -477,7 +497,10 @@ function checkAch(){if(!S)return;const st=S.stats;if(!st)return;
  if(S.rep>=700)unlockAch('rep700');
  if(S.teams&&S.teams.length>=6)unlockAch('teams6');
  if((st.pquests||0)>=1)unlockAch('pq_first');if((st.pquests||0)>=10)unlockAch('pq_10');if((st.pquests||0)>=42)unlockAch('pq_all')}
-function rankOf(){if(!S||S.ending!=='win')return null;let g=S.month<=12?0:S.month<=20?1:S.month<=28?2:3;if(S.cash>=2000000&&g>0)g--;return['S','A','B','C'][g]}
+function rankOf(){if(!S||S.ending!=='win')return null;let g=S.month<=12?0:S.month<=20?1:S.month<=28?2:3;if(S.cash>=2000000&&g>0)g--;
+ if(S.story&&S.story.finalResult==='true')g-=(S.story.hostility>=2?2:1);
+ if(S.story&&S.story.finalResult==='lose')g+=1;
+ return['S','A','B','C'][clamp(g,0,3)]}
 function collectGearList(){const ids=new Set();for(const id in S.inv)if(S.inv[id]>0)ids.add(id);Object.values(S.roster).forEach(m=>{if(m.weapon)ids.add(m.weapon);if(m.armor&&m.armor!=='a0')ids.add(m.armor)});
  return[...ids].filter(id=>WEAPONS[id]||ARMORS[id]).map(id=>{const g=(S.gear&&S.gear[id])||{};return{id,plus:g.plus||0,mod:g.mod||null,spent:g.spent||0}})}
 function recordClear(){if(!S||S.clearRecorded)return;S.clearRecorded=true;const rank=rankOf();META=loadMeta();
@@ -501,6 +524,7 @@ function statsHTML(){const st=S.stats;const tot=(st.missionsDone||0)+(st.mission
  <tr><td>完成任務</td><td>${st.missionsDone||0} 件（成功率 ${rate}%）</td></tr>
  <tr><td>戰鬥勝場</td><td>${st.wins||0} / ${st.battles||0}</td></tr>
  <tr><td>貿易淨利</td><td>${fmt(st.tradeProfit||0)}</td></tr>
+ <tr><td>航海次數</td><td>${st.seaTrips||0} 次</td></tr>
  <tr><td>招募人數</td><td>${st.recruits||0} 人</td></tr>
  <tr><td>攻城完成</td><td>${st.sieges||0} 次</td></tr>
  <tr><td>個人任務完成</td><td>${st.pquests||0} / 42</td></tr>
@@ -544,11 +568,11 @@ function saveGame(key){try{localStorage.setItem(SAVE_PREFIX+key,JSON.stringify(S
 function loadData(key){try{const d=localStorage.getItem(SAVE_PREFIX+key);return d?JSON.parse(d):null}catch(e){return null}}
 function autosave(){if(S&&!S.over)saveGame('auto')}
 function hasSave(key){try{return!!localStorage.getItem(SAVE_PREFIX+key)}catch(e){return false}}
-function loadGame(key){const d=loadData(key);if(!d)return false;if(BTimer)clearInterval(BTimer);BTimer=null;B=null;S=d;normalizeState();ensureTeams();VIEW='map';SEL.city=S.teams[0]?S.teams[0].city:'kazi';SEL.team=0;render();return true}
+function loadGame(key){const d=loadData(key);if(!d)return false;if(BTimer)clearInterval(BTimer);BTimer=null;B=null;S=d;normalizeState();ensureTeams();VIEW='map';SEL.city=S.teams[0]?S.teams[0].city:'kazi';SEL.team=0;render();if(S.story&&S.story.finalPending&&!S.story.finalDone)showFinalChoice();return true}
 function wipeSaves(){['auto','slot1','slot2','slot3'].forEach(k=>{try{localStorage.removeItem(SAVE_PREFIX+k)}catch(e){}})}
 /* ================= 物價 ================= */
 function initPrices(){S.prices={};S.priceHist={};for(const cid in CITIES){S.prices[cid]={};S.priceHist[cid]={};for(const g in GOODS){const f=(CITIES[cid].spec[g]||1)*rnd(0.92,1.08);S.prices[cid][g]=Math.max(10,Math.round(GOODS[g].base*f/5)*5);S.priceHist[cid][g]=[S.prices[cid][g],S.prices[cid][g],S.prices[cid][g],S.prices[cid][g]]}}}
-function driftPrices(){for(const cid in CITIES)for(const g in GOODS){const target=GOODS[g].base*(CITIES[cid].spec[g]||1)*((g==='parts'&&facAtWar(CITIES[cid].fac))?1.25:1);let p=S.prices[cid][g]*(1+rnd(-0.07,0.07));p=p+(target-p)*0.08;S.prices[cid][g]=Math.max(10,Math.round(p/5)*5);
+function driftPrices(){for(const cid in CITIES)for(const g in GOODS){const target=GOODS[g].base*(CITIES[cid].spec[g]||1)*((g==='parts'&&facAtWar(CITIES[cid].fac))?1.25:1);const vol=GOODS[g].sea?0.13:0.07;let p=S.prices[cid][g]*(1+rnd(-vol,vol));p=p+(target-p)*0.08;S.prices[cid][g]=Math.max(10,Math.round(p/5)*5);
  if(S.priceHist&&S.priceHist[cid]&&Array.isArray(S.priceHist[cid][g])){S.priceHist[cid][g].push(S.prices[cid][g]);S.priceHist[cid][g]=S.priceHist[cid][g].slice(-4)}}}
 function trendHTML(city,g){const h=(S.priceHist&&S.priceHist[city]&&S.priceHist[city][g])||[];if(h.length<2)return '<span class="muted">—</span>';
  const blocks='▁▂▃▄▅▆▇';const mn=Math.min(...h),mx=Math.max(...h);
@@ -570,10 +594,12 @@ const c=CITIES[city];const tierPick=Math.random();
 const tier=tierPick<0.45?0:tierPick<0.75?1:tierPick<0.93?2:3;
 const typesByFac={kingdom:['letter','escort','defense','assault','hunt'],desert:['letter','escort','hunt','assault'],
 north:['hunt','hunt','defense','letter','assault'],forest:['letter','hunt','escort','defense'],
-pirate:['escort','letter','hunt','assault'],empire:['letter','letter','hunt','defense','assault']};
+pirate:['escort','letter','hunt','assault'],empire:['letter','letter','hunt','defense','assault'],island:['escort','hunt','letter','defense','den','den','seaescort']};
 let type=pick(typesByFac[c.fac]);
-const others=Object.keys(CITIES).filter(x=>x!==city);
-const to=pick(others);const dist=travelWeeks(city,to);
+const others=Object.keys(CITIES).filter(x=>x!==city&&isSeaCity(x)===isSeaCity(city));
+let to=pick(others);let dist=isSeaCity(city)?seaWeeks(city,to):travelWeeks(city,to);if(!isFinite(dist))dist=3;
+if(type==='escort'&&isPortCity(city)&&!isSeaCity(city)&&Math.random()<0.30)type='seaescort';
+if(type==='seaescort'){to=pick(isSeaCity(city)?MAIN_PORTS.concat(Object.keys(CITIES).filter(x=>x!==city&&isSeaCity(x))):Object.keys(CITIES).filter(x=>isSeaCity(x)));dist=seaWeeks(city,to);if(!isFinite(dist))dist=3}
 const dMul=diff().rewardMul*(1+repTier().bonus);
 let base=0,power=40+tier*45+irnd(0,25);
 if(type==='letter')base=irnd(20000,80000)*(1+tier*0.55)+dist*6000;
@@ -581,15 +607,17 @@ if(type==='escort')base=irnd(60000,150000)*(1+tier*0.5)+dist*9000;
 if(type==='hunt'){base=irnd(50000,120000)*(1+tier*0.6);power+=15}
 if(type==='defense'){base=irnd(120000,260000)*(1+tier*0.55);power+=35}
 if(type==='assault'){base=irnd(150000,450000)*(1+tier*0.5);power+=55}
-const kindMap={hunt:pick(['bandit','beast','rebel']),defense:pick(['bandit','rebel','regular']),assault:pick(['rebel','regular','guardian']),escort:'bandit',letter:'bandit'};
-let kind=kindMap[type];let reward=Math.round(base*dMul/100)*100;let deadlineW=W()+irnd(3,6);let waves=type==='defense'?irnd(2,3):1;
+if(type==='seaescort'){base=irnd(90000,200000)*(1+tier*0.5)+dist*14000;power+=20}
+if(type==='den'){base=irnd(80000,160000)*(1+tier*0.55);power+=45}
+const kindMap={hunt:pick(['bandit','beast','rebel']),defense:pick(['bandit','rebel','regular']),assault:pick(['rebel','regular','guardian']),escort:'bandit',letter:'bandit',seaescort:'pirate',den:'pirate'};
+let kind=kindMap[type];let reward=Math.round(base*dMul/100)*100;let deadlineW=W()+irnd(3,6);let waves=type==='defense'?irnd(2,3):type==='den'?2:1;
 if(S.rep>=250&&(type==='defense'||type==='assault')&&Math.random()<0.22){type='siege';
  reward=Math.round(irnd(500000,900000)*(1+tier*0.35)*dMul/100)*100;power+=120+irnd(0,40);waves=3;
  kind=pick(['regular','guardian','rebel']);deadlineW=W()+irnd(4,7)}
 const warM=['defense','assault','siege'].includes(type)&&facAtWar(c.fac);
  if(warM)reward=Math.round(reward*1.3/100)*100;
  const enemyHeavy=(tier>=3&&['defense','assault','siege'].includes(type)&&Math.random()<0.5)?pick(['cannon','tank','bomber']):null;
- return {id:'m'+(S.midSeq++),type,tier,from:city,to:(type==='letter'||type==='escort')?to:city,
+ return {id:'m'+(S.midSeq++),type,tier,from:city,to:(type==='letter'||type==='escort'||type==='seaescort')?to:city,
  reward,deadlineW,power,kind,waves,teamIdx:-1,state:'open',negotiated:false,war:warM,enemyHeavy};
 }
 function refreshAllBoards(){S.boards={};for(const cid in CITIES){S.boards[cid]=[];const n=irnd(3,5);for(let i=0;i<n;i++){const m=genMission(cid);S.missions[m.id]=m;S.boards[cid].push(m.id)}}}
@@ -697,7 +725,8 @@ function helpModal(){showModal(`<h3 class="gold" style="font-weight:900">玩法�
  <p>🚶 <b>隊伍狀態</b>：通常／警戒（遇敵率低、行軍較慢）／索敵（遇敵率高、戰利品較多）。</p>
  <p>🏆 <b>第二期新系統</b>：① <b>小隊擴編</b>——聲望金級（250）解鎖第 4 隊、白金（450）第 5 隊、聲望 700 第 6 隊，名冊上限 48 人。② <b>飛艇與空運</b>——金級起可在貿易所花 1,200,000 購買飛艇（名冊需有駕駛員）；含駕駛員的小隊移動可選空運，運費 6,000×陸路週數、行軍週數縮短為三分之一且免遇襲。③ <b>攻城任務</b>——金級以上公會有機會出現三階段攻城戰（野戰→城門→本陣），報酬豐厚。④ <b>武術大會</b>——每 3 個月舉辦，城市設施報名單挑淘汰賽，冠軍獎金 150,000＋聲望 25。⑤ <b>價格走勢</b>——貿易所顯示各商品近四週走勢與漲跌幅，抓準時機低買高賣。</p>
   <p>🌟 <b>第三期新系統</b>：① <b>事件</b>——黑市藏寶圖挖掘、遺跡傳說戰車解咒（貨容 +20・遇襲減半・火力 +8%）、護送連鎖救公主、遺跡修復機器人舞孃，還有商隊求援／通緝懸賞／瘟疫封城／物價暴動等隨機事件。② <b>勢力戰爭</b>——六勢力關係與戰爭（地圖「勢力情勢」面板）；戰區軍事任務報酬 +30%、完成 +3 關係、失敗 -4，關係 &lt;20 的勢力拒絕接案。③ <b>黑市</b>——自由港巴爾卡限定，稀有裝備、頂級貨 1.6 倍價，約一成假貨風險。④ <b>重兵器相剋</b>——大砲✂️＞轟炸機🧻＞戰車🪨＞大砲✂️，商店購買、編成指派。⑤ <b>叛軍佔城</b>——城防 &lt;45 又無人駐守的城市會被叛軍佔領（黑旗），到公會接奪回任務光復；打工修城牆可提升城防。⑥ <b>一騎討</b>——隊長在編成頁立誓後，出戰被擊倒只被擊退、不陣亡不負傷。⑦ <b>打工與轉介</b>——城市打工據點可修城牆／賣藝賺外快；待命名冊成員可介紹轉隊抽佣。</p>
- <p>🌟 <b>威力加強版新系統</b>：① <b>成就牆</b>——標題畫面查看成就，達成即時彈出提示，進度跨局保留。② <b>戰績統計</b>——「任務／紀錄」選單與結局畫面可看本局總收支、任務成功率、貿易淨利等。③ <b>繼承開局（二周目）</b>——任一結局通關後解鎖：帶資金 100 萬／任選 3 件裝備／聲望 100 三選一開局，但月息 +0.5%、敵方強度 ×1.15。④ <b>裝備強化／改造</b>——各城商店「🔨 工房」可強化武器護甲至 +5（每級主屬 +8%，+3 起有失敗率，失敗只損失費用、不損毀裝備）；自由港巴爾卡的工房另售 6 種改造件（每件裝備限 1 種，小心假貨）。</p></div>
+ <p>🌟 <b>威力加強版新系統</b>：① <b>成就牆</b>——標題畫面查看成就，達成即時彈出提示，進度跨局保留。② <b>戰績統計</b>——「任務／紀錄」選單與結局畫面可看本局總收支、任務成功率、貿易淨利等。③ <b>繼承開局（二周目）</b>——任一結局通關後解鎖：帶資金 100 萬／任選 3 件裝備／聲望 100 三選一開局，但月息 +0.5%、敵方強度 ×1.15。④ <b>裝備強化／改造</b>——各城商店「🔨 工房」可強化武器護甲至 +5（每級主屬 +8%，+3 起有失敗率，失敗只損失費用、不損毀裝備）；自由港巴爾卡的工房另售 6 種改造件（每件裝備限 1 種，小心假貨）。</p>
+ <p>🌟 <b>威力加強版第三期</b>：① <b>主線「債主真面目」</b>——債務降到 700 萬／400 萬／100 萬時，月結算後觸發三段主線劇情，應對方式（強硬／低調）影響債主敵意與最終戰強度；債務低於 100 萬後大陸地圖出現債主據點「黑帳堡」，可點入偵察守備。還清債務的當下可選擇和平落幕，或殺進黑帳堡算總帳：獲勝＝真結局（評價加成，強硬路線加成更高），落敗則退回自由結局、評價降一級。② <b>海外航線</b>——地圖新增「海外群島」頁籤：珊瑚港、雨林鎮、香料嶼、貝藝城與新勢力「海島同盟」，設施與本島相同（銀行、工房照常；黑市仍僅巴爾卡）。珍珠、熱帶木材、香辛料、海外工藝品四種海外商品與本島價差大、波動也大。在港口城市（瑪雷／巴爾卡／沈船灣及海外各城）貿易所可購買傭兵船：海運慢、運費低（1,500／週）、貨容大，船可升級貨艙（+25／級）與武裝（海盜敵勢 −10／級）；飛艇也能跨海（快、運費高、貨艙限 20）。海上可能遇海盜船戰與風暴（可全速穿過或停航避風）；海外公會有跨海護送與討伐海盜窩點任務。</p></div>
  <button class="btn btn-gold w-full mt-2" onclick="closeModal()">關閉</button>`)}
 function openSaveModal(){if(!S)return;showModal(`<h3 class="gold" style="font-weight:900">💾 存檔</h3>
  ${[1,2,3].map(i=>{const d=loadData('slot'+i);return `<div class="win2 my-1 flex items-center gap-2"><div class="flex-1">欄位 ${i}${d?` <span class="muted">第 ${d.month} 月・債務 ${fmt(d.debt)}</span>`:' <span class="muted">（空）</span>'}</div><button class="btn btn-sm btn-gold" onclick="saveGame('slot${i}');openSaveModal()">存入</button>${d?`<button class="btn btn-sm" onclick="confirmModal('載入欄位 ${i}？目前進度將被取代（會先自動存檔）。','載入',()=>{autosave();loadGame('slot${i}')})">讀取</button>`:''}</div>`}).join('')}
@@ -707,7 +736,7 @@ function openLoadModal(){showModal(`<h3 class="gold" style="font-weight:900">�
  <button class="btn w-full mt-2" onclick="closeModal()">關閉</button>`)}
 function openMissionsModal(){const act=Object.values(S.missions).filter(m=>m.state==='taken');
  showModal(`<h3 class="gold" style="font-weight:900">📜 進行中任務</h3>
- ${act.length?act.map(m=>{const t=S.teams[m.teamIdx];const next=['letter','escort'].includes(m.type)?(t&&t.travel?`行軍中（剩 ${t.travel.weeksLeft} 週），按「結束本週」推進，抵達自動完成。`:'按「結束本週」推進時間。'):`回到 ${CITIES[m.from].name} 公會最上方「⚔️ 待出擊任務」，點紅色「出擊」。`;return `<div class="win2 my-1"><b>${MTYPES[m.type].icon} ${MTYPES[m.type].name}</b> <span class="chip">${TIERS[m.tier].name}級</span> 報酬 <b class="gold">${fmt(m.reward)}</b><br><span class="muted">${CITIES[m.from].name} → ${CITIES[m.to].name}・負責：${t?esc(t.name):'—'}・期限：第 ${Math.floor(m.deadlineW/4)+1} 月 第 ${m.deadlineW%4+1} 週${W()>m.deadlineW?' <span class="red">已逾期！</span>':''}</span><br><span class="small gold">▶ 下一步：${next}</span></div>`}).join(''):'<p class="muted my-2">目前沒有進行中的任務。</p>'}
+ ${act.length?act.map(m=>{const t=S.teams[m.teamIdx];const next=['letter','escort','seaescort'].includes(m.type)?(t&&t.travel?`行軍中（剩 ${t.travel.weeksLeft} 週），按「結束本週」推進，抵達自動完成。`:'按「結束本週」推進時間。'):`回到 ${CITIES[m.from].name} 公會最上方「⚔️ 待出擊任務」，點紅色「出擊」。`;return `<div class="win2 my-1"><b>${MTYPES[m.type].icon} ${MTYPES[m.type].name}</b> <span class="chip">${TIERS[m.tier].name}級</span> 報酬 <b class="gold">${fmt(m.reward)}</b><br><span class="muted">${CITIES[m.from].name} → ${CITIES[m.to].name}・負責：${t?esc(t.name):'—'}・期限：第 ${Math.floor(m.deadlineW/4)+1} 月 第 ${m.deadlineW%4+1} 週${W()>m.deadlineW?' <span class="red">已逾期！</span>':''}</span><br><span class="small gold">▶ 下一步：${next}</span></div>`}).join(''):'<p class="muted my-2">目前沒有進行中的任務。</p>'}
  <h3 class="gold mt-3" style="font-weight:900">💌 個人委託（${S.stats.pquests||0}／42 完成）</h3>${pqListHTML()}
  <h3 class="gold mt-3" style="font-weight:900">📊 本局戰績</h3>${statsHTML()}
  <h3 class="gold mt-3" style="font-weight:900">🗒️ 團務紀錄</h3><div class="logbox" style="height:150px">${S.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>
@@ -776,7 +805,7 @@ function townSVG(blue,occ){
  </svg>`;
 }
 function miniMapSVG(){
- const dots=Object.keys(CITIES).map(cid=>{const c=CITIES[cid];const here=teamsAt(cid).length>0;
+ const dots=Object.keys(CITIES).filter(cid=>!CITIES[cid].sea).map(cid=>{const c=CITIES[cid];const here=teamsAt(cid).length>0;
   return `<circle cx="${c.x}" cy="${(c.y*0.7).toFixed(1)}" r="1.9" fill="${S.occ[cid]?'#2b2733':(here?'#4da3ff':'#5a5f52')}" stroke="#fff" stroke-width="0.55"/>`;}).join('');
  return `<svg viewBox="0 0 100 70" style="width:100%;display:block" aria-hidden="true">
  <rect x="0" y="0" width="100" height="70" fill="#c9bfa6"/>
@@ -785,24 +814,26 @@ function miniMapSVG(){
  ${dots}</svg>`;
 }
 function mapHTML(){
- const nodes=Object.keys(CITIES).map(cid=>{const c=CITIES[cid];const here=teamsAt(cid);const sel=SEL.city===cid;
+ const seaTab=SEL.mapTab==='sea';
+ const nodes=Object.keys(CITIES).filter(cid=>seaTab?isSeaCity(cid):!isSeaCity(cid)).map(cid=>{const c=CITIES[cid];const here=teamsAt(cid);const sel=SEL.city===cid;
   const multi=here.length>0&&(!!S.occ[cid]||!!(S.plague&&S.plague.city===cid));
   const tl=multi&&here.length>=4?'小隊 '+here.map(x=>x.i+1).join(''):multi&&here.length>=2?'小隊 '+here.map(x=>x.i+1).join('・'):here.length>=4?'小隊 '+here.map(x=>x.i+1).join('・'):here.map((x,i)=>esc(i<here.length-1?x.t.name.replace(/小隊$/,''):x.t.name)).join('・');
   const tags=[here.length?esc(tl):'',S.occ[cid]?'<span style="color:#ff9d94">☠️ 叛軍佔領</span>':'',(S.plague&&S.plague.city===cid)?'<span style="color:#b7e3a8">🦠 瘟疫封城</span>':''].filter(Boolean).join('<br>');
-  return `<button class="citynode ${sel?'sel':''}${here.length?' occ':''}${multi?' tl-multi':''}${multi&&['kazi','aerdin'].includes(cid)?' tl-mv-l':''}${multi&&['vick','aelf'].includes(cid)?' tl-mv-r':''}${c.y>=85?' tl-up':''}${c.x<14?' edge-l':''}${c.x>86?' edge-r':''}" style="left:${c.x}%;top:${c.y}%" onclick="SEL.city='${cid}';render()">
+  return `<button class="citynode ${sel?'sel':''}${here.length?' occ':''}${multi?' tl-multi':''}${multi&&['kazi','aerdin'].includes(cid)?' tl-mv-l':''}${multi&&['vick','aelf'].includes(cid)?' tl-mv-r':''}${c.y>=85?' tl-up':''}${c.x<14?' edge-l':''}${c.x>86?' edge-r':''}" style="left:${c.x}%;top:${c.y}%" onclick="SEL.city='${cid}';SEL.fort=false;render()">
   ${townSVG(here.length>0,!!S.occ[cid])}<div class="nm">${esc(c.name)}</div>
   ${tags?`<div class="teamline">${tags}</div>`:''}</button>`}).join('');
- const c=SEL.city?CITIES[SEL.city]:null;
-   const side=c?`<div class="win2"><b style="font-size:1.05rem">${esc(c.name)}</b> <span class="chip">${FACTIONS[c.fac].name}</span> ${facChip(SEL.city)}
+ const fortNode=(!seaTab&&S.story&&S.story.stage>=3)?`<button class="citynode ${SEL.fort?'sel':''}" style="left:90%;top:9%" onclick="SEL.fort=true;SEL.city=null;render()"><div style="font-size:1.4rem;line-height:1">🏰</div><div class="nm" style="color:#ffd94d">黑帳堡</div><div class="teamline"><span style="color:#ff9d94">債主據點</span></div></button>`:'';
+ const c=(SEL.city&&CITIES[SEL.city]&&isSeaCity(SEL.city)===seaTab)?CITIES[SEL.city]:null;
+   const side=SEL.fort?fortPanelHTML():(c?`<div class="win2"><b style="font-size:1.05rem">${esc(c.name)}</b> <span class="chip">${FACTIONS[c.fac].name}</span> ${facChip(SEL.city)}
    <div class="small muted my-1">🛡️ 城防 ${Math.round(S.cityDef[SEL.city]||0)}（低於 45 且無小隊駐紮時，叛軍可能趁虛佔領）</div>
    <div class="small muted my-1">特產行情：${Object.keys(c.spec).map(g=>`${GOODS[g].name}${c.spec[g]<1?'（便宜）':'（高價）'}`).join('、')||'無'}</div>
   <div class="small">本城物價：${Object.keys(GOODS).map(g=>`${GOODS[g].name} ${fmt(S.prices[SEL.city][g])}`).join('｜')}</div>
-  <button class="btn btn-gold w-full mt-2" ${teamsAt(SEL.city).length?'':'disabled'} onclick="SEL.facCity='${SEL.city}';VIEW='city';render()">🏙️ 進入城市${teamsAt(SEL.city).length?'':'（需小隊駐紮）'}</button></div>`:'<div class="win2 muted">點選一座城市查看資訊。</div>';
+  <button class="btn btn-gold w-full mt-2" ${teamsAt(SEL.city).length?'':'disabled'} onclick="SEL.facCity='${SEL.city}';VIEW='city';render()">🏙️ 進入城市${teamsAt(SEL.city).length?'':'（需小隊駐紮）'}</button></div>`:'<div class="win2 muted">點選一座城市查看資訊。</div>');
  const teamList=S.teams.map((t,i)=>{const st=t.travel?`🚶 行軍中 → ${CITIES[t.travel.to].name}（剩 ${t.travel.weeksLeft} 週）`:`📍 ${CITIES[t.city].name}`;
   return `<div class="win2 my-1"><div class="flex items-center gap-2 flex-wrap"><b>${esc(t.name)}</b><span class="small muted">${st}</span><span class="small">成員 ${t.members.length}/6</span>
   <select onchange="setStance(${i},this.value)" ${t.travel?'':''}>${[['normal','通常'],['alert','警戒'],['seek','索敵']].map(([v,n])=>`<option value="${v}" ${t.stance===v?'selected':''}>${n}</option>`).join('')}</select>
   <button class="btn btn-sm" onclick="SEL.team=${i};VIEW='teams';render()">編成</button>
-  <button class="btn btn-sm" onclick="SEL.city='${t.travel?t.travel.to:t.city}';render()">定位</button></div>
+  <button class="btn btn-sm" onclick="locateCity('${t.travel?t.travel.to:t.city}')">定位</button></div>
   <div class="small muted">狀態：${{normal:'通常（標準速度與遇敵率）',alert:'警戒（遇敵率低、行軍 +1 週）',seek:'索敵（遇敵率高、戰利品多）'}[t.stance]}${t.missionId?`・任務中：${MTYPES[S.missions[t.missionId].type].name}`:''}${cargoUsed(t)?`・載貨 ${cargoUsed(t)}/${cargoCap(t)}`:''}</div></div>`}).join('');
  const est=Math.round(S.debt*effRate()*(S.reliefMonth===S.month?0.5:1));
  const infoRows=`
@@ -823,9 +854,10 @@ function mapHTML(){
   <circle cx="26" cy="26" r="3.4" fill="#7a5c14" stroke="#f0d98c" stroke-width="0.9"/>
   <text x="26" y="13.5" text-anchor="middle" font-size="7.5" font-weight="900" fill="#5d430d">N</text></svg></div>`;
  const mini=`<div class="mapmini"><div class="mapmini-lb">WORLD MAP</div>${miniMapSVG()}</div>`;
- return `<div class="flex flex-col lg:flex-row gap-2 mt-2">
-  <div class="flex-1"><div class="mapwrap">${mapArtSVG()}${nodes}${mini}${icons}${compass}${info}</div>
-  <div class="small muted mt-1">🔵 藍旗＝我方小隊駐紮城市・🔴 紅旗＝其他城市・⚫ 黑旗＝叛軍佔領。點城市查看資訊；小隊移動與接案都在城市設施與編成畫面進行。</div>${infoBar}</div>
+ return `<div class="flex gap-2 mt-2"><button class="btn btn-sm ${seaTab?'':'btn-gold'}" onclick="SEL.mapTab='main';SEL.fort=false;render()">🗺️ 艾爾蘭大陸</button><button class="btn btn-sm ${seaTab?'btn-gold':''}" onclick="SEL.mapTab='sea';SEL.fort=false;render()">🌊 海外群島</button>${!seaTab&&S.story&&S.story.stage>=3?'<span class="chip" style="border-color:#c9a227;color:#ffd94d">🏰 黑帳堡已現蹤（地圖右上）</span>':''}</div>
+  <div class="flex flex-col lg:flex-row gap-2 mt-1">
+  <div class="flex-1"><div class="mapwrap">${seaTab?seaArtSVG():mapArtSVG()}${nodes}${fortNode}${seaTab?'':mini}${icons}${compass}${info}</div>
+  <div class="small muted mt-1">${seaTab?'🌊 海外群島：珊瑚港、雨林鎮、香料嶼、貝藝城（海島同盟）。跨海移動需搭傭兵船（港口貿易所購買）或飛艇；海外商品價差大、波動也大，海上有海盜與風暴。':'🔵 藍旗＝我方小隊駐紮城市・🔴 紅旗＝其他城市・⚫ 黑旗＝叛軍佔領。點城市查看資訊；小隊移動與接案都在城市設施與編成畫面進行。'}</div>${infoBar}</div>
   <div style="width:100%;max-width:340px" class="w-full lg:w-[340px]">${side}<div class="mt-2">${teamList}</div>${warPanel()}</div></div>`;
 }
 function setStance(i,v){S.teams[i].stance=v;sfx('click');render()}function cityHTML(){const cid=SEL.facCity,c=CITIES[cid];const here=teamsAt(cid);
@@ -867,11 +899,13 @@ function missionDesc(m){return {letter:m.to!==m.from?`把密件安全送到 ${CI
  assault:`攻入 ${CITIES[m.from].name} 的${ENEMY_KINDS[m.kind].name}據點，殲滅守軍。`,
  siege:`🏯 攻城戰：三階段作戰——第一階段野外接敵、第二階段突破城門、第三階段本陣決戰。敵勢強大，報酬豐厚。`,
  retake:`🚩 ${CITIES[m.from].name} 已被叛軍佔領！兩階段奪回戰——先清剿城外叛軍、再攻入城內本陣。光復後城防重建、勢力關係提升。`,
- local:`🏘️ ${CITIES[m.from].name} 居民與商會的聯合委託：幫基地打好地方關係，完成與該勢力關係 +6。`}[m.type]}
+ local:`🏘️ ${CITIES[m.from].name} 居民與商會的聯合委託：幫基地打好地方關係，完成與該勢力關係 +6。`,
+ seaescort:`⛵ 跨海護送要員前往 ${CITIES[m.to].name}：需搭船（或飛艇）跨海，海上可能遭遇海盜與風暴。`,
+ den:`🏴‍☠️ 討伐盤據 ${CITIES[m.from].name} 近海的海盜窩點（兩波攻勢），肅清航路、保商船平安。`}[m.type]}
 let LAST_ACCEPT=null;
 function guildHTML(){const city=SEL.facCity;let h=facHead('📜 任務公會');
  if(LAST_ACCEPT&&LAST_ACCEPT.city===city)h+=`<div class="win2 my-2" style="border-color:#c9a227"><b class="gold">✅ ${esc(LAST_ACCEPT.text)}</b></div>`;
- const taken=Object.values(S.missions).filter(m=>m.state==='taken'&&m.from===city&&['hunt','defense','assault','siege','retake','local'].includes(m.type));
+ const taken=Object.values(S.missions).filter(m=>m.state==='taken'&&m.from===city&&['hunt','defense','assault','siege','retake','local','den'].includes(m.type));
  if(taken.length){h+='<h3 class="gold mt-2" style="font-weight:900">⚔️ 待出擊任務（接案後在這裡執行）</h3><p class="small muted">點任務卡上的紅色「⚔️ 出擊」就開打；負責小隊須在本城待命，按鈕才會亮。</p>'+taken.map(m=>{const t=S.teams[m.teamIdx];const ready=t&&!t.travel&&t.city===city&&activeMembers(t).length>0;
   return missionCard(m,`<span class="small muted">負責：${t?esc(t.name):'—'}</span> <button class="btn btn-red btn-sm" ${ready?'':'disabled'} onclick="startMissionBattle('${m.id}')">⚔️ 出擊</button>`) }).join('')}
  const board=(S.boards[city]||[]).map(id=>S.missions[id]).filter(m=>m&&m.state==='open');
@@ -889,7 +923,7 @@ function acceptModal(mid){const m=S.missions[mid];if(!m)return;MODM={mid,teamIdx
  const elig=S.teams.map((t,i)=>({t,i})).filter(x=>!x.t.travel&&x.t.city===m.from&&x.t.missionId===null&&activeMembers(x.t).length>0);
  if(elig.length)MODM.teamIdx=elig[0].i;
  showModal(`<h3 class="gold" style="font-weight:900">${MTYPES[m.type].icon} ${MTYPES[m.type].name}（${TIERS[m.tier].name}級）</h3>
- <p class="small" style="line-height:1.8">${missionDesc(m)}<br><b class="gold">▶ 執行方式：</b>${['letter','escort'].includes(m.type)?'接案後小隊自動出發，按「結束本週」推進時間，抵達目的地自動完成。':'接案後回到公會最上方「⚔️ 待出擊任務」，點紅色「出擊」開打。'}<br>報酬：<b class="gold" id="neg-reward">${fmt(m.reward)}</b>・期限剩 ${m.deadlineW-W()} 週・出發地：${CITIES[m.from].name}</p>
+ <p class="small" style="line-height:1.8">${missionDesc(m)}<br><b class="gold">▶ 執行方式：</b>${['letter','escort','seaescort'].includes(m.type)?'接案後小隊自動出發，按「結束本週」推進時間，抵達目的地自動完成。':'接案後回到公會最上方「⚔️ 待出擊任務」，點紅色「出擊」開打。'}<br>報酬：<b class="gold" id="neg-reward">${fmt(m.reward)}</b>・期限剩 ${m.deadlineW-W()} 週・出發地：${CITIES[m.from].name}</p>
  <div class="my-2">${elig.length?elig.map(x=>`<button class="btn btn-sm my-1 w-full text-left${x.i===MODM.teamIdx?' btn-gold':''}" id="acc-team-${x.i}" onclick="MODM.teamIdx=${x.i};document.querySelectorAll('[id^=acc-team]').forEach(b=>b.classList.remove('btn-gold'));this.classList.add('btn-gold')">${esc(x.t.name)}（戰力 ${Math.round(teamPower(x.t))}・隊長 ${esc(CHARS[leaderOf(x.t)].name)} 魅力 ${leaderCha(x.t)}）</button>`).join(''):'<p class="red">沒有可接案的小隊（需小隊在本城待命、無其他任務、至少 1 名可出戰成員）。</p>'}</div>
  ${m.negotiated?'<p class="small muted">已議價過。</p>':`<button class="btn btn-sm" onclick="doNegotiate()">🗣️ 議價（依隊長魅力，成功 +10~25%，失敗 -10%）</button>`}
  <p id="acc-hint" class="red small" style="min-height:1.2em"></p><div class="flex gap-2 mt-3"><button class="btn btn-gold flex-1" ${elig.length?'':'disabled'} onclick="doAccept()">確認接案</button><button class="btn flex-1" onclick="closeModal()">取消</button></div>`);
@@ -900,8 +934,14 @@ function doNegotiate(){const m=S.missions[MODM.mid];if(!m||m.negotiated)return;i
  else{m.reward=Math.round(m.reward*0.9/100)*100;log(`${t.name} 議價失敗，委託人把報酬壓到 ${fmt(m.reward)}。`)}
  m.negotiated=true;const el=$('#neg-reward');if(el)el.textContent=fmt(m.reward);render()}
 function doAccept(){const m=S.missions[MODM.mid];if(!m)return;if(MODM.teamIdx<0){const hh=document.getElementById('acc-hint');if(hh)hh.textContent='請先點選負責的小隊';return;}const t=S.teams[MODM.teamIdx];
+ let depMode=null;
+ if(['letter','escort','seaescort'].includes(m.type)&&(isSeaCity(m.from)||isSeaCity(m.to))&&m.from!==m.to){
+  const canSea=!!(S.ship&&S.ship.city===m.from);
+  const canAir=!!(S.airship&&t.members.some(cid=>CHARS[cid].tags.includes('駕駛員'))&&cargoUsed(t)<=20);
+  if(!canSea&&!canAir){alertModal('⛵ 這是跨海任務：出發城市需要有傭兵船停靠，或負責小隊可搭飛艇（需飛艇＋駕駛員、載貨 ≤20）。先備好船或飛艇再接案。');return}
+  depMode=canSea?'sea':'air'}
  m.state='taken';m.teamIdx=MODM.teamIdx;t.missionId=m.id;S.stats.missionsTaken=(S.stats.missionsTaken||0)+1;closeModal();
- if(m.type==='letter'||m.type==='escort'){departTeam(MODM.teamIdx,m.to,'mission',m.id);log(`${t.name} 接下${MTYPES[m.type].name}，出發前往 ${CITIES[m.to].name}。`);LAST_ACCEPT={city:m.from,text:`已接下${MTYPES[m.type].name}，${t.name}自動出發前往 ${CITIES[m.to].name}。下一步：按「結束本週」推進時間，抵達後自動完成。`}}
+ if(m.type==='letter'||m.type==='escort'||m.type==='seaescort'){departTeam(MODM.teamIdx,m.to,'mission',m.id,depMode);log(`${t.name} 接下${MTYPES[m.type].name}，出發前往 ${CITIES[m.to].name}。`);LAST_ACCEPT={city:m.from,text:`已接下${MTYPES[m.type].name}，${t.name}自動出發前往 ${CITIES[m.to].name}。下一步：按「結束本週」推進時間，抵達後自動完成。`}}
  else{log(`${t.name} 接下${MTYPES[m.type].name}，在本城待命出擊。`);LAST_ACCEPT={city:m.from,text:`已接下${MTYPES[m.type].name}。下一步：點下方「⚔️ 待出擊任務」裡的紅色「出擊」開打。`}}
  autosave();render()}
 /* ================= 商店 ================= */
@@ -991,6 +1031,7 @@ function tradeHTML(){const city=SEL.facCity;const here=S.teams.map((t,i)=>({t,i}
  let h=facHead('⚖️ 貿易所');
  h+=S.airship?`<div class="win2 my-2">🛩️ <b>已擁有飛艇</b> <span class="muted small">含駕駛員的小隊移動時可選「✈️ 空運」（運費 6,000×陸路週數・週數÷3・免遇襲）。</span></div>`
  :`<div class="win2 my-2"><b>🛩️ 飛艇</b> <span class="gold">${fmt(AIRSHIP_PRICE)}</span> <span class="muted small">購買條件：聲望 ≥250（金級）＋名冊中有駕駛員。${S.rep>=250?'':'目前聲望 '+S.rep+'，尚未達標。'}${hasDriver()?'':'目前名冊中沒有駕駛員。'}</span> <button class="btn btn-sm btn-gold" onclick="buyAirship()">購買飛艇</button></div>`;
+ h+=shipPanelHTML(city);
  if(!here.length)return h+'<p class="muted my-2">本城沒有待命小隊，無法交易。</p></div>';
  if(!here.some(x=>x.i===SEL.tradeTeam))SEL.tradeTeam=here[0].i;
  const t=S.teams[SEL.tradeTeam];
@@ -1079,7 +1120,8 @@ function bankHTML(){const d=diff();const est=Math.round(S.debt*effRate()*(S.reli
  return h+'</div>';
 }
 function repay(v){v=Math.min(v,S.cash,S.debt);if(v<=0)return;S.cash-=v;S.debt-=v;S.stats.repaid+=v;sfx('coin');log(`向銀行償還 ${fmt(v)}，剩餘債務 ${fmt(S.debt)}。`);autosave();if(S.debt<=0){winGame();return}render()}
-function winGame(){S.over=true;S.ending='win';recordClear();VIEW='ending';autosave();sfx('win');render()}
+function winGame(){if(S.story&&!S.story.finalDone){S.story.finalPending=true;if(S.story.stage<3)S.story.stage=3;autosave();showFinalChoice();render();return}
+ S.over=true;S.ending='win';recordClear();VIEW='ending';autosave();sfx('win');render()}
 /* ================= 旅店 ================= */
 function innHTML(){const city=SEL.facCity;const here=S.teams.map((t,i)=>({t,i})).filter(x=>!x.t.travel&&x.t.city===city);
  let h=facHead('🛏️ 旅店')+`<p class="muted small">讓待命小隊住一晚：非負傷成員 HP 全回復、士氣 +8。每人 600。</p>`;
@@ -1145,27 +1187,48 @@ function toggleRow(i,cid){const t=S.teams[i];t.rows[cid]=(t.rows[cid]==='back')?
 function addMember(i){const sel=$('#add-'+i);if(!sel)return;const cid=sel.value;const t=S.teams[i];if(t.travel)return;if(t.members.length>=6)return;t.members.push(cid);t.rows[cid]='front';if(!t.leader)t.leader=cid;sfx('click');autosave();render()}
 function removeMember(i,cid){const t=S.teams[i];if(t.travel){alertModal('小隊行軍中，無法調整編成。');return}confirmModal(`把 ${CHARS[cid].name} 移出 ${t.name}？（回到待命名冊，不會離隊）`,'移出',()=>{t.members=t.members.filter(x=>x!==cid);if(t.leader===cid)t.leader=t.members[0]||null;autosave();render()})}
 function moveModal(i){const t=S.teams[i];if(t.travel)return;
- const dests=Object.keys(CITIES).filter(c=>c!==t.city&&!(S.plague&&S.plague.city===c)).map(c=>{let wks=travelWeeks(t.city,c);let adj=wks;if(t.stance==='alert'&&wks>=2)adj=wks+1;return{c,wks:adj}});
+ const dests=Object.keys(CITIES).filter(c=>c!==t.city&&!isSeaCity(c)&&!isSeaCity(t.city)&&!(S.plague&&S.plague.city===c)).map(c=>{let wks=travelWeeks(t.city,c);let adj=wks;if(t.stance==='alert'&&wks>=2)adj=wks+1;return{c,wks:adj}});
+ const cross=Object.keys(CITIES).filter(c=>c!==t.city&&(isSeaCity(c)||isSeaCity(t.city))&&!(S.plague&&S.plague.city===c));
+ const hasDriver=t.members.some(cid=>CHARS[cid].tags.includes('駕駛員'));
+ const seaBtns=cross.map(c=>{const sw=seaWeeks(t.city,c);if(!isFinite(sw))return'';
+  const shipHere=S.ship&&S.ship.city===t.city;const sfee=1500*sw;
+  const canAir=S.airship&&hasDriver&&cargoUsed(t)<=20;const afee=9000*sw;const aw=Math.max(1,Math.ceil(sw/2));
+  return `${shipHere?`<button class="btn w-full my-1 text-left" onclick="closeModal();departTeam(${i},'${c}','move',null,'sea')">⛵ 海運 → ${CITIES[c].name} <span class="muted">運費 ${fmt(sfee)}・約 ${sw} 週・可能遇海盜／風暴</span></button>`:`<button class="btn w-full my-1 text-left" disabled>⛵ 海運 → ${CITIES[c].name} <span class="muted">（傭兵船未停靠本城）</span></button>`}${canAir?`<button class="btn w-full my-1 text-left" onclick="closeModal();departTeam(${i},'${c}','move',null,'air')">✈️ 飛艇跨海 → ${CITIES[c].name} <span class="muted">運費 ${fmt(afee)}・約 ${aw} 週・免遇襲</span></button>`:''}`}).join('');
  showModal(`<h3 class="gold" style="font-weight:900">🚶 ${esc(t.name)} 移動（目前：${CITIES[t.city].name}・狀態：${{normal:'通常',alert:'警戒',seek:'索敵'}[t.stance]}）</h3>
  ${t.missionId?'<p class="small red">注意：小隊有進行中任務，移動不會取消任務，但戰鬥任務需回到任務城市才能出擊。</p>':''}
- ${dests.map(d=>{const canAir=S.airship&&t.members.some(cid=>CHARS[cid].tags.includes('駕駛員'));const fee=6000*d.wks;const aw=Math.max(1,Math.ceil(d.wks/3));
+ ${dests.map(d=>{const canAir=S.airship&&hasDriver;const fee=6000*d.wks;const aw=Math.max(1,Math.ceil(d.wks/3));
   return `<button class="btn w-full my-1 text-left" onclick="closeModal();departTeam(${i},'${d.c}','move',null)">${CITIES[d.c].name} <span class="muted">${FACTIONS[CITIES[d.c].fac].name}・約 ${d.wks} 週</span></button>${canAir?`<button class="btn w-full my-1 text-left" onclick="closeModal();departTeam(${i},'${d.c}','move',null,'air')">✈️ 空運 → ${CITIES[d.c].name} <span class="muted">運費 ${fmt(fee)}・約 ${aw} 週・免遇襲</span></button>`:''}`}).join('')}
+ ${cross.length?`<h4 class="gold mt-2" style="font-weight:900">🌊 跨海航線</h4>${isPortCity(t.city)?seaBtns:'<p class="small muted">本城不是港口：跨海需先移動到港口城市（港都瑪雷／自由港巴爾卡／沈船灣）搭船，或以飛艇跨海（需飛艇＋駕駛員、載貨 ≤20）。</p>'+(S.airship&&hasDriver&&cargoUsed(t)<=20?cross.map(c=>{const sw=seaWeeks(t.city,c);return isFinite(sw)?`<button class="btn w-full my-1 text-left" onclick="closeModal();departTeam(${i},'${c}','move',null,'air')">✈️ 飛艇跨海 → ${CITIES[c].name} <span class="muted">運費 ${fmt(9000*sw)}・約 ${Math.max(1,Math.ceil(sw/2))} 週・免遇襲</span></button>`:''}).join(''):'')}`:''}
  <button class="btn w-full mt-2" onclick="closeModal()">取消</button>`)}
 function departTeam(i,to,kind,missionId,mode){const t=S.teams[i];if(t.travel||t.city===to||activeMembers(t).length===0)return false;
  if(S.plague&&(to===S.plague.city||t.city===S.plague.city))return false;
+ const crossSea=isSeaCity(t.city)||isSeaCity(to);
+ if(mode==='sea'){const sw=seaWeeks(t.city,to);if(!S.ship||S.ship.city!==t.city)return false;if(!isFinite(sw))return false;
+  const sfee=1500*sw;if(S.cash<sfee)return false;S.cash-=sfee;S.stats.spent=(S.stats.spent||0)+sfee;
+  let w2=sw;if(t.stance==='alert'&&w2>=2)w2+=1;
+  t.travel={to,from:t.city,weeksLeft:w2,total:w2,kind,missionId:missionId||null,mode:'sea'};
+  log(`⛵ ${t.name} 搭乘傭兵船「破浪號」前往 ${CITIES[to].name}（運費 ${fmt(sfee)}，約 ${w2} 週）。`);
+  return true}
  let wks=travelWeeks(t.city,to);if(t.stance==='alert'&&wks>=2)wks+=1;if(wks<1)wks=1;
  if(mode==='air'){if(!S.airship)return false;
   if(!t.members.some(cid=>CHARS[cid].tags.includes('駕駛員')))return false;
+  if(crossSea){const sw=seaWeeks(t.city,to);if(!isFinite(sw))return false;if(cargoUsed(t)>20)return false;
+   const fee2=9000*sw;if(S.cash<fee2)return false;S.cash-=fee2;S.stats.spent=(S.stats.spent||0)+fee2;
+   const aw2=Math.max(1,Math.ceil(sw/2));
+   t.travel={to,from:t.city,weeksLeft:aw2,total:aw2,kind,missionId:missionId||null,mode:'air'};
+   log(`✈️ ${t.name} 搭乘飛艇跨海前往 ${CITIES[to].name}（運費 ${fmt(fee2)}，約 ${aw2} 週，免遇襲）。`);
+   return true}
   const fee=6000*wks;if(S.cash<fee)return false;S.cash-=fee;
   const awks=Math.max(1,Math.ceil(wks/3));
   t.travel={to,from:t.city,weeksLeft:awks,total:awks,kind,missionId:missionId||null,mode:'air'};
   log(`✈️ ${t.name} 搭乘飛艇空運前往 ${CITIES[to].name}（運費 ${fmt(fee)}，約 ${awks} 週，免遇襲）。`);
   return true}
+ if(crossSea)return false;
  t.travel={to,from:t.city,weeksLeft:wks,total:wks,kind,missionId:missionId||null};
  return true}
 /* ================= 週推進 ================= */
 function modalOpen(){return !!$('#modal-root').innerHTML}
-function advanceWeek(){if(!S||S.over||B||modalOpen())return;LAST_ACCEPT=null;
+function advanceWeek(){if(!S||S.over||B||modalOpen()||(S.story&&S.story.finalPending))return;LAST_ACCEPT=null;
  S.week++;let wrapped=false;
  if(S.week>4){S.week=1;S.month++;wrapped=true}
  WEEKQ=[];
@@ -1179,17 +1242,23 @@ function advanceWeek(){if(!S||S.over||B||modalOpen())return;LAST_ACCEPT=null;
 }
 function drainWeek(){while(WEEKQ.length&&!B&&!modalOpen()){const f=WEEKQ.shift();f()}
  if(!WEEKQ.length&&!B&&!modalOpen()&&S&&!S.over){autosave();render()}}
-function stepTravel(i){const t=S.teams[i];if(!t||!t.travel)return;const tr=t.travel;tr.weeksLeft--;
+function stepTravel(i){const t=S.teams[i];if(!t||!t.travel)return;const tr=t.travel;
+ if(tr.mode==='sea'&&!tr.stormRolled){tr.stormRolled=true;if(Math.random()<0.20){seaStormModal(i);return}}
+ stepTravelGo(i)}
+function stepTravelGo(i){const t=S.teams[i];if(!t||!t.travel)return;const tr=t.travel;tr.weeksLeft--;
  let rate=0;const m=tr.missionId?S.missions[tr.missionId]:null;
- if(m&&m.state==='taken')rate=m.type==='escort'?0.30:0.16;
+ if(tr.mode==='sea')rate=(m&&m.state==='taken')?0.32:0.20;
+ else if(m&&m.state==='taken')rate=m.type==='escort'?0.30:0.16;
  if(cargoUsed(t)>0)rate=Math.max(rate,0.10+Math.min(0.18,cargoValue(t,tr.from)/3000000));
  if(t.stance==='alert')rate*=0.45;if(t.stance==='seek')rate*=1.7;
- if(S.ev&&S.ev.tank)rate*=0.5;
+ if(S.ev&&S.ev.tank&&tr.mode!=='sea')rate*=0.5;
  if(teamHasTag(t,'swift'))rate*=0.8;
  if(tr.mode!=='air'&&Math.random()<rate){
-  const ek=m?m.kind:'bandit';
-  startBattle({kind:'ambush',enemyKind:ek==='beast'?'bandit':ek,power:40+S.month*3+irnd(0,25),teamIdx:i,
-   title:`${t.name} 途中遇襲！`,
+  const sea=tr.mode==='sea';
+  const ek=sea?'pirate':(m?m.kind:'bandit');
+  let pw=40+S.month*3+irnd(0,25);if(sea)pw=Math.max(20,pw-(S.ship?S.ship.armLv*10:0));
+  startBattle({kind:'ambush',enemyKind:ek==='beast'?'bandit':ek,power:pw,teamIdx:i,
+   title:sea?`${t.name} 海上遭遇海盜！`:`${t.name} 途中遇襲！`,
    onDone(res){if(res==='win'){const loot=Math.round((irnd(8000,30000)+S.month*600)*(teamHasTag(t,'lucky')?1.25:1));S.cash+=loot;log(`${t.name} 擊退伏兵，繳獲 ${fmt(loot)}。`);if(tr.weeksLeft<=0)arriveTeam(i)}
     else{log(`${t.name} 遇襲潰敗，被迫退回 ${CITIES[tr.from].name}。`);abortTravel(i)}
     drainWeek()}});
@@ -1198,8 +1267,9 @@ function stepTravel(i){const t=S.teams[i];if(!t||!t.travel)return;const tr=t.tra
  if(tr.weeksLeft<=0)arriveTeam(i);
 }
 function arriveTeam(i){const t=S.teams[i];if(!t.travel)return;const tr=t.travel;const dest=tr.to;t.city=dest;t.travel=null;
+ if(tr.mode==='sea'){if(S.ship)S.ship.city=dest;S.stats.seaTrips=(S.stats.seaTrips||0)+1}
  log(`${t.name} 抵達 ${CITIES[dest].name}。`);
- if(tr.missionId){const m=S.missions[tr.missionId];if(m&&m.state==='taken'&&(m.type==='letter'||m.type==='escort')&&dest===m.to){if(t.members.length===0)failMission(m,'全員離隊');else completeMission(m)}}
+ if(tr.missionId){const m=S.missions[tr.missionId];if(m&&m.state==='taken'&&(m.type==='letter'||m.type==='escort'||m.type==='seaescort')&&dest===m.to){if(t.members.length===0)failMission(m,'全員離隊');else completeMission(m)}}
  render()}
 function abortTravel(i){const t=S.teams[i];if(!t.travel)return;const tr=t.travel;
  if(cargoUsed(t)>0){for(const g in t.cargo){t.cargo[g]-=Math.floor(t.cargo[g]*0.3);if(t.cargo[g]<=0)delete t.cargo[g]}log(`${t.name} 損失了約三成貨物。`)}
@@ -1222,7 +1292,7 @@ function stepHousekeeping(){
 }
 function failMission(m,reason){if(m.state!=='taken')return;m.state='failed';S.stats.missionsFailed=(S.stats.missionsFailed||0)+1;S.rep=Math.max(0,S.rep-8);
  const t=S.teams[m.teamIdx];if(t){if(t.missionId===m.id)t.missionId=null;if(t.travel&&t.travel.missionId===m.id){t.travel.missionId=null;t.travel.kind='move'}}
- if(['defense','assault','siege','retake'].includes(m.type))addRel(CITIES[m.from].fac,-4);
+ if(['defense','assault','siege','retake','den'].includes(m.type))addRel(CITIES[m.from].fac,-4);
  log(`任務失敗（${reason}）：${MTYPES[m.type].name}，聲望 -8。`)}
 function completeMission(m){if(m.state!=='taken')return;const t=S.teams[m.teamIdx];let reward=m.reward;
  if(m.type==='letter'&&t&&t.members.some(cid=>cid==='ailin'))reward=Math.round(reward*1.15);
@@ -1230,9 +1300,9 @@ function completeMission(m){if(m.state!=='taken')return;const t=S.teams[m.teamId
 if(m.type==='siege')S.stats.sieges=(S.stats.sieges||0)+1;
  const repGain=6+m.tier*5;S.rep+=repGain;ensureTeams();m.state='done';if(t&&t.missionId===m.id)t.missionId=null;
  log(`任務完成：${MTYPES[m.type].name}，報酬 ${fmt(reward)} 入帳，聲望 +${repGain}。`);sfx('coin');
- if(m.type==='escort')S.ev.escorts=(S.ev.escorts||0)+1;
+ if(m.type==='escort'||m.type==='seaescort')S.ev.escorts=(S.ev.escorts||0)+1;
  if(m.type==='local'){addRel(CITIES[m.from].fac,6);log(`🏘️ 地方委託完成，與 ${FACTIONS[CITIES[m.from].fac].name} 關係 +6。`)}
- if(['defense','assault','siege','retake'].includes(m.type)){const mf=CITIES[m.from].fac;addRel(mf,3);const we=warEnemy(mf);if(we)addRel(we,-6)}
+ if(['defense','assault','siege','retake','den'].includes(m.type)){const mf=CITIES[m.from].fac;addRel(mf,3);const we=warEnemy(mf);if(we)addRel(we,-6)}
  if(m.type==='retake'){delete S.occ[m.from];S.cityDef[m.from]=65;log(`🚩 ${CITIES[m.from].name} 光復！叛軍已被逐出，城防重建至 65。`)}
  if(m.type==='escort'&&S.ev.princessStage!==2&&S.ev.escorts>=2&&!S.roster.princess)princessEvent();checkAch()}
 /* ================= 討債隊事件 ================= */
@@ -1296,15 +1366,22 @@ function showSettlement(){const endedMonth=S.month-1;const d=diff();
 function afterSettlement(endedMonth){const d=diff();
  if(Object.keys(S.roster).length===0){S.over=true;S.ending='bankrupt';recordClear();VIEW='ending';render();return}
  if(d.deadline&&endedMonth>=d.deadline&&S.debt>0){S.over=true;S.ending='deadline';recordClear();VIEW='ending';render();return}
+ if(maybeStory()){autosave();return}
  autosave();drainWeek()}
 /* ================= 結局 ================= */
 function endingHTML(){const isWin=S.ending==='win';
- let rank='';if(isWin){let g=S.month<=12?0:S.month<=20?1:S.month<=28?2:3;if(S.cash>=2000000&&g>0)g--;rank=['S','A','B','C'][g]}
+ let rank='';if(isWin)rank=rankOf()||'';
  const stats=statsHTML();
+ const fr=S.story?S.story.finalResult:null;
+ const winTitle=fr==='true'?'🏰 真結局・債主垮台，自由在握！':'債務全清・重獲自由！';
+ const winBody=fr==='true'?`你在第 ${S.month} 個月還清債務，更率團攻下黑帳堡，擊破債主赫連・察哈爾的親衛隊。<br>帳本當眾焚毀——從今以後，自由之翼只為自己而飛。`
+  :fr==='lose'?`你在第 ${S.month} 個月還清了 1,000 萬債務。黑帳堡一役雖敗，債卻是實實在在地清了。<br>蕾貝卡收起帳本：「堡主說，這筆帳就到此為止。」（最終戰落敗，評價降一級）`
+  :`你在第 ${S.month} 個月還清了 1,000 萬債務。<br>蕾貝卡收起帳本，笑著說：「下次缺錢，隨時歡迎再來借喔 ♪」`;
+ const storyRecap=(S.story&&(S.story.stage>0||fr))?`<div class="text-left max-w-md mx-auto"><div class="win2 my-2"><b>📖 主線回顧：債主真面目</b><div class="small" style="line-height:1.8">三段交鋒的應對：${(S.story.choices||[]).map(c=>c==='hard'?'強硬回應':'低調應對').join('、')||'——'}<br>債主敵意：${S.story.hostility||0}${S.story.hostility>=2?'（強硬路線）':''}<br>最終戰：${fr==='true'?'🏆 攻下黑帳堡（真結局）':fr==='lose'?'敗退（退回自由結局，評價降一級）':fr==='peace'?'和平落幕，未挑戰黑帳堡':'未觸發'}</div></div></div>`:'';
  if(isWin)return `<div class="win mt-4 text-center" style="padding:24px 14px"><div style="font-size:2.4rem">🎉</div>
- <h2 class="gold" style="font-size:1.5rem;font-weight:900">債務全清・重獲自由！</h2>
- <p class="muted" style="line-height:1.8">你在第 ${S.month} 個月還清了 1,000 萬債務。<br>蕾貝卡收起帳本，笑著說：「下次缺錢，隨時歡迎再來借喔 ♪」</p>
- <div style="font-size:2rem" class="gold pixel">評價 ${rank}</div><div class="text-left max-w-md mx-auto">${stats}</div>
+ <h2 class="gold" style="font-size:1.5rem;font-weight:900">${winTitle}</h2>
+ <p class="muted" style="line-height:1.8">${winBody}</p>
+ <div style="font-size:2rem" class="gold pixel">評價 ${rank}</div>${storyRecap}<div class="text-left max-w-md mx-auto">${stats}</div>
  <button class="btn btn-gold" onclick="VIEW='title';render()">回標題</button></div>`;
  if(S.ending==='bankrupt')return `<div class="win mt-4 text-center" style="padding:24px 14px"><div style="font-size:2.4rem">💸</div>
  <h2 class="red" style="font-weight:900;font-size:1.4rem">傭兵團解散</h2>
@@ -1335,12 +1412,14 @@ function startBattle(ctx){if(S.ngp&&ctx.power)ctx.power=Math.round(ctx.power*1.1
 function spawnWave(){const ctx=B.ctx;B.wave++;const kind=ENEMY_KINDS[ctx.enemyKind]||ENEMY_KINDS.bandit;
  const totalWaves=ctx.waves||1;const base=ctx.kind==='collector'?3+Math.min(3,Math.floor(S.month/3)):clamp(3+Math.floor(ctx.power/38),3,8);
  const scale=1+ctx.power/170+S.month*0.02;
- if(ctx.captain){B.units.push(mkEnemy(ctx,kind,scale,true))}
+ if(ctx.captain||(ctx.captainLast&&B.wave>=(ctx.waves||1))){B.units.push(mkEnemy(ctx,kind,scale,true))}
  for(let i=0;i<base;i++)B.units.push(mkEnemy(ctx,kind,scale,false,i));
  if(totalWaves>1)blog(`第 ${B.wave} 波敵人來襲！`);
  if(ctx.siege)blog(['','⚔️ 第一階段：野外接敵','🏯 第二階段：突破城門','👑 第三階段：本陣決戰'][B.wave]||`第 ${B.wave} 階段`);
 }
 function mkEnemy(ctx,kind,scale,captain,idx){const pw=ctx.power;const elane=captain?1:(idx||0)%2;const ej=B.spawnLane[elane]++;const ex=84-(ej%3)*11,etop=ej>=3?(elane===1?-5:4):0;
+ if(captain&&ctx.captainName)return {id:B.seq++,side:'enemy',cid:null,name:ctx.captainName,hp:Math.round((120+S.month*8)*2.1),maxhp:Math.round((120+S.month*8)*2.1),
+  x:ex,topOff:etop,lane:1,cd:0.6,weapon:'r2',shoot:88+S.month,def:64,agi:56,profB:30,shots:0,kills:0,alive:true,captain:true,soldiers:[0,1,2].map(()=>({wid:'r2',cls:'rifle',name:'親衛隊員',lv:clamp(2+Math.floor((ctx.power||30)/60),2,6),alive:true}))};
  if(captain)return {id:B.seq++,side:'enemy',cid:'collector',name:'討債隊長・蕾貝卡',hp:Math.round(120+S.month*8),maxhp:Math.round(120+S.month*8),
   x:ex,topOff:etop,lane:1,cd:0.6,weapon:'r2',shoot:72+S.month,def:52,agi:58,profB:22,shots:0,kills:0,alive:true,captain:true,soldiers:[0,1,2].map(()=>({wid:'r2',cls:'rifle',name:'討債打手',lv:clamp(1+Math.floor((ctx.power||30)/70),1,5),alive:true}))};
  const nm=pick(kind.names);const wid=kind.weapons[Math.min(kind.weapons.length-1,Math.floor(Math.random()*kind.weapons.length))];
@@ -1439,8 +1518,8 @@ function startMissionBattle(mid){const m=S.missions[mid];if(!m||m.state!=='taken
 }
 /* ---- 小公仔編組（純視覺：1 組長＋3 小兵，HP／判定仍以角色為單位） ---- */
 const CLS_STYLE={pistol:{u:'#4da3ff',t:'#ffd94d'},rifle:{u:'#58c96b',t:'#eaf7ff'},sniper:{u:'#b07fe8',t:'#ffe066'},mg:{u:'#ff9f43',t:'#ffe9c9'},blast:{u:'#ff6b6b',t:'#ffe066'},melee:{u:'#2fc4b2',t:'#ffd94d'}};
-const KIND_STYLE={bandit:{u:'#e07b39',t:'#ffe1a8',skin:'#f2c894'},rebel:{u:'#e34a5e',t:'#ffd94d',skin:'#f2c894'},regular:{u:'#2f6f6a',t:'#ffd94d',skin:'#f2c894'},guardian:{u:'#8d99ae',t:'#ffd94d',skin:'#c9d1dd'},beast:{u:'#b07a45',t:'#7a4a21',skin:'#b07a45'},collector:{u:'#a4133c',t:'#ffd94d',skin:'#ffd9b3'}};
-const KIND_HAT={bandit:'band',rebel:'cap',regular:'milcap',guardian:'stone',collector:'shades'};
+const KIND_STYLE={bandit:{u:'#e07b39',t:'#ffe1a8',skin:'#f2c894'},rebel:{u:'#e34a5e',t:'#ffd94d',skin:'#f2c894'},regular:{u:'#2f6f6a',t:'#ffd94d',skin:'#f2c894'},guardian:{u:'#8d99ae',t:'#ffd94d',skin:'#c9d1dd'},beast:{u:'#b07a45',t:'#7a4a21',skin:'#b07a45'},collector:{u:'#a4133c',t:'#ffd94d',skin:'#ffd9b3'},pirate:{u:'#274b63',t:'#e8c96a',skin:'#e0ac7e'},creditor:{u:'#3a3f4a',t:'#c9a227',skin:'#f2c894'}};
+const KIND_HAT={bandit:'band',rebel:'cap',regular:'milcap',guardian:'stone',collector:'shades',pirate:'band',creditor:'milcap'};
 const CLS_HAT={pistol:'cap',rifle:'cap',sniper:'hood',mg:'cap',blast:'helmet',melee:'band'};
 const SKIN_TONES=['#ffd9b3','#f2c894','#e0ac7e','#c98a5e','#ffe3c2'];
 function skinOf(key){let h=0;const s=String(key||'x');for(let i=0;i<s.length;i++)h=(h*37+s.charCodeAt(i))>>>0;return SKIN_TONES[h%SKIN_TONES.length]}
@@ -1574,7 +1653,7 @@ function fxShoot(a,t,w,dmg,crit){const ea=unitEl(a.id);
   if(m.animate){const an=m.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-16px)',opacity:0}],{duration:520});an.onfinish=()=>m.remove()}else setTimeout(()=>m.remove(),540)}}
 /* ---- 戰鬥畫面 ---- */
 function battleHTML(){if(!B)return headerHTML()+'<div class="win mt-2">戰鬥已結束。</div>';
- const ctx=B.ctx;const scene={bandit:'🏜️',rebel:'🏚️',regular:'🏙️',guardian:'🏛️',beast:'🌾',collector:'🏦'}[ctx.enemyKind]||'⚔️';
+ const ctx=B.ctx;const scene={bandit:'🏜️',rebel:'🏚️',regular:'🏙️',guardian:'🏛️',beast:'🌾',collector:'🏦',pirate:'🏴‍☠️',creditor:'🏰'}[ctx.enemyKind]||'⚔️';
  const hpRow=u=>`<div class="hprow${u.alive?(u.hp/u.maxhp<=0.35?' low':''):' dead'}" data-hprow="${u.id}"><span class="hpn">${esc(u.name)}</span><span class="hpv">${Math.max(0,Math.round(u.hp))}/${u.maxhp}</span></div>`;
  const hpPanel=side=>{const us=B.units.filter(u=>u.side===side);return us.length?`<div class="hppanel ${side}"><div class="hptitle">${side==='ally'?'🟦 我方部隊':'🟥 敵方部隊'}</div><div class="hpgrid">${us.map(hpRow).join('')}</div></div>`:''};
  const laneCnt={},laneIdx={};B.units.forEach(u=>{const lk=u.side+u.lane;laneCnt[lk]=(laneCnt[lk]||0)+1});
@@ -2151,7 +2230,7 @@ function bondHTML(t){const pairs=teamPairs(t).map(([a,b])=>({a,b,lv:bondLv(a,b),
  h+=pairs.length?`<div class="flex gap-1 flex-wrap mt-1">${pairs.map(p=>`<span class="chip">${esc(CHARS[p.a].name)} ♥ ${esc(CHARS[p.b].name)} Lv.${p.lv}（${tn[p.type]}${p.tier?`・${p.tier} 階生效`:''}）</span>`).join('')}</div>`:'<div class="small muted mt-1">本隊尚無羈絆紀錄，帶他們一起出戰吧。</div>';
  return h+'</div>'}
 /* ---- 基地經營 ---- */
-const BASE_PRICE={aerdin:900000,kazi:900000,kaisa:900000,mare:600000,nord:600000,aelf:600000,balka:600000,himu:350000,vick:350000,ruen:350000,shenwan:350000,qianshao:350000};
+const BASE_PRICE={aerdin:900000,kazi:900000,kaisa:900000,mare:600000,nord:600000,aelf:600000,balka:600000,himu:350000,vick:350000,ruen:350000,shenwan:350000,qianshao:350000,coral:600000,shell:600000,rain:350000,spiceisle:350000};
 const BASE_FAC={
  train:{name:'訓練場',icon:'🏋️',cost:[120000,220000,380000],desc:'全團戰鬥經驗 +15%／級'},
  warehouse:{name:'倉庫',icon:'📦',cost:[100000,180000,300000],desc:'每隊貨物容量 +15／級'},
@@ -2201,6 +2280,124 @@ function genLocalMission(city){const reward=Math.round(irnd(60000,140000)*(1+rep
  return{id:'m'+(S.midSeq++),type:'local',tier:1,from:city,to:city,reward,deadlineW:W()+6,power:55+S.month*3+irnd(0,20),kind:pick(['bandit','rebel','beast']),waves:1,teamIdx:-1,state:'open',negotiated:false,war:false,enemyHeavy:null,local:true}}
 function ensureLocalMission(city){let m=Object.values(S.missions).find(x=>x.type==='local'&&x.from===city&&(x.state==='open'||x.state==='taken'));if(m)return m;m=genLocalMission(city);S.missions[m.id]=m;return m}
 
+
+/* ================= 威力加強版第三期：主線「債主真面目」／海外航線 ================= */
+function isSeaCity(cid){return !!(cid&&CITIES[cid]&&CITIES[cid].sea)}
+const MAIN_PORTS=['mare','balka','shenwan'];
+function isPortCity(cid){return isSeaCity(cid)||MAIN_PORTS.includes(cid)}
+const SEA_ROADS=[['mare','coral',2],['balka','coral',2],['shenwan','shell',2],['coral','shell',1],['coral','rain',2],['coral','spiceisle',2],['rain','spiceisle',1],['shell','spiceisle',1],['balka','shell',3],['mare','rain',3],['balka','spiceisle',3],['shenwan','coral',3]];
+const SEA_MAP={};SEA_ROADS.forEach(([a,b,w])=>{(SEA_MAP[a]=SEA_MAP[a]||[]).push([b,w]);(SEA_MAP[b]=SEA_MAP[b]||[]).push([a,w])});
+function seaWeeks(a,b){if(a===b)return 0;if(!isPortCity(a)||!isPortCity(b))return Infinity;const d={[a]:0},q=[a];while(q.length){const c=q.shift();for(const[n,w]of(SEA_MAP[c]||[])){if(d[n]==null||d[c]+w<d[n]){d[n]=d[c]+w;q.push(n)}}}return d[b]==null?Infinity:d[b]}
+function locateCity(cid){if(cid==='fort'){SEL.fort=true;SEL.city=null;SEL.mapTab='main';render();return}SEL.city=cid;SEL.fort=false;SEL.mapTab=isSeaCity(cid)?'sea':'main';render()}
+/* ---- 傭兵船 ---- */
+const SHIP_PRICE=400000;
+const SHIP_CARGO_COST=[150000,250000,400000];
+const SHIP_ARM_COST=[120000,220000,360000];
+function buyShip(city){if(!S||S.ship)return;if(S.cash<SHIP_PRICE)return;S.cash-=SHIP_PRICE;S.stats.spent=(S.stats.spent||0)+SHIP_PRICE;S.ship={cargoLv:0,armLv:0,city};
+ log(`⛵ 在 ${CITIES[city].name} 購入傭兵船「破浪號」！停靠本港的小隊可搭船出海（海運運費 1,500／週、貨容大），在貿易所可升級貨艙與武裝。`);sfx('coin');autosave();render()}
+function upgradeShip(kind){const sh=S.ship;if(!sh)return;const city=SEL.facCity;if(sh.city!==city)return;
+ if(kind==='cargo'){if(sh.cargoLv>=3)return;const cost=SHIP_CARGO_COST[sh.cargoLv];if(S.cash<cost)return;S.cash-=cost;S.stats.spent=(S.stats.spent||0)+cost;sh.cargoLv++;log(`⛵ 破浪號貨艙升級至 Lv.${sh.cargoLv}：停靠港小隊貨容 +${sh.cargoLv*25}。`)}
+ else{if(sh.armLv>=3)return;const cost=SHIP_ARM_COST[sh.armLv];if(S.cash<cost)return;S.cash-=cost;S.stats.spent=(S.stats.spent||0)+cost;sh.armLv++;log(`⛵ 破浪號武裝升級至 Lv.${sh.armLv}：海上遭遇海盜時敵勢 -${sh.armLv*10}。`)}
+ sfx('coin');autosave();render()}
+function shipPanelHTML(city){if(!isPortCity(city))return'';
+ if(!S.ship)return `<div class="win2 my-2"><b>⛵ 傭兵船「破浪號」</b> <span class="gold">${fmt(SHIP_PRICE)}</span> <span class="muted small">在港口城市購買專屬船隻：停靠本港的小隊可搭船走海運前往海外與各港口（慢、運費 1,500／週、貨容大）。船可升級貨艙（停靠港小隊貨容 +25／級）與武裝（海盜敵勢 -10／級）。</span> <button class="btn btn-sm btn-gold" ${S.cash>=SHIP_PRICE?'':'disabled'} onclick="buyShip('${city}')">購買船隻</button></div>`;
+ const sh=S.ship;const here=sh.city===city;
+ let h=`<div class="win2 my-2"><b>⛵ 傭兵船「破浪號」</b> <span class="small muted">目前停靠：${CITIES[sh.city].name}・貨艙 Lv.${sh.cargoLv}（停靠港小隊貨容 +${sh.cargoLv*25}）・武裝 Lv.${sh.armLv}（海盜敵勢 -${sh.armLv*10}）</span>`;
+ if(here){h+=`<div class="flex gap-2 flex-wrap mt-1"><button class="btn btn-sm btn-gold" ${sh.cargoLv<3&&S.cash>=SHIP_CARGO_COST[sh.cargoLv]?'':'disabled'} onclick="upgradeShip('cargo')">${sh.cargoLv>=3?'貨艙已滿級':`升級貨艙 → Lv.${sh.cargoLv+1}（${fmt(SHIP_CARGO_COST[sh.cargoLv])}）`}</button><button class="btn btn-sm btn-gold" ${sh.armLv<3&&S.cash>=SHIP_ARM_COST[sh.armLv]?'':'disabled'} onclick="upgradeShip('arm')">${sh.armLv>=3?'武裝已滿級':`升級武裝 → Lv.${sh.armLv+1}（${fmt(SHIP_ARM_COST[sh.armLv])}）`}</button></div>`}
+ else h+=`<div class="small muted mt-1">船不在本港：把小隊搭船移動到 ${CITIES[sh.city].name}，或讓船跟隨小隊航行到本港，才能使用與升級。</div>`;
+ return h+'</div>'}
+/* ---- 海上風暴 ---- */
+function seaStormModal(i){const t=S.teams[i];if(!t||!t.travel)return;
+ showModal(`<h3 class="gold" style="font-weight:900">🌩️ 海上風暴！</h3>
+ <p class="small" style="line-height:1.8">${esc(t.name)} 的航程遇上強烈風暴，前方海象惡劣。是冒險全速穿過（約三成五機率損失兩成貨物），還是停航避風（本週不前進）？</p>
+ <div class="grid gap-2 mt-3">
+ <button class="btn btn-red" onclick="seaStormGo(${i},'ride')">🌊 全速穿過風暴</button>
+ <button class="btn" onclick="seaStormGo(${i},'wait')">⚓ 停航避風（本週不前進）</button></div>`)}
+function seaStormGo(i,choice){closeModal();const t=S.teams[i];if(!t||!t.travel){drainWeek();return}
+ if(choice==='wait'){log(`🌩️ ${t.name} 停航避風，本週未前進。`);drainWeek();return}
+ if(Math.random()<0.35&&cargoUsed(t)>0){for(const g in t.cargo){t.cargo[g]-=Math.ceil(t.cargo[g]*0.2);if(t.cargo[g]<=0){delete t.cargo[g];if(t.cargoCost)delete t.cargoCost[g]}}log(`🌩️ ${t.name} 硬闖風暴，約兩成貨物被海浪捲走……`)}
+ else log(`🌩️ ${t.name} 全速穿過風暴，平安無事！`);
+ stepTravelGo(i);drainWeek()}
+/* ---- 主線劇情「債主真面目」 ---- */
+const STORY_SEGS=[
+ {th:7000000,title:'📜 查帳人來訪',
+  body:`<p>月結算剛結束，一名穿著考究的男人帶著兩名護衛走進公會，自稱是銀行總行派來的「查帳人」韋恩。</p><p>他翻著你的帳本，笑容滴水不漏：「七百萬了……還得比我想像中快。容我提醒一句——你們欠的，從來不是『銀行』的錢。」</p><p>「十年前帝國財政崩盤，是『那位先生』拿自己的金庫填上國庫的洞。你們這筆債，是他老人家的私帳。還得越快，他就越……感興趣。」</p>`,
+  hard:{label:'💪 強硬回應：「告訴他，錢我會還，人我不怕。」',log:'你把查帳人請出大門：債照還，但別想嚇唬自由之翼。（聲望 +5，債主敵意 +1）',rep:5},
+  soft:{label:'🍵 低調應對：備上好茶厚禮，客氣送客',log:'你備了厚禮送走查帳人，韋恩臨走前意味深長地說：「識時務的人，活得久。」（花費 30,000）',cost:30000}},
+ {th:4000000,title:'✉️ 來自黑帳堡的信',
+  body:`<p>一封沒有署名的信送到團長桌上，信封裡只有一把斷掉的算盤，和一行字：</p><p>「帳，要算清；人，也要算清。四百萬——你們開始讓我睡不著了。」</p><p>恰巧，團裡的老兵認出了信紙上的火漆：「這是前帝國財政大臣赫連・察哈爾的私印！當年國庫虧空案的主角，傳說他隱居在舊都以北霧峽的『黑帳堡』，靠放貸養著一支私兵……」</p><p>原來債主從一開始就不是銀行，而是這位把整個帝國都算進帳本裡的男人。</p>`,
+  hard:{label:'🔥 強硬回應：公開回信——「有種親自來算」',log:'你把回信貼在公會門口，圍觀者嘩然。赫連・察哈爾的名字，第一次被擺上檯面。（聲望 +5，債主敵意 +1）',rep:5},
+  soft:{label:'🤝 低調應對：託人帶話，願按期還款、井水不犯河水',log:'你託中間人帶話示好，各方勢力都看在眼裡。（全勢力關係 +3）',rel:3}},
+ {th:1000000,title:'🎭 設局',
+  body:`<p>債務只剩下一百萬。這天夜裡，團裡的倉庫被塞進一箱來路不明的軍火，緊接著憲兵就上門「臨檢」——時機巧得像排練過。</p><p>帶隊的憲兵隊長看著你，壓低聲音：「有人花大錢要辦你們一個『私藏軍火』。我只能擋這一次。赫連那老狐狸，是想在你們還清之前，先弄臭自由之翼的名聲——這樣他之後做什麼，都沒人會替你們說話了。」</p><p>黑帳堡的輪廓，已經出現在大陸地圖的霧峽裡。最後一筆帳，要怎麼算，由你決定。</p>`,
+  hard:{label:'📣 強硬回應：把整箱軍火抬到廣場，當眾揭發設局',log:'你把軍火抬上廣場當眾揭發，全城譁然，赫連的算盤落了空。（聲望 +10，債主敵意 +1）',rep:10},
+  soft:{label:'💸 低調應對：花錢打點，把事情壓下來',log:'你花錢把事情壓了下來，沒有聲張。（花費 50,000）',cost:50000}}];
+function maybeStory(){if(!S||S.over||S.debt<=0||!S.story)return 0;const st=S.story;
+ if(st.stage>=3||st.finalDone)return 0;const seg=STORY_SEGS[st.stage];if(!seg)return 0;
+ if(S.debt>seg.th)return 0;
+ showModal(`<h3 class="gold" style="font-weight:900">${seg.title}（主線 ${st.stage+1}／3）</h3>
+ <div class="small" style="line-height:1.9">${seg.body}</div>
+ <div class="grid gap-2 mt-3">
+ <button class="btn btn-red" onclick="storyChoose(true)">${seg.hard.label}</button>
+ <button class="btn" onclick="storyChoose(false)">${seg.soft.label}</button></div>`);
+ return st.stage+1}
+function storyChoose(hard){if(!S||!S.story)return;const st=S.story;const seg=STORY_SEGS[st.stage];closeModal();if(!seg){drainWeek();return}
+ st.choices.push(hard?'hard':'soft');
+ if(hard){st.hostility++;if(seg.hard.rep)S.rep+=seg.hard.rep;ensureTeams();log(`📖 主線：${seg.hard.log}`)}
+ else{if(seg.soft.cost){const pay=Math.min(S.cash,seg.soft.cost);S.cash-=pay;S.stats.spent=(S.stats.spent||0)+pay}
+  if(seg.soft.rel)Object.keys(S.rel).forEach(f=>addRel(f,seg.soft.rel));
+  log(`📖 主線：${seg.soft.log}`)}
+ st.stage++;
+ if(st.stage>=3)log('🏰 債主據點「黑帳堡」已標記在大陸地圖上（舊都以北・霧峽），點地圖右上的黑帳堡可偵察守備。');
+ autosave();drainWeek()}
+/* ---- 最終戰與分歧結局 ---- */
+function finalPower(){return Math.round(80+(S.story?S.story.hostility*10:0)+Math.min(S.month,30)*0.9)}
+function showFinalChoice(){if(!S||!S.story)return;
+ showModal(`<h3 class="gold" style="font-weight:900">🎉 債務全清！——最後的抉擇</h3>
+ <p class="small" style="line-height:1.9">一千萬債務，一文不少，全部還清了。蕾貝卡合上帳本，神情複雜：「恭喜。照規矩，你自由了。」<br>但你知道，帳本的另一頭，那個把帝國算進私帳的男人還坐在黑帳堡裡。這段日子他試探你、威脅你、設局陷害你——這筆「人情帳」，要不要親自去算清？</p>
+ <div class="grid gap-2 mt-3">
+ <button class="btn btn-red" onclick="finalPickTeam()">🏰 殺進黑帳堡，算總帳（最終戰・三階段＋親衛隊長）</button>
+ <button class="btn btn-gold" onclick="finalPeace()">🕊️ 和平落幕（直接進入自由結局）</button></div>
+ <p class="small muted mt-2">最終戰獲勝＝真結局（評價加成：低調路線 +1 級、強硬路線 +2 級）；落敗不 game over，退回自由結局但評價降一級。目前債主敵意 ${S.story.hostility||0}，黑帳堡敵勢約 ${finalPower()}。</p>`)}
+function finalPeace(){closeModal();doWinEnding('peace')}
+function finalPickTeam(){const elig=S.teams.map((t,i)=>({t,i})).filter(x=>!x.t.travel&&activeMembers(x.t).length>0);
+ if(!elig.length){alertModal('目前沒有可出戰的小隊（需小隊待命、至少 1 名未負傷成員）。先整備好隊伍，再到大陸地圖上的黑帳堡點「⚔️ 挑戰最終戰」。');return}
+ showModal(`<h3 class="gold" style="font-weight:900">🏰 黑帳堡最終決戰</h3>
+ <p class="small" style="line-height:1.8">選擇出戰小隊：三階段攻城戰＋債主親衛隊長壓軸，敵勢 ${finalPower()}${S.story.hostility?`（含敵意加成 +${S.story.hostility*20}）`:''}。建議派最精銳、滿編且裝備強化過的小隊。</p>
+ <div class="grid gap-2 mt-2">${elig.map(x=>`<button class="btn text-left" onclick="startFinalBattle(${x.i})">${esc(x.t.name)}（戰力 ${Math.round(teamPower(x.t))}・${activeMembers(x.t).length} 人可出戰）</button>`).join('')}</div>
+ <button class="btn w-full mt-2" onclick="showFinalChoice()">再想想</button>`)}
+function startFinalBattle(ti){closeModal();const t=S.teams[ti];if(!t||t.travel||!activeMembers(t).length)return;
+ startBattle({kind:'final',enemyKind:'creditor',power:finalPower(),teamIdx:ti,waves:3,siege:true,captainLast:true,captainName:'債主親衛隊長・鐵面',title:'🏰 黑帳堡最終決戰',
+  onDone(res){if(!S.story)return;
+   if(res==='win'){S.story.finalDone=true;S.story.finalPending=false;unlockAch('finalbattle');unlockAch('true_end');if(S.story.hostility>=2)unlockAch('hard_road');doWinEnding('true')}
+   else{S.story.finalDone=true;S.story.finalPending=false;doWinEnding('lose')}}})}
+function doWinEnding(kind){if(!S)return;if(!S.story)S.story={stage:3,hostility:0,choices:[],finalPending:false,finalDone:true,finalResult:kind};
+ S.story.finalResult=kind;S.story.finalDone=true;S.story.finalPending=false;
+ S.over=true;S.ending='win';recordClear();VIEW='ending';autosave();sfx('win');render()}
+function fortPanelHTML(){const st=S.story||{stage:0,hostility:0,choices:[]};const pw=finalPower();const tp=S.teams.length?Math.max(...S.teams.map(t=>teamPower(t))):0;
+ const diff3=pw*2.2<tp?'優勢':(pw*3.4<tp?'均勢':'劣勢');
+ return `<div class="win2"><b style="font-size:1.05rem">🏰 黑帳堡</b> <span class="chip" style="border-color:#c46a5a;color:#ffab9e">債主據點</span>
+ <div class="small muted my-1">舊都以北・霧峽深處，赫連・察哈爾的私兵堡壘。不屬於任何勢力，也不受城防與叛軍佔領規則管轄。</div>
+ <div class="small my-1">🔭 偵察報告：守備敵勢約 <b class="red">${pw}</b>${st.hostility?`（含債主敵意 ${st.hostility}：+${st.hostility*20}）`:''}，三道防線，親衛隊長「鐵面」壓陣。我方最強小隊評估：<span class="chip" style="${diff3==='劣勢'?'border-color:#c46a5a;color:#ffab9e':diff3==='優勢'?'border-color:#5aa864;color:#9fe8a8':''}">${diff3}</span></div>
+ <div class="small muted my-1">${st.hostility>=2?'你一路強硬回應，堡裡戒備森嚴、人人咬牙切齒——但若攻下黑帳堡，真結局的評價加成也更高。':st.hostility===1?'堡裡對你有所戒備，但還沒到劍拔弩張的地步。':'你一直低調應對，堡裡守軍多少有些鬆懈。'}</div>
+ ${st.finalPending?`<button class="btn btn-red w-full mt-2" onclick="finalPickTeam()">⚔️ 挑戰最終戰</button>`:`<div class="small muted mt-1">債務還清之時，就是殺進黑帳堡算總帳之日（目前債務 ${fmt(S.debt)}）。</div>`}
+ </div>`}
+/* ---- 海外地圖美術 ---- */
+function seaArtSVG(){
+ const R=mulberry(20261221);
+ let waves='';for(let i=0;i<14;i++){const x=(4+R()*92).toFixed(1),y=(5+R()*60).toFixed(1);waves+=`<path d="M${x},${y} q1.4,-1.2 2.8,0 q1.4,1.2 2.8,0" fill="none" stroke="#cfe8f7" stroke-width="0.5" opacity="0.5"/>`}
+ const isle=(cx,cy,rx,ry)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#7ab85e" stroke="#dcbd7f" stroke-width="1.6"/><ellipse cx="${cx}" cy="${cy}" rx="${(rx*0.72).toFixed(1)}" ry="${(ry*0.62).toFixed(1)}" fill="#8fc96e" opacity="0.7"/>`;
+ const palms=[[26,24],[33,29],[60,13],[66,16],[68,44],[74,47],[34,50],[41,53]].map(([x,y])=>`<path d="M${x},${y} q0.4,-3.4 2.2,-4.6 M${x},${y} q-2.8,-2.6 -4.6,-2.2 M${x},${y} q2.8,-1.8 4.8,-1 M${x},${y} q-0.4,-3.8 -2,-5" stroke="#2f6b33" stroke-width="0.85" fill="none" stroke-linecap="round"/><rect x="${(x-0.35).toFixed(1)}" y="${y}" width="0.7" height="2.6" fill="#6d4a26"/>`).join('');
+ const routes=SEA_ROADS.filter(([a,b])=>isSeaCity(a)&&isSeaCity(b)).map(([a,b])=>{const A=CITIES[a],B=CITIES[b];return `<path d="M${A.x},${(A.y*0.7).toFixed(1)} Q${((A.x+B.x)/2).toFixed(1)},${(((A.y+B.y)/2)*0.7+3).toFixed(1)} ${B.x},${(B.y*0.7).toFixed(1)}" fill="none" stroke="#eaf7ff" stroke-width="0.6" stroke-dasharray="1.6 1.4" opacity="0.75"/>`}).join('');
+ return `<svg viewBox="0 0 100 70" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
+ <defs><linearGradient id="seaG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7fc4"/><stop offset="1" stop-color="#123f6e"/></linearGradient></defs>
+ <rect x="0" y="0" width="100" height="70" fill="url(#seaG2)"/>
+ ${waves}
+ ${isle(30,26.6,13,7.5)}${isle(63,14,10,5.6)}${isle(71,44.8,11,6.4)}${isle(37,50.4,11.5,6.6)}
+ ${routes}${palms}
+ <text x="50" y="66" text-anchor="middle" font-size="4" fill="#cfe8f7" opacity="0.65" letter-spacing="3">海 島 同 盟 海 域</text>
+ </svg>`}
+
 /* ================= 啟動 ================= */
 document.addEventListener('pointerdown',()=>musInit(),{once:true});
 window.HR={get S(){return S},get B(){return B},newGame,advanceWeek,drainWeek,startBattle,battleStep,
@@ -2214,7 +2411,7 @@ window.HR={get S(){return S},get B(){return B},newGame,advanceWeek,drainWeek,sta
  setView(v){VIEW=v;render()},render,
  loadMeta,saveMeta,get META(){return META},ACH,unlockAch,checkAch,recordClear,rankOf,collectGearList,inheritModal,inheritStart,get NGPSEL(){return NGPSEL},setNGPSEL(v){NGPSEL=v},
  effRate,statsHTML,gearOf,gearTag,gearName,effWeapon,effArmor,sellValue,gearCleanup,MODS,ENH_MULT,ENH_FAIL,enhanceItem,buyMod,removeMod,forgeHTML,shopHTML,
-CS,PTAGS,PQUESTS,ptagOf,teamHasTag,pqSeg,pqDone,pqAvailable,pqOpen,pqStart,pqChoice,pqComplete,pqFail,bondKey,bondLv,addBond,pairBondType,pairTier,teamBondAcc,teamBondMorale,teamBondTrade,bondProtects,moraleFloor,bondHTML,memberExtraHTML,pqCityHTML,pqListHTML,BASE_FAC,BASE_PRICE,BASE_MOVE_FEE,baseDown,baseMoving,effFacLv,baseLevels,baseIncome,buyBase,buildFac,moveBase,baseHTML,stepBaseWeek,triggerBaseDefense,enhCost,genLocalMission,ensureLocalMission};
+CS,PTAGS,PQUESTS,ptagOf,teamHasTag,pqSeg,pqDone,pqAvailable,pqOpen,pqStart,pqChoice,pqComplete,pqFail,bondKey,bondLv,addBond,pairBondType,pairTier,teamBondAcc,teamBondMorale,teamBondTrade,bondProtects,moraleFloor,bondHTML,memberExtraHTML,pqCityHTML,pqListHTML,BASE_FAC,BASE_PRICE,BASE_MOVE_FEE,baseDown,baseMoving,effFacLv,baseLevels,baseIncome,buyBase,buildFac,moveBase,baseHTML,stepBaseWeek,triggerBaseDefense,enhCost,genLocalMission,ensureLocalMission,isSeaCity,isPortCity,MAIN_PORTS,SEA_ROADS,seaWeeks,SHIP_PRICE,buyShip,upgradeShip,shipPanelHTML,seaStormModal,seaStormGo,stepTravel,stepTravelGo,STORY_SEGS,maybeStory,storyChoose,showFinalChoice,finalPeace,finalPickTeam,startFinalBattle,finalPower,doWinEnding,fortPanelHTML,seaArtSVG,locateCity,winGame,get SEL(){return SEL},get VIEW(){return VIEW}};
 render();
 /* ===== 漸進載入：頭像與全身圖改由 assets.js 背景下載，不擋遊玩 =====
    載入完成後填入並重繪目前畫面（戰鬥中由戰鬥計時器自行重繪戰場）；
