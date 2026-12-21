@@ -273,7 +273,7 @@ const AIRSHIP_PRICE=1200000;
 const TIERS=[{name:'銅',min:0,bonus:0},{name:'銀',min:100,bonus:0.05},{name:'金',min:250,bonus:0.10},{name:'白金',min:450,bonus:0.20}];
 const MTYPES={
  letter:{name:'送信／調查',icon:'✉️'},escort:{name:'護送',icon:'🛡️'},hunt:{name:'討伐',icon:'⚔️'},
- defense:{name:'防禦',icon:'🏰'},assault:{name:'鎮壓',icon:'💥'},siege:{name:'攻城',icon:'🏯'},retake:{name:'奪回城市',icon:'🚩'}};
+ defense:{name:'防禦',icon:'🏰'},assault:{name:'鎮壓',icon:'💥'},siege:{name:'攻城',icon:'🏯'},retake:{name:'奪回城市',icon:'🚩'},local:{name:'地方委託',icon:'🏘️'}};
 const ENEMY_KINDS={
  bandit:{name:'盜匪',names:['盜匪嘍囉','山賊槍手','劫匪頭目'],hp:62,shoot:52,def:34,agi:48,weapons:['p1','p2','r1']},
  rebel:{name:'叛軍',names:['叛軍士兵','革命軍槍手','叛軍隊長'],hp:78,shoot:60,def:44,agi:50,weapons:['r1','p2','m1']},
@@ -321,8 +321,9 @@ function newGame(diffKey,ngpOpt){if(BTimer)clearInterval(BTimer);BTimer=null;B=n
 S={ver:1,diff:diffKey,month:1,week:1,cash:300000,debt:10000000,rep:0,
 roster:{},teams:[],inv:{},supplies:{med:2,smoke:1},prices:{},boards:{},missions:{},midSeq:1,
 reliefMonth:0,collectorMonth:0,prepaidMonth:0,prepaidAmt:0,over:false,ending:null,
-stats:{earned:0,spent:0,battles:0,wins:0,missionsDone:0,missionsFailed:0,missionsTaken:0,trades:0,tradeProfit:0,recruits:0,sieges:0,tourneyWins:0,repaid:0,collectorWins:0},
+stats:{earned:0,spent:0,battles:0,wins:0,missionsDone:0,missionsFailed:0,missionsTaken:0,trades:0,tradeProfit:0,recruits:0,sieges:0,tourneyWins:0,repaid:0,collectorWins:0,pquests:0},
 gear:{},ngp:false,clearRecorded:false,
+quests:{done:{},stage:{},cd:{},ready2:{},active:null},bonds:{},base:null,
 airship:false,tourney:{open:false,doneMonth:0,bracket:null},priceHist:{},
  rel:{kingdom:50,desert:50,north:50,forest:50,pirate:50,empire:50},wars:[],occ:{},cityDef:{},plague:null,shockW:-9,
  ev:{mapStage:0,digCity:null,tankStage:0,tank:false,princessStage:0,escorts:0,robotDone:false},
@@ -350,18 +351,18 @@ if(Object.keys(S.roster).length>=ROSTER_CAP)return false;
 if(!free){if(S.cash<c.sign)return false;S.cash-=c.sign;S.stats.spent=(S.stats.spent||0)+c.sign}
 const prof={pistol:8,rifle:8,sniper:5,mg:5,blast:5,melee:5};
 for(const k in (c.prof||{}))prof[k]=(prof[k]||0)+c.prof[k];
-S.roster[cid]={cid,lv:1,exp:0,hp:c.hp,inj:0,morale:80,weapon:SIG_WEAPON[cid]||'p1',armor:'a0',item:null,prof,kills:0};ensureSoldiers(S.roster[cid]);S.stats.recruits=(S.stats.recruits||0)+1;checkAch();
+S.roster[cid]={cid,lv:1,exp:0,hp:c.hp,inj:0,morale:80,weapon:SIG_WEAPON[cid]||'p1',armor:'a0',item:null,prof,kills:0,joinW:W(),bonus:{},ptag:null};ensureSoldiers(S.roster[cid]);S.stats.recruits=(S.stats.recruits||0)+1;checkAch();
 return true;
 }
 function log(msg){if(!S)return;S.log.unshift(`${msg}`);S.log=S.log.slice(0,60)}
 function teamOf(cid){return S.teams.findIndex(t=>t.members.includes(cid))}
 function leaderOf(t){return t.leader&&t.members.includes(t.leader)?t.leader:(t.members[0]||null)}
-function leaderCha(t){const l=leaderOf(t);return l?CHARS[l].cha:30}
-function cargoCap(t){return 30+t.members.length*10+((S.ev&&S.ev.tank)?20:0)}
+function leaderCha(t){const l=leaderOf(t);return l?CS(l).cha:30}
+function cargoCap(t){return 30+t.members.length*10+((S.ev&&S.ev.tank)?20:0)+effFacLv('warehouse')*15}
 function cargoUsed(t){return Object.values(t.cargo).reduce((a,b)=>a+b,0)}
 function cargoValue(t,city){let v=0;for(const g in t.cargo)v+=t.cargo[g]*(S.prices[city||t.city][g]||GOODS[g].base);return v}
 function activeMembers(t){return t.members.filter(cid=>{const m=S.roster[cid];return m&&m.inj<=0})}
-function teamPower(t){return activeMembers(t).reduce((a,cid)=>{const c=CHARS[cid],m=S.roster[cid];return a+c.shoot+c.melee*0.5+c.def+m.lv*6},0)}
+function teamPower(t){return activeMembers(t).reduce((a,cid)=>{const cs=CS(cid),m=S.roster[cid];return a+cs.shoot+cs.melee*0.5+cs.def+m.lv*6},0)}
 /* ================= 士兵管理（配屬在每位角色底下，上限 3 名） ================= */
 const SOLDIER_BASE={pistol:{name:'手槍兵',fee:4000,sal:1200},rifle:{name:'步槍兵',fee:6000,sal:1800},sniper:{name:'狙擊兵',fee:12000,sal:3600},mg:{name:'機槍兵',fee:9000,sal:2800},blast:{name:'散彈兵',fee:8000,sal:2400},melee:{name:'格鬥兵',fee:5000,sal:1500}};
 function soldierKind(wid){if(wid==='b2')return{cls:'blast',name:'爆破兵'};if(wid==='katana')return{cls:'melee',name:'劍士'};const w=WEAPONS[wid]||WEAPONS.p1;const b=SOLDIER_BASE[w.cls]||SOLDIER_BASE.rifle;return{cls:w.cls,name:b.name}}
@@ -371,13 +372,19 @@ function soldierSalary(s){const base=s.wid==='b2'?3600:(SOLDIER_BASE[s.cls]||SOL
 function soldierSell(s){const fee=soldierFee(s);return Math.round(fee*(0.35+s.lv*0.5))}
 function ensureSoldiers(m){if(!m)return;if(!Array.isArray(m.soldiers))m.soldiers=[mkSoldier(m.weapon),mkSoldier(m.weapon),mkSoldier(m.weapon)];
  m.soldiers=m.soldiers.slice(0,3);m.soldiers.forEach(s=>{if(!s.wid)s.wid='p1';if(!s.cls)s.cls=(WEAPONS[s.wid]||WEAPONS.p1).cls;if(!s.name)s.name=soldierKind(s.wid).name;if(!s.lv||s.lv<1)s.lv=1;if(s.exp==null)s.exp=0})}
-function normalizeRoster(){if(S&&S.roster)Object.keys(S.roster).forEach(cid=>{const m=S.roster[cid];ensureSoldiers(m);if(m.ikki==null)m.ikki=false})}
+function normalizeRoster(){if(S&&S.roster)Object.keys(S.roster).forEach(cid=>{const m=S.roster[cid];ensureSoldiers(m);if(m.ikki==null)m.ikki=false;if(m.joinW==null)m.joinW=Math.max(0,W()-4);if(!m.bonus||typeof m.bonus!=='object')m.bonus={};if(m.ptag===undefined)m.ptag=null;if(m.ptag&&!PTAGS[m.ptag])m.ptag=null})}
 function normalizeState(){if(!S)return;
  if(!S.stats||typeof S.stats!=='object')S.stats={earned:0,spent:0,battles:0,wins:0,missionsDone:0,missionsFailed:0,missionsTaken:0,trades:0,tradeProfit:0,recruits:0,sieges:0,tourneyWins:0,repaid:0,collectorWins:0};
-['earned','spent','battles','wins','missionsDone','missionsFailed','missionsTaken','trades','tradeProfit','recruits','sieges','tourneyWins','repaid','collectorWins'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0});
+['earned','spent','battles','wins','missionsDone','missionsFailed','missionsTaken','trades','tradeProfit','recruits','sieges','tourneyWins','repaid','collectorWins','pquests'].forEach(k=>{if(S.stats[k]==null)S.stats[k]=0});
 if(!S.gear||typeof S.gear!=='object')S.gear={};
 Object.keys(S.gear).forEach(id=>{const g=S.gear[id];if(!g||typeof g!=='object'){delete S.gear[id];return}if(g.plus==null)g.plus=0;g.plus=clamp(Math.floor(g.plus),0,5);if(g.mod===undefined)g.mod=null;if(g.mod&&!MODS[g.mod])g.mod=null;if(g.spent==null)g.spent=0});
 if(S.ngp==null)S.ngp=false;if(S.clearRecorded==null)S.clearRecorded=false;
+if(!S.quests||typeof S.quests!=='object')S.quests={done:{},stage:{},cd:{},ready2:{},active:null};
+['done','stage','cd','ready2'].forEach(k=>{if(!S.quests[k]||typeof S.quests[k]!=='object')S.quests[k]={}});if(S.quests.active===undefined)S.quests.active=null;
+if(!S.bonds||typeof S.bonds!=='object')S.bonds={};
+Object.keys(S.bonds).forEach(k=>{S.bonds[k]=clamp(Math.floor(S.bonds[k]||0),0,10);if(!(S.bonds[k]>0))delete S.bonds[k]});
+if(S.base===undefined)S.base=null;
+if(S.base){if(!S.base.fac||typeof S.base.fac!=='object')S.base.fac={};['train','warehouse','infirm','dorm','workshop'].forEach(k=>{S.base.fac[k]=clamp(Math.floor(S.base.fac[k]||0),0,3)});if(S.base.build===undefined)S.base.build=null;if(S.base.downW==null)S.base.downW=0;if(S.base.moveW==null)S.base.moveW=0;if(S.base.lastDefW==null)S.base.lastDefW=-99;if(!CITIES[S.base.city])S.base=null}
  if(S.airship==null)S.airship=false;
  if(!S.tourney||typeof S.tourney!=='object')S.tourney={open:false,doneMonth:0,bracket:null};
  if(S.tourney.open==null)S.tourney.open=false;if(S.tourney.doneMonth==null)S.tourney.doneMonth=0;if(!('bracket' in S.tourney))S.tourney.bracket=null;
@@ -438,7 +445,12 @@ const ACH=[
  {id:'ngp_gear_start',name:'傳家寶',desc:'以裝備繼承開始繼承局',ngp:true},
  {id:'ngp_win',name:'二度自由',desc:'在繼承局中還清債務',ngp:true},
  {id:'ngp_S',name:'輪迴之巔',desc:'在繼承局中以 S 級評價還清債務',ngp:true},
- {id:'ngp_clears3',name:'三度春秋',desc:'累計通關 3 次',ngp:true}];
+ {id:'ngp_clears3',name:'三度春秋',desc:'累計通關 3 次',ngp:true},
+ {id:'pq_first',name:'知心夥伴',desc:'完成第一條傭兵個人任務'},
+ {id:'pq_10',name:'團員的心',desc:'完成 10 條傭兵個人任務'},
+ {id:'pq_all',name:'全員物語',desc:'完成全 42 位傭兵的個人任務'},
+ {id:'bond_max',name:'生死之交',desc:'任一對傭兵羈絆達到 10 級'},
+ {id:'base_home',name:'安營紮寨',desc:'購置傭兵團基地'}];
 function unlockAch(id){if(!ACH.some(a=>a.id===id))return;META=loadMeta();if(META.ach[id])return;META.ach[id]=Date.now();saveMeta(META);achToast(id)}
 function achToast(id){const a=ACH.find(x=>x.id===id);if(!a)return;try{const box=document.getElementById('ach-toasts');if(!box)return;const el=document.createElement('div');el.className='ach-toast';el.innerHTML=`🏆 成就達成：<b>${a.name}</b>`;box.appendChild(el);setTimeout(()=>{el.classList.add('ach-toast-out');setTimeout(()=>{try{el.remove()}catch(e){}},450)},3000)}catch(e){}}
 function checkAch(){if(!S)return;const st=S.stats;if(!st)return;
@@ -463,7 +475,8 @@ function checkAch(){if(!S)return;const st=S.stats;if(!st)return;
  if(st.wins>=30)unlockAch('wins30');
  if(S.cash>=2000000)unlockAch('rich');
  if(S.rep>=700)unlockAch('rep700');
- if(S.teams&&S.teams.length>=6)unlockAch('teams6')}
+ if(S.teams&&S.teams.length>=6)unlockAch('teams6');
+ if((st.pquests||0)>=1)unlockAch('pq_first');if((st.pquests||0)>=10)unlockAch('pq_10');if((st.pquests||0)>=42)unlockAch('pq_all')}
 function rankOf(){if(!S||S.ending!=='win')return null;let g=S.month<=12?0:S.month<=20?1:S.month<=28?2:3;if(S.cash>=2000000&&g>0)g--;return['S','A','B','C'][g]}
 function collectGearList(){const ids=new Set();for(const id in S.inv)if(S.inv[id]>0)ids.add(id);Object.values(S.roster).forEach(m=>{if(m.weapon)ids.add(m.weapon);if(m.armor&&m.armor!=='a0')ids.add(m.armor)});
  return[...ids].filter(id=>WEAPONS[id]||ARMORS[id]).map(id=>{const g=(S.gear&&S.gear[id])||{};return{id,plus:g.plus||0,mod:g.mod||null,spent:g.spent||0}})}
@@ -490,6 +503,7 @@ function statsHTML(){const st=S.stats;const tot=(st.missionsDone||0)+(st.mission
  <tr><td>貿易淨利</td><td>${fmt(st.tradeProfit||0)}</td></tr>
  <tr><td>招募人數</td><td>${st.recruits||0} 人</td></tr>
  <tr><td>攻城完成</td><td>${st.sieges||0} 次</td></tr>
+ <tr><td>個人任務完成</td><td>${st.pquests||0} / 42</td></tr>
  <tr><td>累計償還</td><td>${fmt(st.repaid||0)}</td></tr>
  <tr><td>剩餘現金</td><td>${fmt(S.cash)}</td></tr></table>`}
 function effRate(){return diff().rate+(S&&S.ngp?0.005:0)}
@@ -599,9 +613,9 @@ function alertModal(msg,cb){MODCB=cb||null;showModal(`<p class="my-2" style="lin
 /* ================= 共用渲染 ================= */
 function face(cid,sz){sz=sz||54;const src=PORTRAITS[cid];if(src)return `<img src="${src}" style="width:${sz}px;height:${sz}px;object-fit:cover;border-radius:6px;border:2px solid #5a76a8" alt="">`;return `<span style="display:inline-flex;width:${sz}px;height:${sz}px;align-items:center;justify-content:center;background:#22335a;border:2px solid #5a76a8;border-radius:6px;font-weight:900">${esc((CHARS[cid]?CHARS[cid].name:'?')[0])}</span>`}
 function hpbar(m,c){const mx=CHARS[m.cid].hp+(m.lv-1)*6;const p=clamp(m.hp/mx*100,0,100);return `<div class="hpbar ${p<35?'low':''}"><i style="width:${p}%"></i></div>`}
-function memberLine(cid,opts){opts=opts||{};const m=S.roster[cid],c=CHARS[cid];if(!m)return'';
+function memberLine(cid,opts){opts=opts||{};const m=S.roster[cid],c=CHARS[cid];if(!m)return'';const cs=CS(cid);
  return `<div class="flex gap-2 items-center py-1">${face(cid,44)}<div class="flex-1 min-w-0"><div><b>${esc(c.name)}</b> <span class="muted">${esc(c.title)} Lv.${m.lv}</span>${m.inj>0?` <span class="chip" style="border-color:#c46a5a;color:#ffab9e">負傷 ${m.inj} 週</span>`:''}</div>
- <div class="small muted">HP ${Math.ceil(m.hp)}/${c.hp+(m.lv-1)*6}・射${c.shoot} 格${c.melee} 防${c.def} 敏${c.agi} 魅${c.cha} 運${c.luk}・士氣 ${m.morale}</div>${hpbar(m,c)}</div></div>`}
+ <div class="small muted">HP ${Math.ceil(m.hp)}/${c.hp+(m.lv-1)*6}・射${cs.shoot} 格${cs.melee} 防${cs.def} 敏${cs.agi} 魅${cs.cha} 運${cs.luk}・士氣 ${m.morale}</div>${hpbar(m,c)}</div></div>`}
 function headerHTML(){const t=repTier();return `<div class="stickyTop"><div class="win" style="padding:8px 10px"><div class="flex flex-wrap items-center gap-x-3 gap-y-1">
  <b class="gold" style="font-size:1.05rem">💰 高報酬戰將・加強版</b>
  <span class="pixel">📅 第 ${S.month} 月 第 ${S.week} 週</span>
@@ -644,6 +658,7 @@ function render(){
  else if(VIEW==='bank')body=bankHTML();
  else if(VIEW==='inn')body=innHTML();
  else if(VIEW==='teams')body=teamsHTML();
+ else if(VIEW==='base')body=baseHTML();
  else if(VIEW==='ending')body=endingHTML();
  app.innerHTML=headerHTML()+body+(VIEW==='ending'?'':cmdbarHTML());
 }
@@ -693,6 +708,7 @@ function openLoadModal(){showModal(`<h3 class="gold" style="font-weight:900">�
 function openMissionsModal(){const act=Object.values(S.missions).filter(m=>m.state==='taken');
  showModal(`<h3 class="gold" style="font-weight:900">📜 進行中任務</h3>
  ${act.length?act.map(m=>{const t=S.teams[m.teamIdx];const next=['letter','escort'].includes(m.type)?(t&&t.travel?`行軍中（剩 ${t.travel.weeksLeft} 週），按「結束本週」推進，抵達自動完成。`:'按「結束本週」推進時間。'):`回到 ${CITIES[m.from].name} 公會最上方「⚔️ 待出擊任務」，點紅色「出擊」。`;return `<div class="win2 my-1"><b>${MTYPES[m.type].icon} ${MTYPES[m.type].name}</b> <span class="chip">${TIERS[m.tier].name}級</span> 報酬 <b class="gold">${fmt(m.reward)}</b><br><span class="muted">${CITIES[m.from].name} → ${CITIES[m.to].name}・負責：${t?esc(t.name):'—'}・期限：第 ${Math.floor(m.deadlineW/4)+1} 月 第 ${m.deadlineW%4+1} 週${W()>m.deadlineW?' <span class="red">已逾期！</span>':''}</span><br><span class="small gold">▶ 下一步：${next}</span></div>`}).join(''):'<p class="muted my-2">目前沒有進行中的任務。</p>'}
+ <h3 class="gold mt-3" style="font-weight:900">💌 個人委託（${S.stats.pquests||0}／42 完成）</h3>${pqListHTML()}
  <h3 class="gold mt-3" style="font-weight:900">📊 本局戰績</h3>${statsHTML()}
  <h3 class="gold mt-3" style="font-weight:900">🗒️ 團務紀錄</h3><div class="logbox" style="height:150px">${S.log.map(l=>`<div>${esc(l)}</div>`).join('')}</div>
  <button class="btn btn-gold w-full mt-2" onclick="closeModal()">關閉</button>`)}
@@ -813,17 +829,18 @@ function mapHTML(){
   <div style="width:100%;max-width:340px" class="w-full lg:w-[340px]">${side}<div class="mt-2">${teamList}</div>${warPanel()}</div></div>`;
 }
 function setStance(i,v){S.teams[i].stance=v;sfx('click');render()}function cityHTML(){const cid=SEL.facCity,c=CITIES[cid];const here=teamsAt(cid);
- return `<div class="win mt-2"><div class="flex items-center gap-2 flex-wrap"><h2 style="font-size:1.25rem;font-weight:900">${esc(c.name)}</h2><span class="chip">${FACTIONS[c.fac].name}</span> ${facChip(cid)}
+ return `<div class="win mt-2"><div class="flex items-center gap-2 flex-wrap"><h2 style="font-size:1.25rem;font-weight:900">${esc(c.name)}</h2><span class="chip">${FACTIONS[c.fac].name}</span> ${facChip(cid)}${S.base&&S.base.city===cid?'<span class="chip" style="border-color:#c9a227;color:#ffd94d">🏠 團基地</span>':''}
   <span class="muted">駐紮小隊：${here.length?here.map(x=>esc(x.t.name)).join('、'):'無'}</span><span class="flex-1"></span>
- <button class="btn btn-sm" onclick="VIEW='map';render()">🗺️ 回地圖</button></div>  ${cityEventHTML(cid,here)}
+ <button class="btn btn-sm" onclick="VIEW='map';render()">🗺️ 回地圖</button></div>  ${cityEventHTML(cid,here)}${pqCityHTML(cid,here)}
   ${(here.length&&!S.occ[cid]&&!(S.plague&&S.plague.city===cid))?`<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
-  ${[['tavern','🍺 傭兵酒館','招募新成員'],['guild','📜 任務公會','接任務賺報酬'],['shop','🛒 裝備商店','買賣武器護甲'],['trade','⚖️ 貿易所','低買高賣跑商'],['bank','🏦 銀行','查詢與償還債務'],['inn','🛏️ 旅店','休整恢復體力'],['work','🧱 打工據點','修城牆／賣藝賺外快'],...(cid==='balka'?[['black','🕶️ 黑市','稀有裝備・高價・小心假貨']]:[]),...((S.tourney&&S.tourney.open)?[['tourney','🏟️ 武術大會','單挑淘汰賽・獎金']]:[])].map(([v,n,d])=>`<button class="btn" style="min-height:64px" onclick="VIEW='${v}';render()"><div>${n}</div><div class="small muted">${d}</div></button>`).join('')}  </div>`:`<p class="muted mt-3">${S.occ[cid]?'☠️ 本城已被叛軍佔領，設施停擺。先到公會接「🚩 奪回城市」任務光復本城！':(S.plague&&S.plague.city===cid)?'🦠 本城因瘟疫封城中，設施暫停營業，小隊也無法離城。':'目前沒有小隊駐紮在此城。先從「隊伍編成」把小隊移動到這裡，才能使用設施。'}</p>`}
+  ${[['tavern','🍺 傭兵酒館','招募新成員'],['guild','📜 任務公會','接任務賺報酬'],['shop','🛒 裝備商店','買賣武器護甲'],['trade','⚖️ 貿易所','低買高賣跑商'],['bank','🏦 銀行','查詢與償還債務'],['inn','🛏️ 旅店','休整恢復體力'],['work','🧱 打工據點','修城牆／賣藝賺外快'],['base','🏠 傭兵基地','購置／經營團據點'],...(cid==='balka'?[['black','🕶️ 黑市','稀有裝備・高價・小心假貨']]:[]),...((S.tourney&&S.tourney.open)?[['tourney','🏟️ 武術大會','單挑淘汰賽・獎金']]:[])].map(([v,n,d])=>`<button class="btn" style="min-height:64px" onclick="VIEW='${v}';render()"><div>${n}</div><div class="small muted">${d}</div></button>`).join('')}  </div>`:`<p class="muted mt-3">${S.occ[cid]?'☠️ 本城已被叛軍佔領，設施停擺。先到公會接「🚩 奪回城市」任務光復本城！':(S.plague&&S.plague.city===cid)?'🦠 本城因瘟疫封城中，設施暫停營業，小隊也無法離城。':'目前沒有小隊駐紮在此城。先從「隊伍編成」把小隊移動到這裡，才能使用設施。'}</p>`}
  </div>`;
 }
 function facHead(title){const c=CITIES[SEL.facCity];return `<div class="win mt-2"><div class="flex items-center gap-2 flex-wrap"><h2 style="font-size:1.15rem;font-weight:900">${title}</h2><span class="chip">${esc(c.name)}</span><span class="flex-1"></span><button class="btn btn-sm" onclick="VIEW='city';render()">↩ 回城市</button></div>`}
 /* ================= 酒館 ================= */
 function tavernHTML(){const city=SEL.facCity;const cands=tavernCandidates(city);
  let h=facHead('🍺 傭兵酒館')+`<p class="muted small">本週在 ${esc(CITIES[city].name)} 酒館出沒的傭兵（每週更換）。名冊上限 ${ROSTER_CAP} 人，目前 ${Object.keys(S.roster).length} 人。</p>`;
+ const pqAv=Object.keys(S.roster).filter(x=>pqAvailable(x));if(pqAv.length)h+=`<p class="small gold my-1">💌 ${pqAv.map(x=>CHARS[x].name).join('、')} 似乎有心事想找你談（到其小隊所在城市畫面的「個人委託」接取）。</p>`;
  if(!cands.length)h+=`<p class="muted my-3">所有傭兵都已招募完畢。</p>`;
  h+=cands.map(cid=>{const c=CHARS[cid];const afford=S.cash>=c.sign;
   return `<div class="win2 my-2"><div class="flex gap-2">${face(cid,64)}<div class="flex-1"><b style="font-size:1.02rem">${esc(c.name)}</b> <span class="muted">${esc(c.title)}</span> ${c.tags.map(t=>`<span class="chip tag">${t}</span>`).join('')}
@@ -849,11 +866,12 @@ function missionDesc(m){return {letter:m.to!==m.from?`把密件安全送到 ${CI
  defense:`${CITIES[m.from].name} 據點將遭到 ${m.waves} 波攻勢，守住它。`,
  assault:`攻入 ${CITIES[m.from].name} 的${ENEMY_KINDS[m.kind].name}據點，殲滅守軍。`,
  siege:`🏯 攻城戰：三階段作戰——第一階段野外接敵、第二階段突破城門、第三階段本陣決戰。敵勢強大，報酬豐厚。`,
- retake:`🚩 ${CITIES[m.from].name} 已被叛軍佔領！兩階段奪回戰——先清剿城外叛軍、再攻入城內本陣。光復後城防重建、勢力關係提升。`}[m.type]}
+ retake:`🚩 ${CITIES[m.from].name} 已被叛軍佔領！兩階段奪回戰——先清剿城外叛軍、再攻入城內本陣。光復後城防重建、勢力關係提升。`,
+ local:`🏘️ ${CITIES[m.from].name} 居民與商會的聯合委託：幫基地打好地方關係，完成與該勢力關係 +6。`}[m.type]}
 let LAST_ACCEPT=null;
 function guildHTML(){const city=SEL.facCity;let h=facHead('📜 任務公會');
  if(LAST_ACCEPT&&LAST_ACCEPT.city===city)h+=`<div class="win2 my-2" style="border-color:#c9a227"><b class="gold">✅ ${esc(LAST_ACCEPT.text)}</b></div>`;
- const taken=Object.values(S.missions).filter(m=>m.state==='taken'&&m.from===city&&['hunt','defense','assault','siege','retake'].includes(m.type));
+ const taken=Object.values(S.missions).filter(m=>m.state==='taken'&&m.from===city&&['hunt','defense','assault','siege','retake','local'].includes(m.type));
  if(taken.length){h+='<h3 class="gold mt-2" style="font-weight:900">⚔️ 待出擊任務（接案後在這裡執行）</h3><p class="small muted">點任務卡上的紅色「⚔️ 出擊」就開打；負責小隊須在本城待命，按鈕才會亮。</p>'+taken.map(m=>{const t=S.teams[m.teamIdx];const ready=t&&!t.travel&&t.city===city&&activeMembers(t).length>0;
   return missionCard(m,`<span class="small muted">負責：${t?esc(t.name):'—'}</span> <button class="btn btn-red btn-sm" ${ready?'':'disabled'} onclick="startMissionBattle('${m.id}')">⚔️ 出擊</button>`) }).join('')}
  const board=(S.boards[city]||[]).map(id=>S.missions[id]).filter(m=>m&&m.state==='open');
@@ -862,7 +880,8 @@ function guildHTML(){const city=SEL.facCity;let h=facHead('📜 任務公會');
   h+=`<div class="win2 my-2" style="border-color:#c46a5a"><b class="red">☠️ 本城已被叛軍佔領</b><div class="small muted">一般任務停擺，只開放奪回任務。光復後本城城防重建至 65、與 ${FACTIONS[CITIES[city].fac].name} 關係 +3。</div></div>`;
   if(rm.state==='open')h+=missionCard(rm,`<button class="btn btn-gold btn-sm" onclick="acceptModal('${rm.id}')">接案</button>`)}
  else if(relOf(CITIES[city].fac)<20){h+=`<p class="red my-2">🚫 ${FACTIONS[CITIES[city].fac].name} 對傭兵團的關係過低（目前 ${Math.round(relOf(CITIES[city].fac))}），本城公會拒絕發案。改善方法：在本城「🧱 打工據點」修城牆（關係 +1／次）、或完成該勢力其他城市的軍事任務。</p>`}
- else h+=board.length?board.map(m=>missionCard(m,`<button class="btn btn-gold btn-sm" onclick="acceptModal('${m.id}')">接案</button>`)).join(''):'<p class="muted my-2">本週暫無新任務，下週再來。</p>';
+ else{if(S.base&&S.base.city===city){const lm=ensureLocalMission(city);if(lm.state==='open')h+='<h3 class="gold mt-2" style="font-weight:900">🏘️ 地方委託（基地所在城・關係加成高）</h3>'+missionCard(lm,`<button class="btn btn-gold btn-sm" onclick="acceptModal('${lm.id}')">接案</button>`)}
+  h+=board.length?board.map(m=>missionCard(m,`<button class="btn btn-gold btn-sm" onclick="acceptModal('${m.id}')">接案</button>`)).join(''):'<p class="muted my-2">本週暫無新任務，下週再來。</p>'}
  return h+'</div>';
 }
 let MODM=null;
@@ -876,8 +895,8 @@ function acceptModal(mid){const m=S.missions[mid];if(!m)return;MODM={mid,teamIdx
  <p id="acc-hint" class="red small" style="min-height:1.2em"></p><div class="flex gap-2 mt-3"><button class="btn btn-gold flex-1" ${elig.length?'':'disabled'} onclick="doAccept()">確認接案</button><button class="btn flex-1" onclick="closeModal()">取消</button></div>`);
 }
 function doNegotiate(){const m=S.missions[MODM.mid];if(!m||m.negotiated)return;if(MODM.teamIdx<0){alertModal('請先選擇負責小隊。');return}
- const t=S.teams[MODM.teamIdx];const cha=leaderCha(t);const chance=clamp(35+cha*0.55,20,92);
- if(Math.random()*100<chance){const mul=rnd(1.10,1.25);m.reward=Math.round(m.reward*mul/100)*100;sfx('coin');log(`${t.name} 議價成功，${MTYPES[m.type].name}報酬提高至 ${fmt(m.reward)}。`)}
+ const t=S.teams[MODM.teamIdx];const cha=leaderCha(t);const chance=clamp(35+cha*0.55+(t.members.some(cid=>ptagOf(cid)==='charmer')?8:0)+teamBondTrade(t)*4,20,95);
+ if(Math.random()*100<chance){const mul=rnd(1.10,1.25)+teamBondTrade(t)*0.03;m.reward=Math.round(m.reward*mul/100)*100;sfx('coin');log(`${t.name} 議價成功，${MTYPES[m.type].name}報酬提高至 ${fmt(m.reward)}。`)}
  else{m.reward=Math.round(m.reward*0.9/100)*100;log(`${t.name} 議價失敗，委託人把報酬壓到 ${fmt(m.reward)}。`)}
  m.negotiated=true;const el=$('#neg-reward');if(el)el.textContent=fmt(m.reward);render()}
 function doAccept(){const m=S.missions[MODM.mid];if(!m)return;if(MODM.teamIdx<0){const hh=document.getElementById('acc-hint');if(hh)hh.textContent='請先點選負責的小隊';return;}const t=S.teams[MODM.teamIdx];
@@ -890,7 +909,7 @@ function shopHTML(){if(SEL.shopTab==='forge')return forgeHTML();let h=facHead('�
  const row=(kind,id,name,desc,price)=>{const inv=S.inv[id]||0;return `<tr><td><b>${name}</b><br><span class="muted small">${desc}</span></td><td class="gold">${fmt(price)}</td><td>${inv}</td>
  <td><button class="btn btn-sm btn-gold" ${S.cash>=price?'':'disabled'} onclick="buyItem('${id}',${price})">買</button> ${inv?`<button class="btn btn-sm" onclick="sellItem('${id}',${price})">賣</button>`:''}</td></tr>`};
  h+=`<h3 class="gold mt-1" style="font-weight:900">武器</h3><table class="tb"><tr><th>名稱</th><th>價格</th><th>庫存</th><th></th></tr>
- ${Object.keys(WEAPONS).filter(id=>id!=='fang'&&!WEAPONS[id].black).map(id=>{const w=WEAPONS[id];return row('w',id,`${w.name}${gearTag(id)}（${WCLS[w.cls]}）`,`傷害 ${w.dmg}・射程 ${w.range}・射速 ${w.cd}秒・命中 ${w.acc}${w.splash?'・濺射':''}`,w.price)}).join('')}</table>`;
+ ${Object.keys(WEAPONS).filter(id=>id!=='fang'&&!WEAPONS[id].black&&!WEAPONS[id].pq).map(id=>{const w=WEAPONS[id];return row('w',id,`${w.name}${gearTag(id)}（${WCLS[w.cls]}）`,`傷害 ${w.dmg}・射程 ${w.range}・射速 ${w.cd}秒・命中 ${w.acc}${w.splash?'・濺射':''}`,w.price)}).join('')}</table>`;
  h+=`<h3 class="gold mt-3" style="font-weight:900">護甲</h3><table class="tb"><tr><th>名稱</th><th>價格</th><th>庫存</th><th></th></tr>
  ${Object.keys(ARMORS).filter(id=>id!=='a0').map(id=>{const a=ARMORS[id];return row('a',id,a.name+gearTag(id),`防禦 +${a.def}${a.agi?`・機敏 ${a.agi}`:''}`,a.price)}).join('')}</table>`;
  h+=`<h3 class="gold mt-3" style="font-weight:900">輔助裝備／補給</h3><table class="tb"><tr><th>名稱</th><th>價格</th><th>庫存</th><th></th></tr>
@@ -933,7 +952,7 @@ function effArmor(id){const a=ARMORS[id];if(!a)return ARMORS.a0;const g=S?gearOf
 function sellValue(id,price){const g=S?gearOf(id):{spent:0};return Math.round(price*0.6+(g.spent||0)*0.3)}
 function gearCleanup(id){if(!S||!S.gear||!S.gear[id])return;if((S.inv[id]||0)>0)return;const used=Object.values(S.roster).some(m=>m.weapon===id||m.armor===id||m.item===id);if(!used)delete S.gear[id]}
 function forgeHTML(){const balka=SEL.facCity==='balka';let h=facHead('🔨 工房')+`<div class="flex gap-2 my-1"><button class="btn btn-sm" onclick="SEL.shopTab='shop';render()">🛒 商店</button><button class="btn btn-sm btn-gold">🔨 工房</button></div>
-<p class="muted small">強化武器與護甲至 +5：每級主屬 +8%（武器傷害／護甲防禦），費用＝裝備售價 × 倍率（+1：25%／+2：40%／+3：65%／+4：100%／+5：150%）；+3 起有失敗率（10%／20%／30%），<b>失敗只損失費用、不損毀裝備</b>。強化後賣價加計已投入強化費的 30%。強化與改造狀態會跟著裝備走（換裝、存檔、二周目繼承都不遺失）。現金 <b class="gold">${fmt(S.cash)}</b></p>`;
+<p class="muted small">強化武器與護甲至 +5：每級主屬 +8%（武器傷害／護甲防禦），費用＝裝備售價 × 倍率（+1：25%／+2：40%／+3：65%／+4：100%／+5：150%）；+3 起有失敗率（10%／20%／30%），<b>失敗只損失費用、不損毀裝備</b>。強化後賣價加計已投入強化費的 30%。強化與改造狀態會跟著裝備走（換裝、存檔、二周目繼承都不遺失）。${effFacLv('workshop')?`基地工坊 Lv.${effFacLv('workshop')} 運作中：強化費用 −${effFacLv('workshop')*8}%。`:''}現金 <b class="gold">${fmt(S.cash)}</b></p>`;
  const seen=new Set(),owned=[];
  for(const id in S.inv)if(S.inv[id]>0&&!seen.has(id)){seen.add(id);owned.push(id)}
  Object.values(S.roster).forEach(m=>{[m.weapon,m.armor].forEach(id=>{if(id&&id!=='a0'&&!seen.has(id)){seen.add(id);owned.push(id)}})});
@@ -944,14 +963,14 @@ function forgeHTML(){const balka=SEL.facCity==='balka';let h=facHead('🔨 工�
  return h+'</div>'}
 function forgeRow(id,balka){const isW=!!WEAPONS[id];const base=isW?WEAPONS[id]:ARMORS[id];const g=gearOf(id);const eff=isW?effWeapon(id):effArmor(id);
  const stat=isW?`傷害 ${base.dmg} → <b class="gold">${eff.dmg}</b>・命中 ${eff.acc}・暴擊 ${eff.crit}・冷卻 ${eff.cd} 秒`:`防禦 ${base.def} → <b class="gold">${eff.def}</b>・機敏 ${eff.agi}`;
- let btn='';if(g.plus>=5)btn='<span class="chip">已達 +5 上限</span>';else{const L=g.plus+1;const cost=Math.round(base.price*ENH_MULT[L]);btn=`<button class="btn btn-sm btn-gold" ${S.cash>=cost?'':'disabled'} onclick="enhanceItem('${id}')">強化 → +${L}（${fmt(cost)}${ENH_FAIL[L]?`・失敗率 ${ENH_FAIL[L]}%`:''}）</button>`}
+ let btn='';if(g.plus>=5)btn='<span class="chip">已達 +5 上限</span>';else{const L=g.plus+1;const cost=enhCost(id,L);btn=`<button class="btn btn-sm btn-gold" ${S.cash>=cost?'':'disabled'} onclick="enhanceItem('${id}')">強化 → +${L}（${fmt(cost)}${ENH_FAIL[L]?`・失敗率 ${ENH_FAIL[L]}%`:''}）</button>`}
  let modHtml='';
  if(balka){const kind=isW?'w':'a';const cur=g.mod?MODS[g.mod]:null;
   modHtml=`<div class="small mt-1">改造：${cur?`<b>${cur.name}</b>（${cur.desc}） <button class="btn btn-sm" ${S.cash>=5000?'':'disabled'} onclick="removeMod('${id}')">拆除（5,000）</button>`:'<span class="muted">無</span>'}
   <span class="inline-flex gap-1 flex-wrap">${Object.keys(MODS).filter(mid=>(MODS[mid].kind===kind||MODS[mid].kind==='wa')&&mid!==g.mod).map(mid=>`<button class="btn btn-sm" ${S.cash>=MODS[mid].price?'':'disabled'} onclick="buyMod('${id}','${mid}')">${MODS[mid].name} ${fmt(MODS[mid].price)}</button>`).join(' ')}</span>
   <div class="muted small">改造件：${Object.keys(MODS).filter(mid=>MODS[mid].kind===kind||MODS[mid].kind==='wa').map(mid=>`${MODS[mid].name}（${MODS[mid].desc}）`).join('、')}。每件裝備限裝 1 種；黑市貨源約一成機率是假貨（錢貨兩失）。</div></div>`}
  return `<div class="win2 my-1"><b>${gearName(id)}</b> <span class="muted small">${isW?WCLS[base.cls]:'護甲'}・售價 ${fmt(base.price)}・庫存 ${S.inv[id]||0}${g.spent?`・已投入強化 ${fmt(g.spent)}`:''}</span><br><span class="small">${stat}</span> ${btn}${modHtml}</div>`}
-function enhanceItem(id){const base=WEAPONS[id]||ARMORS[id];if(!base)return;if(!S.gear)S.gear={};if(!S.gear[id])S.gear[id]={plus:0,mod:null,spent:0};const g=S.gear[id];if(g.plus>=5)return;const L=g.plus+1;const cost=Math.round(base.price*ENH_MULT[L]);if(S.cash<cost)return;S.cash-=cost;g.spent+=cost;S.stats.spent=(S.stats.spent||0)+cost;
+function enhanceItem(id){const base=WEAPONS[id]||ARMORS[id];if(!base)return;if(!S.gear)S.gear={};if(!S.gear[id])S.gear[id]={plus:0,mod:null,spent:0};const g=S.gear[id];if(g.plus>=5)return;const L=g.plus+1;const cost=enhCost(id,L);if(S.cash<cost)return;S.cash-=cost;g.spent+=cost;S.stats.spent=(S.stats.spent||0)+cost;
  if(Math.random()*100<ENH_FAIL[L]){log(`🔨 ${itemName(id)} 強化 +${L} 失敗！損失 ${fmt(cost)}（裝備無損）。`);alertModal(`🔨 <b>強化失敗</b><br><span class="small">${itemName(id)} 挑戰 +${L} 失敗，工房費 ${fmt(cost)} 沒了，但裝備完好無損。</span>`)}
  else{g.plus=L;log(`🔨 ${itemName(id)} 強化成功：+${L}！`);sfx('win');unlockAch('enhance1');if(L>=5)unlockAch('enhance5')}
  autosave();render()}
@@ -988,7 +1007,7 @@ function tradeHTML(){const city=SEL.facCity;const here=S.teams.map((t,i)=>({t,i}
  return h+'</div>';
 }
 function tradeBuy(g,q,price){const t=S.teams[SEL.tradeTeam];q=Math.min(q,cargoCap(t)-cargoUsed(t),Math.floor(S.cash/price));if(q<=0)return;S.cash-=q*price;S.stats.spent=(S.stats.spent||0)+q*price;if(!t.cargoCost)t.cargoCost={};t.cargoCost[g]=(t.cargoCost[g]||0)+q*price;t.cargo[g]=(t.cargo[g]||0)+q;S.stats.trades++;sfx('coin');autosave();render()}
-function tradeSell(g,q,price){const t=S.teams[SEL.tradeTeam];const has=t.cargo[g]||0;if(!has)return;if(q===0||q>has)q=has;const rev=q*price;S.cash+=rev;S.stats.earned=(S.stats.earned||0)+rev;if(!t.cargoCost)t.cargoCost={};const cost=Math.round((t.cargoCost[g]||0)/has*q);S.stats.tradeProfit=(S.stats.tradeProfit||0)+(rev-cost);t.cargoCost[g]=Math.max(0,(t.cargoCost[g]||0)-cost);t.cargo[g]-=q;if(!t.cargo[g]){delete t.cargo[g];delete t.cargoCost[g]}S.stats.trades++;checkAch();sfx('coin');autosave();render()}
+function tradeSell(g,q,price){const t=S.teams[SEL.tradeTeam];const has=t.cargo[g]||0;if(!has)return;if(q===0||q>has)q=has;const rev=q*price;S.cash+=rev;S.stats.earned=(S.stats.earned||0)+rev;if(!t.cargoCost)t.cargoCost={};const cost=Math.round((t.cargoCost[g]||0)/has*q);S.stats.tradeProfit=(S.stats.tradeProfit||0)+(rev-cost);if(rev-cost>0&&teamHasTag(t,'greed')){const gb=Math.round((rev-cost)*0.08);S.cash+=gb;S.stats.earned=(S.stats.earned||0)+gb;S.stats.tradeProfit+=gb}t.cargoCost[g]=Math.max(0,(t.cargoCost[g]||0)-cost);t.cargo[g]-=q;if(!t.cargo[g]){delete t.cargo[g];delete t.cargoCost[g]}S.stats.trades++;checkAch();sfx('coin');autosave();render()}
 /* ================= 武術大會（每 3 個月，單挑淘汰賽） ================= */
 const TOURNEY_NAMES=['鐵腕喬','獨臂辛','快槍露西','石頭阿剛','影子梅','巨漢巴頓','笑面虎何','冷箭齊','拳王雷諾','夜叉姬','銅皮韋','疾風蘭'];
 function simDuel(a,b){const A={name:a.name,hp:a.hp,atk:a.atk,def:a.def,agi:a.agi},B={name:b.name,hp:b.hp,atk:b.atk,def:b.def,agi:b.agi};
@@ -1075,7 +1094,7 @@ function doRest(i){const t=S.teams[i];const cost=t.members.length*600;if(S.cash<
 /* ================= 隊伍編成 ================= */
 function equipOptions(cid,slot){
  const m=S.roster[cid];let cur,pool=[];
- if(slot==='weapon'){cur=m.weapon;pool=Object.keys(WEAPONS).filter(id=>id!=='fang'&&(S.inv[id]||0)>0)}
+ if(slot==='weapon'){cur=m.weapon;pool=Object.keys(WEAPONS).filter(id=>id!=='fang'&&(S.inv[id]||0)>0&&!(WEAPONS[id].owner&&WEAPONS[id].owner!==cid))}
  else if(slot==='armor'){cur=m.armor;pool=Object.keys(ARMORS).filter(id=>(S.inv[id]||0)>0)}
  else{cur=m.item||'';pool=Object.keys(PASSIVES).filter(id=>(S.inv[id]||0)>0)}
  const nameOf=id=>slot==='weapon'?`${WEAPONS[id].name}${gearTag(id)}（${WCLS[WEAPONS[id].cls]} 傷${effWeapon(id).dmg}）`:slot==='armor'?`${ARMORS[id].name}${gearTag(id)}（防+${effArmor(id).def}）`:id?`${PASSIVES[id].name}`:'無';
@@ -1087,6 +1106,7 @@ function equipOptions(cid,slot){
 }
 function setEquip(cid,slot,val){const m=S.roster[cid];if(!m)return;const cur=slot==='weapon'?m.weapon:slot==='armor'?m.armor:(m.item||'');
  if(val===cur){render();return}
+ if(slot==='weapon'&&val&&WEAPONS[val]&&WEAPONS[val].owner&&WEAPONS[val].owner!==cid)return;
  if(val&&val!=='a0'){if(!(S.inv[val]>0))return;S.inv[val]--}
  if(cur&&cur!=='a0')S.inv[cur]=(S.inv[cur]||0)+1;
  if(slot==='weapon')m.weapon=val;else if(slot==='armor')m.armor=val;else m.item=val||null;
@@ -1112,7 +1132,8 @@ function teamsHTML(){
    <select onchange="setEquip('${cid}','armor',this.value)">${equipOptions(cid,'armor')}</select>
    <select onchange="setEquip('${cid}','item',this.value)">${equipOptions(cid,'item')}</select>
    ${leaderOf(t)===cid?`<button class="btn btn-sm ${m.ikki?'btn-gold':''}" onclick="toggleIkki('${cid}')" title="一騎討：隊長出戰被擊倒時只會被擊退，絕不陣亡">⚔️ 一騎討${m.ikki?'・開':''}</button>`:''}<button class="btn btn-sm btn-red" onclick="removeMember(${i},'${cid}')">移出</button></div>
-   <div class="small muted">熟練度：${Object.keys(m.prof).filter(k=>m.prof[k]>=15).map(k=>`${WCLS[k]} ${Math.floor(m.prof[k])}`).join('、')||'尚無專長'}・擊破 ${m.kills}・月薪 ${fmt(CHARS[cid].salary)}</div>${soldierHTML(cid)}</div>`});
+   <div class="small muted">熟練度：${Object.keys(m.prof).filter(k=>m.prof[k]>=15).map(k=>`${WCLS[k]} ${Math.floor(m.prof[k])}`).join('、')||'尚無專長'}・擊破 ${m.kills}・月薪 ${fmt(CHARS[cid].salary)}</div>${memberExtraHTML(cid)}${soldierHTML(cid)}</div>`});
+  h+=bondHTML(t);
   if(!t.travel&&t.members.length<6&&unassigned.length)h+=`<div class="flex gap-2 mt-1"><select id="add-${i}">${unassigned.map(cid=>`<option value="${cid}">${esc(CHARS[cid].name)}（${esc(CHARS[cid].title)}）</option>`).join('')}</select><button class="btn btn-sm btn-gold" onclick="addMember(${i})">加入小隊</button></div>`;
   h+='</div>'});
  const un=Object.keys(S.roster).filter(cid=>teamOf(cid)===-1);
@@ -1164,11 +1185,12 @@ function stepTravel(i){const t=S.teams[i];if(!t||!t.travel)return;const tr=t.tra
  if(cargoUsed(t)>0)rate=Math.max(rate,0.10+Math.min(0.18,cargoValue(t,tr.from)/3000000));
  if(t.stance==='alert')rate*=0.45;if(t.stance==='seek')rate*=1.7;
  if(S.ev&&S.ev.tank)rate*=0.5;
+ if(teamHasTag(t,'swift'))rate*=0.8;
  if(tr.mode!=='air'&&Math.random()<rate){
   const ek=m?m.kind:'bandit';
   startBattle({kind:'ambush',enemyKind:ek==='beast'?'bandit':ek,power:40+S.month*3+irnd(0,25),teamIdx:i,
    title:`${t.name} 途中遇襲！`,
-   onDone(res){if(res==='win'){const loot=irnd(8000,30000)+S.month*600;S.cash+=loot;log(`${t.name} 擊退伏兵，繳獲 ${fmt(loot)}。`);if(tr.weeksLeft<=0)arriveTeam(i)}
+   onDone(res){if(res==='win'){const loot=Math.round((irnd(8000,30000)+S.month*600)*(teamHasTag(t,'lucky')?1.25:1));S.cash+=loot;log(`${t.name} 擊退伏兵，繳獲 ${fmt(loot)}。`);if(tr.weeksLeft<=0)arriveTeam(i)}
     else{log(`${t.name} 遇襲潰敗，被迫退回 ${CITIES[tr.from].name}。`);abortTravel(i)}
     drainWeek()}});
   return;
@@ -1185,9 +1207,9 @@ function abortTravel(i){const t=S.teams[i];if(!t.travel)return;const tr=t.travel
  t.city=tr.from;t.travel=null;t.missionId=null}
 function stepHousekeeping(){
  for(const cid in S.roster){const m=S.roster[cid];const maxhp=CHARS[cid].hp+(m.lv-1)*6;
-  if(m.inj>0){m.inj--;if(m.inj===0){m.hp=Math.max(m.hp,Math.round(maxhp*0.7));log(`${CHARS[cid].name} 傷癒歸隊。`)}}
-  else{const ti=teamOf(cid);const traveling=ti>=0&&!!S.teams[ti].travel;m.hp=Math.min(maxhp,m.hp+Math.round(maxhp*(traveling?0.10:0.25)))}}
- S.teams.forEach(t=>{const hasDancer=t.members.some(cid=>CHARS[cid].tags.includes('舞者'));t.members.forEach(cid=>{const m=S.roster[cid];m.morale=clamp(m.morale+irnd(-2,2)+(hasDancer?2:0),5,100)})});
+  if(m.inj>0){const dec=effFacLv('infirm')>=3?2:1;m.inj-=dec;if(m.inj<=0){m.inj=0;m.hp=Math.max(m.hp,Math.round(maxhp*Math.min(1,0.7+0.1*effFacLv('infirm'))));log(`${CHARS[cid].name} 傷癒歸隊。`)}}
+  else{const ti=teamOf(cid);const traveling=ti>=0&&!!S.teams[ti].travel;m.hp=Math.min(maxhp,m.hp+Math.round(maxhp*((traveling?0.10:0.25)+((ti>=0&&teamHasTag(S.teams[ti],'medic2'))?0.15:0))))}}
+ S.teams.forEach(t=>{const hasDancer=t.members.some(cid=>CHARS[cid].tags.includes('舞者'));const mb=teamBondMorale(t);t.members.forEach(cid=>{const m=S.roster[cid];m.morale=clamp(m.morale+irnd(-2,2)+(hasDancer?2:0)+mb,moraleFloor(cid),100)})});
  driftPrices();
  for(const cid in CITIES){const keep=(S.boards[cid]||[]).filter(id=>S.missions[id]&&S.missions[id].state==='open');keep.forEach(id=>delete S.missions[id]);S.boards[cid]=[];const n=irnd(3,5);for(let k=0;k<n;k++){const mm=genMission(cid);S.missions[mm.id]=mm;S.boards[cid].push(mm.id)}}
  for(const id in S.missions){const m=S.missions[id];if(m.state==='taken'&&W()>m.deadlineW)failMission(m,'逾期')}
@@ -1196,7 +1218,7 @@ function stepHousekeeping(){
    log(`🏟️ 第 ${S.month} 月武術大會開放報名！到任一有小隊駐紮的城市點「🏟️ 武術大會」報名（報名費 10,000，冠軍獎金 150,000＋聲望 25）。`)}}
   else if(S.tourney.open)S.tourney.open=false}
  if(S.plague&&W()>S.plague.untilW){log(`🦠 ${CITIES[S.plague.city].name} 瘟疫平息，封城解除，設施恢復營業。`);S.plague=null}
- stepWars();stepCityDef();stepOccupation();
+ stepWars();stepCityDef();stepOccupation();stepBaseWeek();
 }
 function failMission(m,reason){if(m.state!=='taken')return;m.state='failed';S.stats.missionsFailed=(S.stats.missionsFailed||0)+1;S.rep=Math.max(0,S.rep-8);
  const t=S.teams[m.teamIdx];if(t){if(t.missionId===m.id)t.missionId=null;if(t.travel&&t.travel.missionId===m.id){t.travel.missionId=null;t.travel.kind='move'}}
@@ -1209,6 +1231,7 @@ if(m.type==='siege')S.stats.sieges=(S.stats.sieges||0)+1;
  const repGain=6+m.tier*5;S.rep+=repGain;ensureTeams();m.state='done';if(t&&t.missionId===m.id)t.missionId=null;
  log(`任務完成：${MTYPES[m.type].name}，報酬 ${fmt(reward)} 入帳，聲望 +${repGain}。`);sfx('coin');
  if(m.type==='escort')S.ev.escorts=(S.ev.escorts||0)+1;
+ if(m.type==='local'){addRel(CITIES[m.from].fac,6);log(`🏘️ 地方委託完成，與 ${FACTIONS[CITIES[m.from].fac].name} 關係 +6。`)}
  if(['defense','assault','siege','retake'].includes(m.type)){const mf=CITIES[m.from].fac;addRel(mf,3);const we=warEnemy(mf);if(we)addRel(we,-6)}
  if(m.type==='retake'){delete S.occ[m.from];S.cityDef[m.from]=65;log(`🚩 ${CITIES[m.from].name} 光復！叛軍已被逐出，城防重建至 65。`)}
  if(m.type==='escort'&&S.ev.princessStage!==2&&S.ev.escorts>=2&&!S.roster.princess)princessEvent();checkAch()}
@@ -1248,8 +1271,10 @@ function showSettlement(){const endedMonth=S.month-1;const d=diff();
  for(const cid of Object.keys(S.roster)){const m=S.roster[cid];ensureSoldiers(m);const sal=CHARS[cid].salary+m.soldiers.reduce((a,s)=>a+soldierSalary(s),0);
   if(S.cash>=sal){S.cash-=sal;salPaidTotal+=sal;salLines.push(`${CHARS[cid].name} ${fmt(sal)}`)}
   else{unpaid.push(cid);m.morale-=30}}
+ const bInc=baseIncome();if(bInc>0){S.cash+=bInc;S.stats.earned=(S.stats.earned||0)+bInc;addRel(CITIES[S.base.city].fac,1);log(`🏠 基地（${CITIES[S.base.city].name}）月收入 ${fmt(bInc)} 入帳，與 ${FACTIONS[CITIES[S.base.city].fac].name} 關係 +1。`)}
  const upkeep=S.teams.filter(t=>t.members.length).length*5000;const paidU=Math.min(S.cash,upkeep);S.cash-=paidU;
- const leavers=unpaid.filter(cid=>S.roster[cid].morale<=0);
+ const leavers=unpaid.filter(cid=>S.roster[cid].morale<=0&&!bondProtects(cid));
+ unpaid.filter(cid=>S.roster[cid].morale<=0&&bondProtects(cid)).forEach(cid=>{S.roster[cid].morale=moraleFloor(cid);log(`💞 ${CHARS[cid].name} 本想離隊，但看在並肩作戰的夥伴份上留了下來（羈絆）。`)});
  leavers.forEach(cid=>{const ti=teamOf(cid);if(ti>=0){const t=S.teams[ti];t.members=t.members.filter(x=>x!==cid);if(t.leader===cid)t.leader=t.members[0]||null}delete S.roster[cid];log(`${CHARS[cid].name} 因欠薪離隊了。`)});
  S.teams.forEach(t=>{if(t.missionId&&t.members.length===0){const mm=S.missions[t.missionId];if(mm&&mm.state==='taken')failMission(mm,'全員離隊')}});
  S.stats.spent=(S.stats.spent||0)+paidI+salPaidTotal+paidU;checkAch();
@@ -1262,6 +1287,7 @@ function showSettlement(){const endedMonth=S.month-1;const d=diff();
  ${shortI>0?`<tr><td>利息未付・併入債務</td><td class="red">+${fmt(shortI)}</td></tr>`:''}
  <tr><td>傭兵＋士兵薪資（${salLines.length} 人）</td><td class="red">${salPaidTotal?'-'+fmt(salPaidTotal):'0'}</td></tr>
  <tr><td>據點維持費</td><td class="red">${paidU?'-'+fmt(paidU):'0'}</td></tr>
+ ${bInc?`<tr><td>基地月收入（${CITIES[S.base.city].name}）</td><td class="grn">+${fmt(bInc)}</td></tr>`:''}
  <tr><td>結算後現金</td><td class="gold"><b>${fmt(S.cash)}</b></td></tr>
  <tr><td>目前債務</td><td class="red"><b>${fmt(S.debt)}</b></td></tr></table>
  ${unpaid.length?`<p class="small red">⚠️ 薪資不足，${unpaid.map(cid=>CHARS[cid].name).join('、')} 未領到薪水，士氣大跌${leavers.length?`；${leavers.map(cid=>CHARS[cid].name).join('、')} 已離隊`:''}。</p>`:''}
@@ -1301,7 +1327,7 @@ function startBattle(ctx){if(S.ngp&&ctx.power)ctx.power=Math.round(ctx.power*1.1
   B.units.push({id:B.seq++,side:'ally',cid,name:c.name,hp:Math.max(1,m.hp),maxhp:c.hp+(m.lv-1)*6,
    x:(rowOf(cid)==='back'?13:16)+(rowJ(cid)%3)*10,topOff:rowJ(cid)>=3?(rowOf(cid)==='back'?-4:5):0,lane:rowOf(cid)==='back'?0:1,cd:rnd(0.2,0.9),
    weapon:m.weapon,armor:m.armor,item:m.item,prof:m.prof,shots:0,kills:0,alive:true,ikki:leaderOf(t)===cid&&!!m.ikki,retreated:false,soldiers:(m.soldiers||[]).map(s=>({wid:s.wid,cls:s.cls,name:s.name,lv:s.lv,alive:true}))})});
- spawnWave();
+ B.bondAcc=teamBondAcc(ctx.teamIdx);spawnWave();
  VIEW='battle';S.stats.battles++;setZone('battle');blog(`⚔️ ${ctx.title||'戰鬥開始'}！點敵人可集火，善用掩體（🪨）與補給。`);
  if(B.allyHeavy||B.enemyHeavy)blog(heavyDesc());
  render();startBTimer();
@@ -1322,10 +1348,10 @@ function mkEnemy(ctx,kind,scale,captain,idx){const pw=ctx.power;const elane=capt
  return {id:B.seq++,side:'enemy',cid:null,name:nm,hp,maxhp:hp,x:ex,topOff:etop,lane:elane,cd:rnd(0.3,1.1),
   weapon:wid,shoot:kind.shoot*(1+pw/220),def:kind.def,agi:kind.agi,profB:8+pw*0.12,shots:0,kills:0,alive:true,soldiers:[0,1,2].map(()=>({wid,cls:(WEAPONS[wid]||WEAPONS.p1).cls,name:'',lv:clamp(1+Math.floor(pw/70),1,5),alive:true}))};
 }
-function weaponOf(u){if(u.side==='ally')return effWeapon(u.weapon);return WEAPONS[u.weapon]||WEAPONS.p1}
-function statAgi(u){if(u.side==='ally'){const c=CHARS[u.cid];return c.agi+effArmor(u.armor).agi+(effWeapon(u.weapon).agiB||0)}return u.agi}
-function defOf(u){if(u.side==='ally')return effArmor(u.armor).def+CHARS[u.cid].def*0.28;return u.def*0.28}
-function dmgMul(u,w){let base;if(u.side==='ally'){const c=CHARS[u.cid];base=0.55+(w.cls==='melee'?c.melee:c.shoot)*0.011;if(B.leaderBonus)base*=1.06}
+function weaponOf(u){if(u.side==='ally'){const w=effWeapon(u.weapon);if(WEAPONS[u.weapon]&&WEAPONS[u.weapon].owner===u.cid){w.dmg=Math.round(w.dmg*1.15);w.acc=(w.acc||0)+5}return w}return WEAPONS[u.weapon]||WEAPONS.p1}
+function statAgi(u){if(u.side==='ally'){const c=CS(u.cid);return c.agi+effArmor(u.armor).agi+(effWeapon(u.weapon).agiB||0)}return u.agi}
+function defOf(u){if(u.side==='ally')return (effArmor(u.armor).def+CS(u.cid).def*0.28)*(ptagOf(u.cid)==='guard'?1.15:1);return u.def*0.28}
+function dmgMul(u,w){let base;if(u.side==='ally'){const c=CS(u.cid);base=0.55+(w.cls==='melee'?c.melee:c.shoot)*0.011;if(B.leaderBonus)base*=1.06}
  else base=0.55+u.shoot*0.011;return base*soldierMul(u)*heavyMul(u)}
 function heavyMul(u){if(!B)return 1;const mine=u.side==='ally'?B.allyHeavy:B.enemyHeavy;const theirs=u.side==='ally'?B.enemyHeavy:B.allyHeavy;
  let mul=1;if(mine)mul*=1.08;if(u.side==='ally'&&S.ev&&S.ev.tank)mul*=1.08;
@@ -1357,7 +1383,7 @@ function soldierHit(t,dmg){if(!t.soldiers)return;const aliveIdx=t.soldiers.map((
  const idx=aliveIdx[Math.floor(Math.random()*aliveIdx.length)];const s=t.soldiers[idx];s.alive=false;fxSoldierDown(t,idx);
  if(t.side==='ally')blog(`🪖 ${t.name} 麾下的${s.name}陣亡了……`)}
 function fire(a,t,w){a.shots++;B.shots++;
- let acc=w.acc+(a.side==='ally'?(a.prof[w.cls]||0)*0.15+(a.item==='scope'?8:0)+(B.hasDancer&&a.side==='ally'?4:0):a.profB*0.1);
+ let acc=w.acc+(a.side==='ally'?(a.prof[w.cls]||0)*0.15+(a.item==='scope'?8:0)+(B.hasDancer?4:0)+(B.bondAcc||0)+(ptagOf(a.cid)==='hawk'?6:0):a.profB*0.1);
  let evade=Math.max(0,statAgi(t))*0.22+(t.side==='ally'&&B.smokeT>0?22:0)+(inCover(t)?10:0);
  if(Math.random()*100<acc-evade){
   const crit=Math.random()*100<w.crit+(a.item==='nv'?10:0)+(a.side==='ally'?(a.prof[w.cls]||0)*0.08:0);
@@ -1382,9 +1408,10 @@ function endBattle(res){if(!B||B.over)return;B.over=true;B.result=res;if(BTimer)
  const supplyCost=Math.min(S.cash,B.shots*3+B.units.filter(u=>u.side==='ally').length*100);
  S.cash-=supplyCost;S.stats.spent=(S.stats.spent||0)+supplyCost;B.supplyCost=supplyCost;
  if(res==='win'){S.stats.wins++;sfx('win')}else sfx('lose');checkAch();
+ const bTeam=S.teams[B.ctx.teamIdx];if(bTeam){const mems=B.units.filter(u=>u.side==='ally').map(u=>u.cid);for(let bi=0;bi<mems.length;bi++)for(let bj=bi+1;bj<mems.length;bj++)addBond(mems[bi],mems[bj])}
  const hasMedicTeam=B.hasMedic;
  B.units.filter(u=>u.side==='ally').forEach(u=>{const m=S.roster[u.cid];if(!m)return;
-  const expGain=15+u.kills*12+(res==='win'?25:6);m.exp+=expGain;m.kills+=u.kills;
+  const expGain=Math.round((15+u.kills*12+(res==='win'?25:6))*(1+0.15*effFacLv('train')));m.exp+=expGain;m.kills+=u.kills;
   const w=weaponOf(u);m.prof[w.cls]=Math.min(100,(m.prof[w.cls]||0)+u.shots*0.35);
   if(u.soldiers&&Array.isArray(m.soldiers)){const kept=[];
    u.soldiers.forEach((s,i)=>{const ms=m.soldiers[i];if(!ms)return;if(!s.alive)return;
@@ -1394,8 +1421,8 @@ function endBattle(res){if(!B||B.over)return;B.over=true;B.result=res;if(BTimer)
    m.soldiers=kept}
   while(m.exp>=m.lv*100){m.exp-=m.lv*100;m.lv++;blog(`⭐ ${CHARS[u.cid].name} 升級為 Lv.${m.lv}！`)}
   if(u.retreated){m.hp=Math.round(u.maxhp*0.3);blog(`⚔️ ${CHARS[u.cid].name} 在一騎討中被擊退，退回後方休整（未負傷、不陣亡）。`)}
-  else if(u.hp<=0){let wks=1+(Math.random()<0.4?1:0);if(hasMedicTeam)wks=Math.max(1,wks-1);
-   if(S.diff==='hard'&&Math.random()<0.12){const ti=teamOf(u.cid);if(ti>=0){const t=S.teams[ti];t.members=t.members.filter(x=>x!==u.cid);if(t.leader===u.cid)t.leader=t.members[0]||null}delete S.roster[u.cid];blog(`🕯️ ${CHARS[u.cid].name} 重傷不治，離開了傭兵團……`);return}
+  else if(u.hp<=0){let wks=1+(Math.random()<0.4?1:0);if(hasMedicTeam)wks=Math.max(1,wks-1);if(ptagOf(u.cid)==='tough')wks=Math.max(1,wks-1);
+   if(S.diff==='hard'&&Math.random()<0.12*(1-0.25*effFacLv('infirm'))){const ti=teamOf(u.cid);if(ti>=0){const t=S.teams[ti];t.members=t.members.filter(x=>x!==u.cid);if(t.leader===u.cid)t.leader=t.members[0]||null}delete S.roster[u.cid];blog(`🕯️ ${CHARS[u.cid].name} 重傷不治，離開了傭兵團……`);return}
    m.inj=wks;m.hp=Math.round(u.maxhp*0.3);blog(`🏥 ${CHARS[u.cid].name} 負傷，需休養 ${wks} 週。`)}
   else m.hp=Math.round(u.hp);
  });
@@ -1622,7 +1649,7 @@ function stepCityDef(){for(const cid in CITIES){if(S.occ[cid])continue;S.cityDef
 function stepOccupation(){if(S.month<3)return;if(Object.keys(S.occ).length>=2)return;
  if(Math.random()>=0.10)return;
  const cands=Object.keys(CITIES).filter(cid=>!S.occ[cid]&&teamsAt(cid).length===0&&(S.cityDef[cid]||50)<45&&!(S.plague&&S.plague.city===cid));
- if(!cands.length)return;const cid=pick(cands);S.occ[cid]=true;S.cityDef[cid]=15;
+ if(!cands.length)return;const cid=pick(cands);S.occ[cid]=true;S.cityDef[cid]=15;if(S.base&&S.base.city===cid)triggerBaseDefense('occ');
  log(`☠️ 叛軍趁 ${CITIES[cid].name} 城防空虛發動突襲，${CITIES[cid].name} 淪陷了！設施停擺——到該城公會接「🚩 奪回城市」任務光復它。`)}
 function ensureRetakeMission(city){let m=Object.values(S.missions).find(x=>x.type==='retake'&&x.from===city&&(x.state==='open'||x.state==='taken'));
  if(m)return m;
@@ -1813,6 +1840,367 @@ function doWork(i,kind){const t=S.teams[i];if(!t||t.travel||t.workW===W()||!t.me
   log(`🎭 ${t.name} 在 ${CITIES[t.city].name} 賣藝表演，觀眾打賞 ${fmt(pay)}，全隊士氣 +3。`)}
  sfx('coin');autosave();render()}
 
+/* ================= 威力加強版第二期：個人任務／羈絆／基地 ================= */
+/* ---- 屬性加成（個人任務「能力成長」獎勵的實際生效點） ---- */
+function CS(cid){const c=CHARS[cid];if(!c)return{shoot:0,melee:0,def:0,agi:0,cha:0,luk:0,hp:0};const b=(S&&S.roster[cid]&&S.roster[cid].bonus)||{};const o={};['shoot','melee','def','agi','cha','luk','hp'].forEach(k=>{o[k]=(c[k]||0)+(b[k]||0)});return o}
+/* ---- 特殊標籤（個人任務獎勵，被動效果皆有實際掛鉤） ---- */
+const PTAGS={
+ hawk:{name:'鷹眼',desc:'個人命中 +6'},
+ guard:{name:'鐵壁',desc:'個人防禦 +15%'},
+ tough:{name:'不屈',desc:'負傷休養週數 −1'},
+ charmer:{name:'人望',desc:'同隊議價成功率 +8%'},
+ swift:{name:'疾風',desc:'同隊行軍遇襲率 −20%'},
+ medic2:{name:'仁心',desc:'同隊每週體力回復提升'},
+ lucky:{name:'福星',desc:'同隊遇襲戰利品 +25%'},
+ greed:{name:'金手指',desc:'同隊貿易獲利額外 +8% 收益'}};
+function ptagOf(cid){return (S&&S.roster[cid])?(S.roster[cid].ptag||null):null}
+function teamHasTag(t,tag){return !!(t&&t.members.some(cid=>ptagOf(cid)===tag))}
+/* ---- 個人專武（僅本人可裝備，本人裝備時傷害 +15%、命中 +5） ---- */
+Object.assign(WEAPONS,{
+ pq_kain:{name:'老兵的榮耀',cls:'rifle',price:30000,dmg:27,range:56,cd:1.7,acc:85,crit:12,owner:'kain',pq:true},
+ pq_cecilia:{name:'羅蘭家徽手槍',cls:'pistol',price:28000,dmg:16,range:36,cd:0.8,acc:86,crit:16,owner:'cecilia',pq:true},
+ pq_toby:{name:'齒輪攻城筒',cls:'blast',price:52000,dmg:62,range:58,cd:3.2,acc:72,crit:16,splash:10,owner:'toby',pq:true},
+ pq_jack:{name:'雙星左輪',cls:'pistol',price:30000,dmg:21,range:32,cd:1.1,acc:80,crit:20,owner:'jack',pq:true},
+ pq_aquan:{name:'冠軍拳套',cls:'melee',price:26000,dmg:26,range:7,cd:0.7,acc:90,crit:18,owner:'aquan',pq:true},
+ pq_hayate:{name:'嵐之太刀',cls:'melee',price:46000,dmg:40,range:8,cd:0.85,acc:90,crit:24,owner:'hayate',pq:true},
+ pq_luna:{name:'雙子星狙擊槍',cls:'sniper',price:52000,dmg:48,range:88,cd:2.8,acc:92,crit:34,owner:'luna',pq:true},
+ pq_nora:{name:'鐵玫瑰重機槍',cls:'mg',price:42000,dmg:15,range:50,cd:0.26,acc:64,crit:6,owner:'nora',pq:true},
+ pq_omar:{name:'礦山之怒',cls:'blast',price:48000,dmg:60,range:55,cd:3.0,acc:74,crit:14,splash:9,owner:'omar',pq:true},
+ pq_rosa:{name:'風帆雙槍',cls:'pistol',price:30000,dmg:19,range:34,cd:0.75,acc:83,crit:14,owner:'rosa',pq:true},
+ pq_greta:{name:'霜幣步槍',cls:'rifle',price:28000,dmg:25,range:57,cd:1.6,acc:86,crit:12,owner:'greta',pq:true},
+ pq_sven:{name:'裂斧',cls:'melee',price:42000,dmg:38,range:8,cd:0.95,acc:88,crit:22,owner:'sven',pq:true},
+ pq_kenji:{name:'嵐雙刀',cls:'melee',price:44000,dmg:37,range:8,cd:0.8,acc:91,crit:26,owner:'kenji',pq:true},
+ pq_lena:{name:'夜梟短槍',cls:'pistol',price:26000,dmg:17,range:38,cd:0.7,acc:87,crit:12,owner:'lena',pq:true},
+ pq_princess:{name:'王室權杖手槍',cls:'pistol',price:32000,dmg:18,range:36,cd:0.8,acc:88,crit:16,owner:'princess',pq:true},
+ pq_dancia:{name:'節拍者',cls:'pistol',price:28000,dmg:16,range:36,cd:0.6,acc:85,crit:12,owner:'dancia',pq:true}});
+/* ---- 個人任務資料（42 人；kind: battle=專屬戰鬥 / task=抉擇檢定，選錯方向轉入較難的戰鬥） ---- */
+const PQUESTS={
+ kain:{t:'突擊',title:'叛逃的老部下',kind:'battle',enemy:'rebel',power:70,
+  lines:['凱恩盯著懸賞單，久久不語：「那是我帶過的兵，尤金。他帶著整連的餉銀叛逃了。」','「這件事，我想親手了結。」'],
+  obj:'與凱恩一同討伐叛逃者尤金率領的叛軍殘部。',
+  reward:{type:'weapon',wid:'pq_kain',label:'個人專武『老兵的榮耀』（步槍，本人裝備額外加成）'}},
+ vera:{t:'狙擊',title:'千碼之約',kind:'battle',enemy:'bandit',power:75,
+  lines:['薇拉擦著狙擊鏡，淡淡地說：「有個後輩到處放話，說我老了，約我在鷹眼崖比槍。」','「告訴他，我薇拉從不遲到。」'],
+  obj:'陪薇拉赴約，擊退埋伏在鷹眼崖的挑戰者一夥。',
+  reward:{type:'stat',stat:'shoot',amt:6,label:'能力成長：射擊 +6（永久）'}},
+ hasan:{t:'通用',title:'沙行者的試煉',kind:'task',stat:'luk',dc:90,good:0,enemy:'beast',power:60,
+  ch:['親自帶路穿越死亡沙海','繞行綠洲慢慢走'],
+  lines:['哈桑說：「死亡沙海的中心有口古井。嚮導的規矩：喝過井水，才算真正的沙行者。」','「我閉著眼能走到。你，敢跟嗎？」'],
+  obj:'陪哈桑穿越死亡沙海，抵達沙海古井（運氣檢定）。',
+  reward:{type:'tag',tag:'swift',label:'特殊標籤『疾風』：同隊行軍遇襲率 −20%'}},
+ lia:{t:'醫護',title:'戰場天使的承諾',kind:'task',stat:'cha',dc:90,good:0,enemy:'bandit',power:60,
+  ch:['親自前往前線村落義診','捐一筆錢了事'],
+  lines:['莉亞收拾著藥箱：「邊境村落鬧疫病，軍醫官卻不肯去，說那不是戰區。」','「我學醫那天就發過誓：病人在哪，我就去哪。」'],
+  obj:'陪莉亞到疫病村落義診，說服村民配合隔離治療（魅力檢定）。',
+  reward:{type:'tag',tag:'medic2',label:'特殊標籤『仁心』：同隊每週體力回復提升'}},
+ cecilia:{t:'商人',title:'羅蘭家的宴會',kind:'task',stat:'cha',dc:100,good:0,enemy:'regular',power:70,
+  ch:['親自赴宴，當場談判','直接向商會提告'],
+  lines:['塞西莉亞看著請柬冷笑：「旁支吞了我家的商鋪，還邀我去『和解宴』。」','「宴無好宴。但我的家徽，得親手拿回來。」'],
+  obj:'陪塞西莉亞赴宴，在談判桌上奪回羅蘭家商鋪（魅力檢定）。',
+  reward:{type:'weapon',wid:'pq_cecilia',label:'個人專武『羅蘭家徽手槍』（本人裝備額外加成）'}},
+ toby:{t:'駕駛',title:'齒輪的傑作',kind:'battle',enemy:'guardian',power:70,
+  lines:['托比攤開一張畫了十年的設計圖：「遺跡裡那台古代攻城機，我研究十年了。」','「只要拿到它的核心齒輪，我的爆破筒就能完成最後改裝！」'],
+  obj:'深入遺跡，擊敗守衛，取得古代攻城機的核心齒輪。',
+  reward:{type:'weapon',wid:'pq_toby',label:'個人專武『齒輪攻城筒』（爆破，本人裝備額外加成）'}},
+ jack:{t:'突擊',title:'快槍手的賭局',kind:'battle',enemy:'bandit',power:65,
+  lines:['傑克轉著左輪，咧嘴笑：「城裡新來的槍手放話，說我的拔槍是靠運氣。」','「走，讓他見識見識什麼叫雙星。」'],
+  obj:'陪傑克赴賭局，擊退輸不起而翻臉動手的挑戰者一夥。',
+  reward:{type:'weapon',wid:'pq_jack',label:'個人專武『雙星左輪』（本人裝備額外加成）'}},
+ ulf:{t:'狙擊',title:'狼群的認可',kind:'battle',enemy:'beast',power:65,
+  lines:['烏爾夫望著北境的方向：「狼群的首領老了，新狼王不認我這個『兩腳的』。」','「陪我回雪原，讓牠們重新認得我。」'],
+  obj:'陪烏爾夫回雪原，在狼群面前擊退挑釁的荒原魔物群。',
+  reward:{type:'tag',tag:'hawk',label:'特殊標籤『鷹眼』：個人命中 +6'}},
+ marco:{t:'突擊',title:'鐵壁的誓言',kind:'battle',enemy:'bandit',power:75,
+  lines:['馬可撫著盾面上的舊痕：「十年前我守的商隊在黑風峽全滅，只活下我一個。」','「聽說那幫匪又回來了。這次，我要把帳算清。」'],
+  obj:'陪馬可重返黑風峽，殲滅當年屠滅商隊的匪幫。',
+  reward:{type:'stat',stat:'def',amt:7,label:'能力成長：防禦 +7（永久）'}},
+ aquan:{t:'突擊',title:'地下拳場的舊帳',kind:'battle',enemy:'bandit',power:70,
+  lines:['阿拳纏緊拳帶：「地下拳場的老闆派人砸了我師父的道場。」','「這雙拳頭，好久沒為自己打過了。」'],
+  obj:'陪阿拳殺回地下拳場，擊潰場老闆的打手群。',
+  reward:{type:'weapon',wid:'pq_aquan',label:'個人專武『冠軍拳套』（近戰，本人裝備額外加成）'}},
+ baro:{t:'突擊',title:'海盜的舊船員',kind:'battle',enemy:'bandit',power:70,
+  lines:['巴羅獨眼一瞪：「我以前的船員在沈船灣自立門戶，還掛著我的旗號搶商船。」','「我的旗子，不能讓他們這樣糟蹋。」'],
+  obj:'陪巴羅前往沈船灣，清算掛他旗號作惡的舊船員。',
+  reward:{type:'stat',stat:'shoot',amt:5,label:'能力成長：射擊 +5（永久）'}},
+ ailin:{t:'商人',title:'古卷的秘密',kind:'task',stat:'luk',dc:90,good:0,enemy:'guardian',power:65,
+  ch:['親自解讀古卷，出發尋寶','把古卷賣給收藏家'],
+  lines:['艾琳攤開古卷，眼睛發亮：「這卷文書我研究了三年，藏寶地點只差最後一段譯文。」','「與其賣掉，不如我們自己去把寶藏挖出來。」'],
+  obj:'陪艾琳解讀古卷並前往藏寶地（運氣檢定）。',
+  reward:{type:'tag',tag:'greed',label:'特殊標籤『金手指』：同隊貿易獲利額外 +8% 收益'}},
+ mila:{t:'通用',title:'舞者的舞台',kind:'task',stat:'cha',dc:90,good:1,enemy:'bandit',power:55,
+  ch:['在旅店小舞台低調演出','在王都廣場辦一場大演出'],
+  lines:['蜜拉輕聲說：「我一直想在王都廣場跳那支『自由之翼』，獻給團裡的大家。」','「可是場地被地痞占了……團長，幫我把舞台要回來。」'],
+  obj:'幫蜜拉取回王都廣場的舞台並完成演出（魅力檢定）。',
+  reward:{type:'stat',stat:'cha',amt:8,label:'能力成長：魅力 +8（永久）'}},
+ luna:{t:'狙擊',title:'雙子星的試煉',kind:'battle',enemy:'regular',power:80,
+  lines:['露娜＆露比同聲說：「教官說我們姊妹只能算一個戰力。」','「那就用一場仗證明：我們是兩個。」'],
+  obj:'陪狙擊姊妹迎戰王國軍精銳小隊，證明雙子星的實力。',
+  reward:{type:'weapon',wid:'pq_luna',label:'個人專武『雙子星狙擊槍』（本人裝備額外加成）'}},
+ blake:{t:'突擊',title:'沉默的爆點',kind:'battle',enemy:'guardian',power:80,
+  lines:['布雷克盯著遺跡石門的照片，半晌才開口：「……那道門，我算過了，差最後一爆。」','他把引線交給你，點了點頭。'],
+  obj:'陪布雷克深入遺跡，擊退守衛，讓他完成十年前的那一爆。',
+  reward:{type:'stat',stat:'shoot',amt:5,label:'能力成長：射擊 +5（永久）'}},
+ gray:{t:'突擊',title:'老團長的人情',kind:'task',stat:'cha',dc:100,good:0,enemy:'regular',power:70,
+  ch:['親自登門拜訪老部屬','派人傳話即可'],
+  lines:['葛雷摩挲著舊軍牌：「我以前的副官，現在是王國軍的補給官。他欠我一條命。」','「去把這份人情，換成實實在在的支援吧。」'],
+  obj:'陪葛雷拜訪王國軍補給官，把舊人情換成支援（魅力檢定）。',
+  reward:{type:'tag',tag:'charmer',label:'特殊標籤『人望』：同隊議價成功率 +8%'}},
+ xiaokai:{t:'通用',title:'見習的畢業考',kind:'battle',enemy:'bandit',power:50,
+  lines:['小凱挺起胸膛：「團長，我入行這麼久，還沒單獨完成過一件像樣的事。」','「城外那夥小毛賊，讓我打頭陣，好不好？」'],
+  obj:'讓小凱打頭陣，清剿城外的小毛賊團夥。',
+  reward:{type:'stat',stat:'shoot',amt:6,label:'能力成長：射擊 +6（永久）'}},
+ hayate:{t:'突擊',title:'浪人的決鬥書',kind:'battle',enemy:'rebel',power:75,
+  lines:['隼按著刀柄：「這封決鬥書，是我師兄下的。他投了叛軍，說我的劍鈍了。」','「刀鈍不鈍，試過才知道。」'],
+  obj:'陪隼赴決鬥之約，擊敗投靠叛軍的師兄一行人。',
+  reward:{type:'weapon',wid:'pq_hayate',label:'個人專武『嵐之太刀』（本人裝備額外加成）'}},
+ nora:{t:'突擊',title:'鐵玫瑰的挑戰',kind:'battle',enemy:'regular',power:80,
+  lines:['諾拉拉動槍機，聲音清脆：「王國軍機槍連放話，說民間機槍手都是花架子。」','「那就讓他們聽聽鐵玫瑰的槍聲。」'],
+  obj:'陪諾拉迎戰王國軍機槍連的挑戰隊伍。',
+  reward:{type:'weapon',wid:'pq_nora',label:'個人專武『鐵玫瑰重機槍』（本人裝備額外加成）'}},
+ dario:{t:'突擊',title:'外籍兵團的墳',kind:'battle',enemy:'rebel',power:75,
+  lines:['達里歐敬了個禮：「我那支部隊最後一戰的山丘，被叛軍占了。他們在弟兄的墳上紮營。」','「陪我去把山丘拿回來。」'],
+  obj:'陪達里歐奪回外籍兵團陣亡者長眠的山丘。',
+  reward:{type:'stat',stat:'def',amt:6,label:'能力成長：防禦 +6（永久）'}},
+ sana:{t:'醫護',title:'軍醫的賭注',kind:'task',stat:'cha',dc:95,good:0,enemy:'regular',power:65,
+  ch:['親自為老將軍操刀','建議保守治療就好'],
+  lines:['莎娜捲起袖子：「王國老將軍的舊傷惡化，所有軍醫都說只能截肢。」','「我的縫合術，值得賭一次。陪我去王都。」'],
+  obj:'陪莎娜前往王都為老將軍手術，說服軍醫團放手讓她主刀（魅力檢定）。',
+  reward:{type:'stat',stat:'cha',amt:7,label:'能力成長：魅力 +7（永久）'}},
+ pavel:{t:'醫護',title:'擔架王的逆襲',kind:'battle',enemy:'bandit',power:70,
+  lines:['帕維爾扛起擔架又放下：「上次我背傷員撤退，有幫匪徒笑我是『逃跑的』。」','「這次換我背著傢伙，正面上。」'],
+  obj:'陪帕維爾正面迎戰當年嘲笑他的匪幫。',
+  reward:{type:'stat',stat:'def',amt:6,label:'能力成長：防禦 +6（永久）'}},
+ zeke:{t:'駕駛',title:'沙暴快遞',kind:'task',stat:'agi',dc:95,good:0,enemy:'beast',power:60,
+  ch:['親自飛一趟沙暴航線','等天氣放晴再飛'],
+  lines:['齊克拍著飛艇外殼：「有份急件要在沙暴季送進綠洲鎮，所有駕駛都拒絕。」','「他們不行，我行。天空可是我的公路。」'],
+  obj:'陪齊克在沙暴中飛越航線，把急件準時送達（機敏檢定）。',
+  reward:{type:'stat',stat:'agi',amt:7,label:'能力成長：機敏 +7（永久）'}},
+ rosa:{t:'駕駛',title:'走私船長的舊帳',kind:'battle',enemy:'bandit',power:70,
+  lines:['羅莎把玩著船長徽記：「以前的走私夥伴吞了我的船，還把罪名全推給我。」','「這筆帳，我要用雙槍跟她算。」'],
+  obj:'陪羅莎找到吞船的舊夥伴，討回公道。',
+  reward:{type:'weapon',wid:'pq_rosa',label:'個人專武『風帆雙槍』（本人裝備額外加成）'}},
+ emeka:{t:'駕駛',title:'第一百次降落',kind:'task',stat:'agi',dc:90,good:1,enemy:'beast',power:60,
+  ch:['繞遠路避開風暴','直穿沙暴中心'],
+  lines:['艾梅卡笑著說：「郵務局不信有人能在沙暴裡準時降落一百次。」','「第九十九次已經完成了。就差這一趟，你來當見證人。」'],
+  obj:'陪艾梅卡完成第一百次沙暴降落（機敏檢定）。',
+  reward:{type:'stat',stat:'agi',amt:6,label:'能力成長：機敏 +6（永久）'}},
+ yusuf:{t:'商人',title:'金秤的信譽',kind:'task',stat:'cha',dc:95,good:1,enemy:'bandit',power:60,
+  ch:['降價三成搶下市集','親自和商會談獨家代理'],
+  lines:['尤素夫擦著他的金秤，臉色鐵青：「有人冒用我的名號賣假貨，我的招牌要砸了。」','「信譽這種東西，得用一場漂亮的買賣贏回來。」'],
+  obj:'陪尤素夫和商會談下獨家代理，用一場漂亮買賣挽回信譽（魅力檢定）。',
+  reward:{type:'stat',stat:'cha',amt:7,label:'能力成長：魅力 +7（永久）'}},
+ greta:{t:'商人',title:'霜幣的貨',kind:'battle',enemy:'bandit',power:65,
+  lines:['葛蕾塔披上大衣：「我的貂皮貨在雪原被劫了，劫匪是衝著『霜幣』的名號來的。」','「貨可以不要，名號不能倒。陪我去把場子找回來。」'],
+  obj:'陪葛蕾塔深入雪原，奪回被劫的貨物與名號。',
+  reward:{type:'weapon',wid:'pq_greta',label:'個人專武『霜幣步槍』（本人裝備額外加成）'}},
+ ivan:{t:'狙擊',title:'靜默的對決',kind:'battle',enemy:'bandit',power:80,
+  lines:['伊凡遞來一張紙條：「北邊來了個和我一樣的。明晨，鐘樓。」','他已經開始擦槍了。'],
+  obj:'陪伊凡赴鐘樓之約，擊敗來挑戰的神秘狙擊手一夥。',
+  reward:{type:'stat',stat:'shoot',amt:6,label:'能力成長：射擊 +6（永久）'}},
+ chiyo:{t:'狙擊',title:'夜櫻的暗殺令',kind:'battle',enemy:'rebel',power:75,
+  lines:['千夜把一張暗殺令放在桌上，令上寫的是她自己的名字：「買家是我放過三次的叛軍頭目。」','「第四次，我不會再放過他。」'],
+  obj:'陪千夜反殺叛軍頭目派來的暗殺隊。',
+  reward:{type:'stat',stat:'agi',amt:7,label:'能力成長：機敏 +7（永久）'}},
+ omar:{t:'突擊',title:'礦山之怒',kind:'battle',enemy:'bandit',power:70,
+  lines:['奧馬爾攥緊拳頭：「黑心礦主封了礦坑，裡面還有我十二個老工友。」','「炸開它。這次的爆點，我親自算。」'],
+  obj:'陪奧馬爾炸開封死的礦坑，擊退礦主的私兵，救出工友。',
+  reward:{type:'weapon',wid:'pq_omar',label:'個人專武『礦山之怒』（爆破，本人裝備額外加成）'}},
+ petra:{t:'駕駛',title:'工兵隊長的橋',kind:'battle',enemy:'guardian',power:75,
+  lines:['佩特拉指著地圖上的橋：「我修的那座橋，被遺跡守衛占了，商隊過不去。」','「橋是我修的，我親手拿回來。」'],
+  obj:'陪佩特拉奪回被遺跡守衛佔據的大橋。',
+  reward:{type:'stat',stat:'def',amt:5,label:'能力成長：防禦 +5（永久）'}},
+ bran:{t:'突擊',title:'重裝的心',kind:'battle',enemy:'beast',power:70,
+  lines:['布蘭穿上重裝甲，聲音從頭盔裡傳出來：「荒原魔物傷了我罩著的村子。」','「我的甲是為這種時候穿的。站在我身後，就不會有人倒下。」'],
+  obj:'陪布蘭守住村子，擊退荒原魔物群。',
+  reward:{type:'tag',tag:'guard',label:'特殊標籤『鐵壁』：個人防禦 +15%'}},
+ sven:{t:'突擊',title:'裂斧試煉',kind:'battle',enemy:'beast',power:75,
+  lines:['斯文扛起戰斧：「北境的規矩：斧頭要飲過裂嘴獸的血，才配叫裂斧。」','「走，獵一頭大的。」'],
+  obj:'陪斯文深入荒原，獵殺巨型裂嘴獸。',
+  reward:{type:'weapon',wid:'pq_sven',label:'個人專武『裂斧』（近戰，本人裝備額外加成）'}},
+ lena:{t:'通用',title:'夜梟的情報',kind:'battle',enemy:'rebel',power:70,
+  lines:['蕾娜壓低聲音：「我查到叛軍夜襲部隊的集結點，就在霧林邊緣。」','「情報是我的武器。今晚，我們先下手為強。」'],
+  obj:'陪蕾娜夜襲叛軍集結點，先發制人。',
+  reward:{type:'weapon',wid:'pq_lena',label:'個人專武『夜梟短槍』（本人裝備額外加成）'}},
+ theo:{t:'通用',title:'快信的挑戰',kind:'task',stat:'agi',dc:90,good:0,enemy:'bandit',power:55,
+  ch:['親自騎快馬送信','交給驛站慢慢送'],
+  lines:['提歐把信塞進懷裡：「驛站放話說我的『早一天送到』是吹牛。」','「這封急信，期限三天。我兩天送到給你看。」'],
+  obj:'陪提歐騎快馬送信，在期限前送達（機敏檢定）。',
+  reward:{type:'tag',tag:'swift',label:'特殊標籤『疾風』：同隊行軍遇襲率 −20%'}},
+ amara:{t:'通用',title:'星塵的舞步',kind:'task',stat:'cha',dc:90,good:0,enemy:'bandit',power:55,
+  ch:['在篝火旁為全團跳一支舞','去城裡劇院正式演出'],
+  lines:['阿瑪拉望著篝火：「流浪這麼多年，我想為真正收留我的人跳一支舞。」','「不需要舞台，篝火就夠了。——但得先把鬧事的酒鬼趕走。」'],
+  obj:'為阿瑪拉守住篝火晚會，讓她完成獻給全團的舞（魅力檢定）。',
+  reward:{type:'stat',stat:'cha',amt:7,label:'能力成長：魅力 +7（永久）'}},
+ hugo:{t:'突擊',title:'憲兵的紀律',kind:'battle',enemy:'rebel',power:80,
+  lines:['雨果整理著制服，一絲不苟：「逃兵集團盤據舊哨所，打著我憲兵隊的旗號勒索。」','「紀律，不容玷污。陪我去清理門戶。」'],
+  obj:'陪雨果攻入舊哨所，清算冒用憲兵旗號的逃兵集團。',
+  reward:{type:'stat',stat:'shoot',amt:5,label:'能力成長：射擊 +5（永久）'}},
+ sylvia:{t:'醫護',title:'霧林的藥草',kind:'task',stat:'luk',dc:90,good:1,enemy:'beast',power:60,
+  ch:['等雨季再進山','立刻進霧林採藥'],
+  lines:['希爾維亞背起藥簍：「霧林深處的月光草能治團裡弟兄的舊傷，但採藥的時機只有一次。」','「信我，我在森林裡從沒迷過路。」'],
+  obj:'陪希爾維亞立刻進霧林，在月光草凋謝前採到藥（運氣檢定）。',
+  reward:{type:'tag',tag:'medic2',label:'特殊標籤『仁心』：同隊每週體力回復提升'}},
+ kenji:{t:'突擊',title:'雙刀之約',kind:'battle',enemy:'bandit',power:75,
+  lines:['健二雙刀出鞘又收回：「十年前和我比刀的人約我再戰。他現在是山賊的頭。」','「約定就是約定，用刀履行。」'],
+  obj:'陪健二赴十年之約，擊敗當上山賊頭目的舊對手。',
+  reward:{type:'weapon',wid:'pq_kenji',label:'個人專武『嵐雙刀』（近戰，本人裝備額外加成）'}},
+ valen:{t:'商人',title:'賭場女王的決戰',kind:'task',stat:'cha',dc:105,good:0,enemy:'bandit',power:65,
+  ch:['親自坐上牌桌對賭','出錢請槍手施壓'],
+  lines:['瓦倫蒂娜洗著牌，笑得危險：「對面賭場的老闆約我決一勝負，賭注是兩間賭場。」','「牌桌上，我從沒輸過。這次也不會。」'],
+  obj:'陪瓦倫蒂娜坐上決戰牌桌，贏下賭場對賭（魅力檢定）。',
+  reward:{type:'tag',tag:'charmer',label:'特殊標籤『人望』：同隊議價成功率 +8%'}},
+ princess:{t:'商人',stages:[
+  {title:'王室的信物（上）',kind:'task',stat:'cha',dc:95,good:0,enemy:'rebel',power:70,
+   ch:['以王室禮節親自交涉','強硬要求對方放行'],
+   lines:['莉莉安攥著空蕩蕩的項鍊墜座：「我的王室信物被叛軍轉賣到黑市商人手裡。」','「那是母后留給我的。團長，陪我去把它贖回來，好嗎？」'],
+   obj:'陪莉莉安與黑市商人交涉，贖回王室信物（魅力檢定）。',
+   reward:{type:'stat',stat:'luk',amt:5,label:'能力成長：運氣 +5（第一段獎勵）'}},
+  {title:'王室的信物（下）',kind:'battle',enemy:'rebel',power:85,
+   lines:['莉莉安戴回信物，眼神卻冷了下來：「賣家說，叛軍首領手裡還有我父王的另一半印璽。」','「這次，不談判了。王室的尊嚴，要自己奪回來。」'],
+   obj:'陪莉莉安攻入叛軍首領據點，奪回王室印璽。',
+   reward:{type:'weapon',wid:'pq_princess',label:'個人專武『王室權杖手槍』（本人裝備額外加成）'}}]},
+ dancia:{t:'通用',stages:[
+  {title:'機器人的心（上）',kind:'task',stat:'luk',dc:85,good:0,enemy:'guardian',power:70,
+   ch:['親自拆解檢修核心','送去黑市工房維修'],
+   lines:['蒂安娜的眼睛閃了閃：「檢測到核心溫度異常。我的製造者……在遺跡深處留了備用零件。」','「請陪我回去取。我想知道，自己是為了什麼被造出來的。」'],
+   obj:'陪蒂安娜檢修核心並找到備用零件的線索（運氣檢定）。',
+   reward:{type:'stat',stat:'agi',amt:3,label:'能力成長：機敏 +3（第一段獎勵）'}},
+  {title:'機器人的心（下）',kind:'battle',enemy:'guardian',power:85,
+   lines:['蒂安娜站在遺跡守衛面前，輕聲說：「守衛程式說：想知道真相，先證明我有『心』。」','「我會跳舞給它看。團長，請為我伴奏——用槍聲。」'],
+   obj:'陪蒂安娜迎戰遺跡守衛程式，證明她的心。',
+   reward:{type:'weapon',wid:'pq_dancia',label:'個人專武『節拍者』（手槍，本人裝備額外加成）'}}]}};
+/* ---- 個人任務流程 ---- */
+function pqSeg(cid){const d=PQUESTS[cid];if(!d)return null;if(!d.stages)return d;const st=(S&&S.quests&&S.quests.stage[cid])||0;return d.stages[Math.min(st,d.stages.length-1)]}
+function pqDone(cid){if(!S||!S.quests||!PQUESTS[cid])return false;if(PQUESTS[cid].stages)return (S.quests.stage[cid]||0)>=2;return !!S.quests.done[cid]}
+function pqAvailable(cid){if(!S||!S.roster[cid]||!PQUESTS[cid]||!S.quests)return false;if(pqDone(cid))return false;
+ const m=S.roster[cid];if(W()-(m.joinW||0)<4)return false;
+ if(S.quests.cd[cid]&&W()<S.quests.cd[cid])return false;
+ if(S.quests.active)return false;
+ if(PQUESTS[cid].stages&&(S.quests.stage[cid]||0)===1&&(S.quests.ready2[cid]||0)>W())return false;
+ return true}
+function pqOpen(cid){const seg=pqSeg(cid);if(!seg)return;const st=(S.quests.stage[cid]||0);
+ showModal(`<h3 class="gold" style="font-weight:900">💌 ${esc(CHARS[cid].name)}的委託${PQUESTS[cid].stages?`（第 ${st+1} 段）`:''}：${esc(seg.title)}</h3>
+ <div class="flex gap-2 my-2">${face(cid,64)}<div class="small" style="line-height:1.9">${seg.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div></div>
+ <p class="small">🎯 目標：${esc(seg.obj)}</p><p class="small">🎁 獎勵：<b class="gold">${esc(seg.reward.label)}</b></p>
+ <div class="flex gap-2 mt-3"><button class="btn btn-gold flex-1" onclick="pqStart('${cid}')">接下委託</button><button class="btn flex-1" onclick="closeModal()">稍後再說</button></div>`)}
+function pqStart(cid){const seg=pqSeg(cid);if(!seg||!S.quests)return;const ti=teamOf(cid);
+ if(ti<0||S.teams[ti].travel||!activeMembers(S.teams[ti]).length){alertModal('需要先把這位夥伴編入一支待命中的小隊，才能出發完成委託。');return}
+ S.quests.active=cid;closeModal();
+ if(seg.kind==='battle'){pqBattle(cid,seg,0)}
+ else{showModal(`<h3 class="gold" style="font-weight:900">💌 ${esc(seg.title)}</h3><p class="small" style="line-height:1.9">${esc(seg.obj)}</p>
+ <div class="grid gap-2 mt-2">${seg.ch.map((c,i)=>`<button class="btn text-left" onclick="pqChoice('${cid}',${i})">${esc(c)}</button>`).join('')}</div>
+ <button class="btn w-full mt-2" onclick="S.quests.active=null;closeModal()">再想想</button>`)}}
+function pqBattle(cid,seg,hard){const ti=teamOf(cid);if(ti<0){pqFail(cid);return}
+ startBattle({kind:'pquest',enemyKind:seg.enemy||'bandit',power:(seg.power||65)+S.month*3+(hard||0),teamIdx:ti,title:`💌 ${seg.title}`,
+  onDone(res){if(res==='win')pqComplete(cid);else pqFail(cid);autosave();render()}})}
+function pqChoice(cid,idx){const seg=pqSeg(cid);if(!seg||!S.quests||S.quests.active!==cid)return;
+ if(idx!==seg.good){closeModal();log(`💌 ${CHARS[cid].name} 的委託選錯了方向，演變成武力解決……`);pqBattle(cid,seg,20);return}
+ const roll=CS(cid)[seg.stat]+irnd(0,35);closeModal();
+ if(roll>=seg.dc)pqComplete(cid);else pqFail(cid)}
+function pqComplete(cid){if(!S.quests||S.quests.active!==cid)return;const seg=pqSeg(cid);if(!seg)return;S.quests.active=null;
+ const m=S.roster[cid];const r=seg.reward;
+ if(r.type==='weapon'){S.inv[r.wid]=(S.inv[r.wid]||0)+1}
+ else if(r.type==='stat'){if(!m.bonus)m.bonus={};m.bonus[r.stat]=(m.bonus[r.stat]||0)+r.amt}
+ else if(r.type==='tag'){m.ptag=r.tag}
+ let more=false;
+ if(PQUESTS[cid].stages&&(S.quests.stage[cid]||0)<PQUESTS[cid].stages.length-1){S.quests.stage[cid]=(S.quests.stage[cid]||0)+1;S.quests.ready2[cid]=W()+2;more=true}
+ else{S.quests.done[cid]=true;if(PQUESTS[cid].stages)S.quests.stage[cid]=PQUESTS[cid].stages.length;S.stats.pquests=(S.stats.pquests||0)+1}
+ log(`💌 ${CHARS[cid].name} 的個人任務「${seg.title}」完成！獲得：${r.label}。`);
+ sfx('win');checkAch();autosave();
+ alertModal(`💌 <b>委託完成：${esc(seg.title)}</b><br><span class="small">${esc(CHARS[cid].name)} 獲得：<b class="gold">${esc(r.label)}</b>${more?'<br>——這件事還沒完，兩週後似乎會有後續。':''}</span>`,()=>render())}
+function pqFail(cid){if(!S.quests)return;S.quests.active=null;S.quests.cd[cid]=W()+1;
+ const m=S.roster[cid];if(m)m.morale=clamp((m.morale||50)-3,moraleFloor(cid),100);
+ log(`💌 ${CHARS[cid].name} 的個人委託這次沒能完成，一週後可以再試。`);
+ alertModal('💌 這次沒能完成委託……夥伴有些失落，但不會放棄。一週後可以再試一次。',()=>render())}
+function pqCityHTML(cid,here){if(!here.length||S.occ[cid]||(S.plague&&S.plague.city===cid))return'';
+ const items=[];here.forEach(x=>{x.t.members.forEach(mc=>{if(pqAvailable(mc)&&!items.includes(mc))items.push(mc)})});
+ if(!items.length)return'';
+ return `<div class="win2 my-2" style="border-color:#b07fe8"><b>💌 個人委託</b><div class="small muted">夥伴們的私事，完成可得專屬獎勵（每人一條，特殊夥伴為兩段連鎖）。入隊滿 4 週後出現，失敗一週後可重試。</div>${items.map(mc=>{const seg=pqSeg(mc);const st=(S.quests.stage[mc]||0);return `<div class="flex gap-2 items-center my-1 flex-wrap">${face(mc,40)}<div class="flex-1 min-w-0"><b>${esc(CHARS[mc].name)}</b> <span class="muted small">${esc(seg.title)}${PQUESTS[mc].stages?`（第 ${st+1} 段）`:''}</span><div class="small muted">獎勵：${esc(seg.reward.label)}</div></div><button class="btn btn-sm btn-gold" onclick="pqOpen('${mc}')">聽聽看</button></div>`}).join('')}</div>`}
+function pqListHTML(){const av=Object.keys(S.roster).filter(c=>pqAvailable(c));const doing=Object.keys(S.roster).filter(c=>PQUESTS[c]&&PQUESTS[c].stages&&(S.quests.stage[c]||0)===1&&!pqDone(c));
+ if(!av.length&&!doing.length)return '<p class="muted my-2">目前沒有可接的個人委託（夥伴入隊滿 4 週後，會在酒館與其小隊所在城市出現）。</p>';
+ return (av.length?av.map(c=>{const ti=teamOf(c);return `<div class="win2 my-1"><b>💌 ${esc(CHARS[c].name)}</b> <span class="muted">${esc(pqSeg(c).title)}</span><br><span class="small muted">前往 ${ti>=0?CITIES[S.teams[ti].city].name+' 的城市畫面':'（尚未編入小隊）'}接取・獎勵：${esc(pqSeg(c).reward.label)}</span></div>`}).join(''):'')
+ +(doing.length?`<p class="small muted my-1">連鎖委託進行中：${doing.map(c=>CHARS[c].name).join('、')}（第一段完成，等待第二段）</p>`:'')}
+function memberExtraHTML(cid){const m=S.roster[cid];if(!m)return'';const parts=[];
+ if(m.ptag&&PTAGS[m.ptag])parts.push(`<span class="chip" style="border-color:#b07fe8;color:#d9b8ff">✨ ${PTAGS[m.ptag].name}：${PTAGS[m.ptag].desc}</span>`);
+ const statNm={shoot:'射擊',melee:'格鬥',def:'防禦',agi:'機敏',cha:'魅力',luk:'運氣'};
+ const bk=Object.keys(m.bonus||{}).filter(k=>m.bonus[k]);if(bk.length)parts.push(`<span class="chip">📈 成長：${bk.map(k=>`${statNm[k]||k} +${m.bonus[k]}`).join('、')}</span>`);
+ let best=null,bl=0;Object.keys(S.roster).forEach(o=>{if(o!==cid){const l=bondLv(cid,o);if(l>bl){bl=l;best=o}}});
+ if(best&&bl>=1)parts.push(`<span class="chip">💞 最親近：${esc(CHARS[best].name)}（羈絆 Lv.${bl}）</span>`);
+ if(PQUESTS[cid]){if(pqDone(cid))parts.push('<span class="chip">💌 個人任務：已完成</span>');
+  else if(pqAvailable(cid))parts.push('<span class="chip" style="border-color:#c9a227;color:#ffd94d">💌 有個人委託可接</span>');
+  else if(PQUESTS[cid].stages&&(S.quests.stage[cid]||0)===1)parts.push('<span class="chip">💌 個人委託：第一段完成，等待後續</span>')}
+ return parts.length?`<div class="flex gap-1 flex-wrap mt-1">${parts.join('')}</div>`:''}
+/* ---- 羈絆系統 ---- */
+function bondKey(a,b){return a<b?a+'|'+b:b+'|'+a}
+function bondLv(a,b){if(!S||!S.bonds)return 0;return S.bonds[bondKey(a,b)]||0}
+function addBond(a,b){if(a===b||!S)return;if(!S.bonds)S.bonds={};const k=bondKey(a,b);const nv=Math.min(10,(S.bonds[k]||0)+1);S.bonds[k]=nv;if(nv>=10)unlockAch('bond_max')}
+function pairBondType(a,b){const ta=CHARS[a].tags||[],tb=CHARS[b].tags||[];
+ if(ta.includes('商人')||tb.includes('商人'))return'trade';
+ if(ta.includes('醫護兵')||tb.includes('醫護兵')||ta.includes('舞者')||tb.includes('舞者'))return'morale';
+ return'combat'}
+function pairTier(a,b){const lv=bondLv(a,b);return lv>=10?3:lv>=6?2:lv>=3?1:0}
+function teamPairs(t){const out=[];for(let i=0;i<t.members.length;i++)for(let j=i+1;j<t.members.length;j++)out.push([t.members[i],t.members[j]]);return out}
+function teamBondAcc(ti){const t=S.teams[ti];if(!t)return 0;let s=0;teamPairs(t).forEach(([a,b])=>{if(pairBondType(a,b)==='combat')s+=pairTier(a,b)});return Math.min(12,s*2)}
+function teamBondMorale(t){let s=0;teamPairs(t).forEach(([a,b])=>{if(pairBondType(a,b)==='morale')s+=pairTier(a,b)});return Math.min(4,s)}
+function teamBondTrade(t){let mx=0;teamPairs(t).forEach(([a,b])=>{if(pairBondType(a,b)==='trade')mx=Math.max(mx,pairTier(a,b))});return mx}
+function bondProtects(cid){if(!S||!S.bonds)return false;return Object.keys(S.roster).some(o=>o!==cid&&bondLv(cid,o)>=6)}
+function moraleFloor(cid){let f=5+effFacLv('dorm')*3;if(bondProtects(cid))f+=10;return f}
+function bondHTML(t){const pairs=teamPairs(t).map(([a,b])=>({a,b,lv:bondLv(a,b),type:pairBondType(a,b),tier:pairTier(a,b)})).filter(p=>p.lv>0).sort((x,y)=>y.lv-x.lv);
+ const tn={combat:'戰鬥型・命中',morale:'士氣型・每週士氣',trade:'商談型・議價'};
+ let h=`<div class="win2 my-1"><b>💞 隊內羈絆</b> <span class="small muted">同隊共同出戰每場 +1（上限 Lv.10）。配對達 Lv.3／6／10 起全隊加成（戰鬥型：命中 +2／階；士氣型：每週士氣 +1／階；商談型：議價成功率 +4%／階、議價幅度 +3%／階）。任一夥伴羈絆 ≥ Lv.6 且同時在名冊，該員士氣下限提高、不輕易離隊。離隊後羈絆保留，重招回來接續。</span>`;
+ h+=pairs.length?`<div class="flex gap-1 flex-wrap mt-1">${pairs.map(p=>`<span class="chip">${esc(CHARS[p.a].name)} ♥ ${esc(CHARS[p.b].name)} Lv.${p.lv}（${tn[p.type]}${p.tier?`・${p.tier} 階生效`:''}）</span>`).join('')}</div>`:'<div class="small muted mt-1">本隊尚無羈絆紀錄，帶他們一起出戰吧。</div>';
+ return h+'</div>'}
+/* ---- 基地經營 ---- */
+const BASE_PRICE={aerdin:900000,kazi:900000,kaisa:900000,mare:600000,nord:600000,aelf:600000,balka:600000,himu:350000,vick:350000,ruen:350000,shenwan:350000,qianshao:350000};
+const BASE_FAC={
+ train:{name:'訓練場',icon:'🏋️',cost:[120000,220000,380000],desc:'全團戰鬥經驗 +15%／級'},
+ warehouse:{name:'倉庫',icon:'📦',cost:[100000,180000,300000],desc:'每隊貨物容量 +15／級'},
+ infirm:{name:'醫務室',icon:'🏥',cost:[110000,200000,340000],desc:'傷癒回復提升、重傷風險 −25%／級（Lv.3 休養週數減半）'},
+ dorm:{name:'宿舍',icon:'🛏️',cost:[90000,160000,280000],desc:'全團士氣下限 +3／級'},
+ workshop:{name:'工坊',icon:'🔨',cost:[130000,240000,400000],desc:'裝備強化費用 −8%／級'}};
+const BASE_MOVE_FEE=150000;
+function baseDown(){return !!(S&&S.base&&S.base.downW&&W()<S.base.downW)}
+function baseMoving(){return !!(S&&S.base&&S.base.moveW&&W()<S.base.moveW)}
+function effFacLv(k){if(!S||!S.base)return 0;if(baseDown()||baseMoving())return 0;if(S.base.build&&S.base.build.fac===k)return 0;return (S.base.fac&&S.base.fac[k])||0}
+function baseLevels(){if(!S||!S.base)return 0;return Object.keys(BASE_FAC).reduce((a,k)=>a+effFacLv(k),0)}
+function baseIncome(){if(!S||!S.base||baseDown()||baseMoving())return 0;return 15000+baseLevels()*6000}
+function buyBase(city){if(!S||S.base)return;if(S.rep<100){alertModal('聲望需達銀級（100）以上，才能購置傭兵團基地。');return}
+ const price=BASE_PRICE[city];if(S.cash<price)return;S.cash-=price;S.stats.spent=(S.stats.spent||0)+price;
+ S.base={city,fac:{train:0,warehouse:0,infirm:0,dorm:0,workshop:0},build:null,downW:0,moveW:0,lastDefW:-99};
+ log(`🏠 在 ${CITIES[city].name} 近郊購置傭兵團基地！到任一城市的「🏠 傭兵基地」建設施吧。`);
+ unlockAch('base_home');sfx('coin');autosave();render()}
+function buildFac(k){const b=S.base;if(!b||b.build)return;const lv=b.fac[k]||0;if(lv>=3)return;const cost=BASE_FAC[k].cost[lv];if(S.cash<cost)return;
+ S.cash-=cost;S.stats.spent=(S.stats.spent||0)+cost;b.build={fac:k,toLv:lv+1,weeksLeft:lv+1};
+ log(`🏗️ 基地「${BASE_FAC[k].name}」開始施工（目標 Lv.${lv+1}，約 ${lv+1} 週，施工期間該設施停用）。`);sfx('coin');autosave();render()}
+function moveBase(city){const b=S.base;if(!b||b.city===city)return;if(S.cash<BASE_MOVE_FEE)return;
+ S.cash-=BASE_MOVE_FEE;S.stats.spent=(S.stats.spent||0)+BASE_MOVE_FEE;const from=b.city;b.city=city;b.moveW=W()+1;
+ log(`🏠 基地由 ${CITIES[from].name} 遷往 ${CITIES[city].name}（費用 ${fmt(BASE_MOVE_FEE)}），遷移期間設施停擺一週，設施等級保留。`);autosave();render()}
+function stepBaseWeek(){if(!S||!S.base)return;const b=S.base;
+ if(b.build){b.build.weeksLeft--;if(b.build.weeksLeft<=0){b.fac[b.build.fac]=b.build.toLv;log(`🏗️ 基地「${BASE_FAC[b.build.fac].name}」完工，升至 Lv.${b.build.toLv}！`);b.build=null}}
+ if(!B&&!S.over&&facAtWar(CITIES[b.city].fac)&&W()-b.lastDefW>=6&&Math.random()<0.30)triggerBaseDefense('war')}
+function triggerBaseDefense(reason){if(!S||!S.base||S.over)return false;const b=S.base;b.lastDefW=W();const city=b.city;
+ const ti=S.teams.findIndex(t=>!t.travel&&t.city===city&&activeMembers(t).length>0);
+ if(ti<0){b.downW=W()+4;log(`🏠 ${CITIES[city].name} 的基地遭到攻擊，但無小隊駐守，設施停擺一個月……`);return false}
+ startBattle({kind:'basedef',enemyKind:reason==='occ'?'rebel':'regular',power:100+S.month*4,teamIdx:ti,title:'🏠 基地防衛戰',
+  onDone(res){if(res==='win')log('🏠 基地防衛成功！設施安然無恙。');else if(S.base){S.base.downW=W()+4;log('🏠 基地防衛失利，設施停擺一個月（不會被拆除）。')}autosave();drainWeek()}});
+ return true}
+function baseHTML(){let h=facHead('🏠 傭兵基地');const b=S.base;
+ if(!b){h+=`<p class="muted small">為傭兵團買一個「家」：在任一城近郊購置據點，建設施拿永久加成，還有每月收入與地方關係。需求：聲望銀級（100）以上。目前聲望 <b class="${S.rep>=100?'grn':'red'}">${S.rep}</b>，現金 <b class="gold">${fmt(S.cash)}</b>。</p>`;
+  h+=Object.keys(CITIES).map(cid=>{const p=BASE_PRICE[cid];return `<div class="win2 my-1 flex items-center gap-2 flex-wrap"><div class="flex-1"><b>${esc(CITIES[cid].name)}近郊</b> <span class="muted small">${FACTIONS[CITIES[cid].fac].name}・${p>=900000?'大城':p>=600000?'中城':'小城'}</span></div><span class="gold">${fmt(p)}</span><button class="btn btn-sm btn-gold" ${S.rep>=100&&S.cash>=p?'':'disabled'} onclick="buyBase('${cid}')">購置</button></div>`}).join('')}
+ else{const down=baseDown(),moving=baseMoving();
+  h+=`<p class="small">📍 基地位於 <b>${esc(CITIES[b.city].name)}</b> 近郊（${FACTIONS[CITIES[b.city].fac].name}）。月收入 <b class="gold">${fmt(baseIncome())}</b>（月結算入帳，並使該勢力關係 +1）。${down?`<span class="red">⚠️ 防衛失利，設施停擺中（剩 ${b.downW-W()} 週）。</span>`:''}${moving?'<span class="red">⚠️ 遷移中，設施停擺至本週結束（等級保留）。</span>':''}${b.build?`<span class="gold">🏗️ 「${BASE_FAC[b.build.fac].name}」施工中（剩 ${b.build.weeksLeft} 週，期間該設施停用）。</span>`:''}</p>`;
+  h+=`<div class="win2 my-1"><b>📊 目前加成總覽</b><div class="small" style="line-height:1.9">🏋️ 訓練場 Lv.${effFacLv('train')}：戰鬥經驗 +${effFacLv('train')*15}%<br>📦 倉庫 Lv.${effFacLv('warehouse')}：每隊貨容 +${effFacLv('warehouse')*15}<br>🏥 醫務室 Lv.${effFacLv('infirm')}：傷癒回復 ${Math.round(Math.min(1,0.7+0.1*effFacLv('infirm'))*100)}%${effFacLv('infirm')>=3?'・休養週數減半':''}・重傷風險 −${effFacLv('infirm')*25}%<br>🛏️ 宿舍 Lv.${effFacLv('dorm')}：全團士氣下限 +${effFacLv('dorm')*3}（目前下限 ${5+effFacLv('dorm')*3}）<br>🔨 工坊 Lv.${effFacLv('workshop')}：裝備強化費用 −${effFacLv('workshop')*8}%</div></div>`;
+  h+=Object.keys(BASE_FAC).map(k=>{const F=BASE_FAC[k];const lv=b.fac[k]||0;const building=b.build&&b.build.fac===k;const maxed=lv>=3;const cost=maxed?0:F.cost[lv];
+   return `<div class="win2 my-1"><div class="flex items-center gap-2 flex-wrap"><b>${F.icon} ${F.name}</b><span class="chip">Lv.${lv}／3</span><span class="small muted">${F.desc}</span><span class="flex-1"></span>${building?`<span class="chip">施工中（剩 ${b.build.weeksLeft} 週）</span>`:maxed?'<span class="chip">已滿級</span>':`<button class="btn btn-sm btn-gold" ${!b.build&&S.cash>=cost?'':'disabled'} onclick="buildFac('${k}')">${lv===0?'建造':'升級'} → Lv.${lv+1}（${fmt(cost)}・${lv+1} 週）</button>`}</div></div>`}).join('');
+  h+=`<div class="win2 my-1"><b>🚚 遷移基地</b> <span class="small muted">費用 ${fmt(BASE_MOVE_FEE)}，設施等級保留，遷移期間設施停擺一週。</span><div class="flex gap-1 flex-wrap mt-1">${Object.keys(CITIES).filter(cid=>cid!==b.city).map(cid=>`<button class="btn btn-sm" ${S.cash>=BASE_MOVE_FEE?'':'disabled'} onclick="confirmModal('把基地遷往 ${esc(CITIES[cid].name)}？費用 ${fmt(BASE_MOVE_FEE)}，遷移期間設施停擺一週（等級保留）。','遷移',()=>moveBase('${cid}'))">${esc(CITIES[cid].name)}</button>`).join('')}</div></div>`}
+ return h+'</div>'}
+/* ---- 基地工坊：強化費用（與第一期工房連動） ---- */
+function enhCost(id,L){const base=WEAPONS[id]||ARMORS[id];if(!base)return 0;return Math.round(base.price*ENH_MULT[L]*(1-0.08*effFacLv('workshop')))}
+/* ---- 地方委託（基地所在城公會專屬任務） ---- */
+function genLocalMission(city){const reward=Math.round(irnd(60000,140000)*(1+repTier().bonus)*diff().rewardMul/100)*100;
+ return{id:'m'+(S.midSeq++),type:'local',tier:1,from:city,to:city,reward,deadlineW:W()+6,power:55+S.month*3+irnd(0,20),kind:pick(['bandit','rebel','beast']),waves:1,teamIdx:-1,state:'open',negotiated:false,war:false,enemyHeavy:null,local:true}}
+function ensureLocalMission(city){let m=Object.values(S.missions).find(x=>x.type==='local'&&x.from===city&&(x.state==='open'||x.state==='taken'));if(m)return m;m=genLocalMission(city);S.missions[m.id]=m;return m}
+
 /* ================= 啟動 ================= */
 document.addEventListener('pointerdown',()=>musInit(),{once:true});
 window.HR={get S(){return S},get B(){return B},newGame,advanceWeek,drainWeek,startBattle,battleStep,
@@ -1825,7 +2213,8 @@ window.HR={get S(){return S},get B(){return B},newGame,advanceWeek,drainWeek,sta
  maybeRandomEvent,caravanEvent,caravanFight,bountyEvent,plagueEvent,riotEvent,ensureRetakeMission,facAtWar,warEnemy,relOf,addRel,heavyBeats,stepWars,stepCityDef,stepOccupation,blackHTML,workHTML,teamsHTML,guildHTML,cityHTML,mapHTML,warPanel,facChip,heavySelectHTML,
  setView(v){VIEW=v;render()},render,
  loadMeta,saveMeta,get META(){return META},ACH,unlockAch,checkAch,recordClear,rankOf,collectGearList,inheritModal,inheritStart,get NGPSEL(){return NGPSEL},setNGPSEL(v){NGPSEL=v},
- effRate,statsHTML,gearOf,gearTag,gearName,effWeapon,effArmor,sellValue,gearCleanup,MODS,ENH_MULT,ENH_FAIL,enhanceItem,buyMod,removeMod,forgeHTML,shopHTML};
+ effRate,statsHTML,gearOf,gearTag,gearName,effWeapon,effArmor,sellValue,gearCleanup,MODS,ENH_MULT,ENH_FAIL,enhanceItem,buyMod,removeMod,forgeHTML,shopHTML,
+CS,PTAGS,PQUESTS,ptagOf,teamHasTag,pqSeg,pqDone,pqAvailable,pqOpen,pqStart,pqChoice,pqComplete,pqFail,bondKey,bondLv,addBond,pairBondType,pairTier,teamBondAcc,teamBondMorale,teamBondTrade,bondProtects,moraleFloor,bondHTML,memberExtraHTML,pqCityHTML,pqListHTML,BASE_FAC,BASE_PRICE,BASE_MOVE_FEE,baseDown,baseMoving,effFacLv,baseLevels,baseIncome,buyBase,buildFac,moveBase,baseHTML,stepBaseWeek,triggerBaseDefense,enhCost,genLocalMission,ensureLocalMission};
 render();
 /* ===== 漸進載入：頭像與全身圖改由 assets.js 背景下載，不擋遊玩 =====
    載入完成後填入並重繪目前畫面（戰鬥中由戰鬥計時器自行重繪戰場）；
