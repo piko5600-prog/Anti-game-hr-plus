@@ -1,5 +1,5 @@
 // 高報酬戰將威力加強版 — 離線快取
-const CACHE_NAME = 'high-reward-plus-v4';
+const CACHE_NAME = 'high-reward-plus-v5';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 // Progressive loading: portraits/audio live in assets.js, precached best-effort in the
 // background so install/activation never wait on the multi-MB download. The page also
@@ -23,7 +23,6 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME)
       .then(async (cache) => {
         await cache.addAll(CORE_ASSETS);
-        try { await cache.add('https://cdn.tailwindcss.com'); } catch (e) {}
         assetsPrecache = cache.add('./assets.js').catch(() => {});
         event.waitUntil(assetsPrecache);
       })
